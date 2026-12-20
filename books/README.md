@@ -26,6 +26,7 @@ Both come in two styles:
 | **Printsess Frida lõbustuspargis** (the funfair) | `web/funfair.html` | `web/funfair-story.js`, `web/funfair-scenes.js` |
 | **Printsess Frida kelgutamas** (sledding) | `web/winter.html` | `web/winter-story.js`, `web/winter-scenes.js` |
 | **Printsess Frida arsti juures** (the doctor) | `web/doctor.html` | `web/doctor-story.js`, `web/doctor-scenes.js` |
+| **Printsess Frida ja päkapikud** (Christmas elves) | `web/elves.html` | `web/elves-story.js`, `web/elves-scenes.js` |
 
 The Frida family books share Frida's family, outfits and props from the kit in `web/scenes.js` (`SCENE_KIT`):
 `who(id, k, o)` draws ema / isa / uku / frida at family sizes; `o.swim`, `o.winter`, `o.pj` change clothes;
@@ -33,7 +34,7 @@ The Frida family books share Frida's family, outfits and props from the kit in `
 
 The tools take `--dino` for the dinosaur book: `npm run narrate -- --dino`, `node tools/record-video.mjs --dino`, `node tools/screenshots.mjs --dino`.
 The dinosaur book keeps its media and narration in `web/dino/media/` and `web/dino/audio/`; the other books in `web/<name>/`.
-`node tools/screenshots.mjs --<name>` checks a book (`--dino`, `--zoo`, `--beach`, `--funfair`, `--winter`, `--doctor`).
+`node tools/screenshots.mjs --<name>` checks a book (`--dino`, `--zoo`, `--beach`, `--funfair`, `--winter`, `--doctor`, `--elves`).
 
 ## Folders
 

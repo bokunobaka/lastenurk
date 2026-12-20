@@ -63,6 +63,8 @@
     "SULPSTI!": "SPLOSH!", "NÄMM!": "YUM!", "PLÄRTS!": "SPLAT!", "KÄÄ-KÄÄ!": "SQUAWK!", "LIMPS-LIMPS!": "LICK-LICK!",
     "VURR-VURR!": "WHIRR-WHIRR!", "HIHII!": "HEE-HEE!", "KRÕKS-KRÕKS!": "CRUNCH-CRUNCH!", "PÕMAKI!": "BUMP!",
     "MMM!": "MMM!", "TUKS-TUKS!": "BA-DUM!", "AAAA!": "AHHH!",
+    "JEE!": "YAY!", "HOPP-HOPP!": "HOP-HOP!", "VAU!": "WOW!", "KOP-KOP!": "KNOCK-KNOCK!",
+    "HO-HO-HOO!": "HO-HO-HO!", "TUUT-TUUT!": "TOOT-TOOT!",
   };
   const english = () => document.documentElement.lang === "en"; // set by book.js
   const bare = (w) => w.toLowerCase().replace(/[^\p{L}-]/gu, "");
