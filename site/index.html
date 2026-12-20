@@ -124,14 +124,74 @@
     }
     .langs button[aria-pressed="true"] { background: #ffd6ea; }
     .langs button:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    /* ---------- sticker album (stickers.js lists them, sticker-kit.js saves and draws them) ---------- */
+    #tab-stickers { --tab: #fff0a6; --tab-edge: #ffd84d; }
+    .tabs .count.new { background: #ff5c8a; color: #fff; animation: bob 1.4s ease-in-out infinite; }
+    .album-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 18px; margin: 0 auto clamp(18px, 3vw, 30px); text-align: center; }
+    .album-head h2 { margin: 0; font-weight: 800; font-size: clamp(1.6rem, 4.4vw, 2.3rem); line-height: 1.05; }
+    .album-total { font-weight: 800; font-size: clamp(1.5rem, 4vw, 2rem); background: #fff; border-radius: 999px; padding: 4px 20px 0; box-shadow: 0 4px 0 #f1d6b8; white-space: nowrap; }
+    .album-head p { flex-basis: 100%; margin: 0; color: var(--soft); font-size: clamp(1.05rem, 2.2vw, 1.25rem); }
+    .album-bar { flex-basis: 100%; max-width: 560px; height: 16px; border-radius: 999px; background: #fff; box-shadow: inset 0 2px 0 #f1d6b8; overflow: hidden; }
+    .album-bar i { display: block; height: 100%; width: var(--p, 0%); min-width: 16px; border-radius: 999px; background: linear-gradient(90deg, #ffd447, #ff8fbf); transition: width .6s; }
+    .album-sec { margin: clamp(22px, 3vw, 34px) 0 12px; font-weight: 800; font-size: clamp(1.3rem, 3vw, 1.6rem); text-align: center; }
+    .album-sec:first-child { margin-top: 0; }
+    .album-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: clamp(16px, 2.4vw, 28px); }
+    .album-grid.games { grid-template-columns: repeat(auto-fill, minmax(min(100%, 440px), 1fr)); }
+    .page {
+      border: 4px solid var(--edge); border-radius: 28px; padding: 12px clamp(12px, 2.4vw, 20px) 16px;
+      background-color: #fffdf8; background-image: radial-gradient(var(--tint) 1.8px, transparent 2.2px); background-size: 22px 22px;
+      box-shadow: 0 6px 0 var(--edge), 0 14px 30px rgba(74, 44, 94, .12);
+    }
+    .page-head { display: flex; align-items: center; gap: 12px; }
+    .page-head img { flex: none; width: 56px; height: 56px; border-radius: 50%; object-fit: cover; border: 3px solid #fff; box-shadow: 0 3px 0 var(--edge); background: var(--tint); }
+    .page-name { flex: 1; min-width: 0; font-weight: 800; font-size: clamp(1.15rem, 2.6vw, 1.4rem); line-height: 1.1; }
+    .page-count { display: inline-block; margin-top: 3px; background: var(--tint); border-radius: 999px; padding: 2px 12px 0; font-size: .95rem; font-weight: 600; white-space: nowrap; }
+    .page-count.full { background: #ffd447; }
+    .page-go {
+      flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%;
+      background: #fff; box-shadow: 0 4px 0 var(--edge); text-decoration: none; font-size: 1.5rem; transition: transform .15s;
+    }
+    .page-go:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--edge); }
+    .page-go:focus-visible, .slot:focus-visible { outline: 3px solid var(--ink); outline-offset: 2px; }
+    .slots { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); justify-items: center; gap: 4px 6px; margin-top: 10px; }
+    .slot {
+      position: relative; width: 100%; max-width: 122px; aspect-ratio: 1; padding: 0; border: 0; background: none; color: inherit;
+      font: inherit; cursor: pointer; transform: rotate(var(--tilt)); -webkit-tap-highlight-color: transparent; touch-action: manipulation;
+    }
+    .slot > svg { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+    .slot .q {
+      position: absolute; inset: 0; margin: auto; width: 42%; height: 42%; display: grid; place-items: center;
+      border-radius: 50%; background: rgba(255, 255, 255, .92); color: #b9a6c9; font-weight: 800; font-size: clamp(1.3rem, 4vw, 1.8rem);
+      box-shadow: 0 3px 0 #eadff2; padding-top: .12em;
+    }
+    .slot .tip {
+      position: absolute; left: 50%; bottom: calc(100% - 10px); z-index: 3; pointer-events: none;
+      transform: translateX(calc(-50% + var(--nudge, 0px))) rotate(calc(-1 * var(--tilt))) scale(.5); opacity: 0;
+      background: var(--ink); color: #fff; border-radius: 999px; padding: 4px 14px 1px; font-size: 1.05rem; white-space: nowrap;
+      transition: opacity .15s, transform .2s cubic-bezier(.3, 1.6, .5, 1);
+    }
+    .slot.tip-on .tip { opacity: 1; transform: translateX(calc(-50% + var(--nudge, 0px))) rotate(calc(-1 * var(--tilt))) scale(1); }
+    .slot.wiggle { animation: wiggle .6s ease-out; }
+    .slot.shake { animation: shake .4s ease-out; }
+    @keyframes wiggle {
+      20% { transform: rotate(calc(var(--tilt) - 12deg)) scale(1.14); } 45% { transform: rotate(calc(var(--tilt) + 10deg)) scale(1.14); }
+      70% { transform: rotate(calc(var(--tilt) - 4deg)) scale(1.05); }
+    }
+    @keyframes shake { 25% { transform: rotate(var(--tilt)) translateX(-6px); } 75% { transform: rotate(var(--tilt)) translateX(6px); } }
+    @media (max-width: 560px) {
+      .tabs { gap: 4px; padding: 5px; }
+      .tabs button { padding: 8px 12px 5px; gap: .25em; font-size: 1.12rem; }
+      .tabs .count:not(.new) { display: none; }
+    }
     @media (max-width: 640px) { main { padding-top: 72px; } }
     @media (prefers-reduced-motion: reduce) { .tabs button { transition: none; } }
     footer { margin-top: 48px; text-align: center; color: var(--soft); font-size: 1rem; }
     footer a { color: inherit; }
     @keyframes bob { 50% { transform: translateY(-6px); } }
     @media (prefers-reduced-motion: reduce) {
-      h1 span { animation: none; }
+      h1 span, .tabs .count.new { animation: none; }
       .card { transition: none; }
+      .slot.wiggle, .slot.shake { animation: none; }
     }
   </style>
 </head>
@@ -155,10 +215,21 @@
       <button type="button" role="tab" id="tab-games" aria-controls="panel-games" data-tab="games">
         <span aria-hidden="true">🎮</span><span data-en="Games">Mängud</span><span class="count"></span>
       </button>
+      <button type="button" role="tab" id="tab-stickers" aria-controls="panel-stickers" data-tab="stickers">
+        <span aria-hidden="true">🌟</span><span data-en="Stickers">Kleebised</span><span class="count"></span>
+      </button>
     </div>
 
     <section id="panel-books" role="tabpanel" aria-labelledby="tab-books">
       <div class="grid">
+        <a class="card green" href="books/frida-ja-pakapikud/">
+          <div class="thumb"><img src="thumbs/frida-ja-pakapikud.webp" alt="" loading="lazy" /><span class="tag" data-en="🎄 Christmas book">🎄 Jõuluraamat</span></div>
+          <div class="body">
+            <div class="title" data-en="Princess Frida and the Christmas Elves">Printsess Frida ja päkapikud</div>
+            <div class="desc" data-en="Slippers on the windowsill, elves at the window, a potato for grumpy Uku, gingerbread, the Christmas tree and Santa.">Sussid aknalaual, päkapikud akna taga, kartul pahurale Ukule, piparkoogid, kuusk ja jõuluvana.</div>
+            <div class="meta"><span data-en="18 pages">18 lehte</span><span data-en="🇬🇧 in English too">🇬🇧 ka inglise keeles</span><span data-en="ages 4–6">4–6 a</span></div>
+          </div>
+        </a>
         <a class="card pink" href="books/printsess-frida/">
           <div class="thumb"><img src="thumbs/printsess-frida.webp" alt="" loading="lazy" /><span class="tag" data-en="📖 Book">📖 Raamat</span></div>
           <div class="body">
@@ -300,7 +371,26 @@
             <div class="meta"><span data-en="20 levels">20 taset</span><span data-en="📱 tilt">📱 kallutamine</span><span data-en="ages 4–6">4–6 a</span></div>
           </div>
         </a>
+        <a class="card green" href="games/tahejaht/">
+          <div class="thumb"><img src="thumbs/tahejaht.webp" alt="" loading="lazy" /><span class="tag" data-en="🔤 Letters">🔤 Tähed</span></div>
+          <div class="body">
+            <div class="title" data-en="Letter Hunt">Tähejaht</div>
+            <div class="desc" data-en="Tähti the owl holds up a letter: which picture starts with it? Find them all, pick the letter a picture starts with, tell look-alike letters apart and pop letter bubbles. The grown-up says the sounds.">Öökull Tähti näitab tähte: mis pilt sellega algab? Leia kõik õiged, vali pildile algustäht, erista sarnaseid tähti (o, õ, ö) ja püüa tähemulle. Häälikud ütleb ette täiskasvanu.</div>
+            <div class="meta"><span data-en="25 levels">25 taset</span><span data-en="🔤 letters and sounds">🔤 tähed ja häälikud</span><span data-en="ages 4–6">4–6 a</span></div>
+          </div>
+        </a>
       </div>
+    </section>
+
+    <!-- The sticker album: every book and game gives stickers (site/stickers.js lists them all). -->
+    <section id="panel-stickers" role="tabpanel" aria-labelledby="tab-stickers" hidden>
+      <div class="album-head">
+        <h2 data-en="My sticker album">Minu kleebisealbum</h2>
+        <div class="album-total" id="album-total"></div>
+        <div class="album-bar" aria-hidden="true"><i id="album-bar"></i></div>
+        <p data-en="Read the books and play the games – they give you stickers!">Loe raamatuid ja mängi mänge – nende eest saab kleebiseid!</p>
+      </div>
+      <div class="album" id="album"></div>
     </section>
 
     <footer>
@@ -308,6 +398,8 @@
       · <a href="https://github.com/bokunobaka/lastenurk">GitHub</a>
     </footer>
   </main>
+  <script src="stickers.js"></script>
+  <script src="sticker-kit.js"></script>
   <script>
     // Language: Estonian by default; English swaps in each element's data-en text.
     // The choice is saved (books read the same key) and passed to every book and game as ?lang=.
@@ -325,6 +417,7 @@
         for (const b of document.querySelectorAll(".langs button")) b.setAttribute("aria-pressed", b.dataset.lang === lang);
         for (const [a, href] of cards) a.setAttribute("href", `${href}?lang=${lang}`);
         store(lang);
+        document.dispatchEvent(new CustomEvent("langchange", { detail: lang }));
       }
       for (const b of document.querySelectorAll(".langs button")) b.onclick = () => set(b.dataset.lang);
       set(q === "en" || q === "et" ? q : store() === "en" ? "en" : "et");
@@ -336,7 +429,10 @@
     (() => {
       const KEY = "lastenurk.tab";
       const tabs = [...document.querySelectorAll('[role="tab"]')];
-      for (const t of tabs) t.querySelector(".count").textContent = document.getElementById(`panel-${t.dataset.tab}`).querySelectorAll("a.card").length;
+      for (const t of tabs) {
+        const n = document.getElementById(`panel-${t.dataset.tab}`).querySelectorAll("a.card").length;
+        if (n) t.querySelector(".count").textContent = n; // the album fills in its own count
+      }
       function show(name, focus) {
         for (const t of tabs) {
           const on = t.dataset.tab === name;
@@ -347,6 +443,7 @@
         }
         try { localStorage.setItem(KEY, name); } catch {}
         history.replaceState(null, "", `${location.pathname}${location.search}#${name}`);
+        document.dispatchEvent(new CustomEvent("tabshow", { detail: name }));
       }
       tabs.forEach((t, i) => {
         t.onclick = () => show(t.dataset.tab);
@@ -360,6 +457,137 @@
       let saved = null;
       try { saved = localStorage.getItem(KEY); } catch {}
       show(names.includes(fromHash) ? fromHash : names.includes(saved) ? saved : "books");
+    })();
+
+    // Sticker album: a page per book and game; earned stickers in colour, the rest as grey shapes with a "?".
+    // Stickers the games' saved progress already earned are handed out here too; ones new since the last
+    // visit peel onto their places when the album opens.
+    (() => {
+      const K = globalThis.LastenurkStickers;
+      if (!K) return;
+      const ITEMS = K.items().filter((it) => !it.soon); // `soon` items are not on the site yet
+      const TOTAL = ITEMS.reduce((n, it) => n + it.stickers.length, 0);
+      const TINTS = ["pink", "green", "teal", "sky"];
+      const album = document.getElementById("album");
+      const tab = document.querySelector("#tab-stickers .count");
+      const en = () => document.documentElement.lang === "en";
+      const esc = (t) => String(t).replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
+      const tilt = (key) => {
+        let h = 7;
+        for (const ch of key) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+        return (h % 15) - 7; // -7 … 7 degrees, the same every time
+      };
+      // what a grown-up reads under a sticker not earned yet
+      function how(s) {
+        if (s.how) return s.how[en() ? 1 : 0];
+        if (s.on === "read") return en() ? (s.at < 1 ? "📖 Halfway through" : "📖 The last page") : (s.at < 1 ? "📖 Raamatu keskel" : "📖 Raamatu lõpus");
+        const [et, eng] = s.item.unit || ["tase", "Level"];
+        return `🔒 ${en() ? `${eng} ${s.at}` : `${s.at}. ${et}`}`;
+      }
+      let visible = false;
+      let fresh = []; // stickers newer than the last visit, waiting to peel on
+
+      function counts() {
+        const got = K.all(), seen = K.seen();
+        const n = ITEMS.reduce((a, it) => a + it.stickers.filter((s) => s.key in got).length, 0);
+        const anyNew = ITEMS.some((it) => it.stickers.some((s) => got[s.key] > seen));
+        tab.textContent = `${n}/${TOTAL}`;
+        tab.classList.toggle("new", anyNew && !visible);
+        document.getElementById("album-total").textContent = `⭐ ${n} / ${TOTAL}`;
+        document.getElementById("album-bar").style.setProperty("--p", `${(n / TOTAL) * 100}%`);
+      }
+
+      function render() {
+        const got = K.all(), seen = K.seen(), lang = en() ? "en" : "et";
+        fresh = [];
+        const page = (it, i) => {
+          const have = it.stickers.filter((s) => s.key in got).length;
+          const href = `${it.kind === "book" ? "books" : "games"}/${it.id}/?lang=${lang}`;
+          const slots = it.stickers.map((s) => {
+            const name = K.nameOf(s, lang);
+            const style = `style="--tilt:${tilt(s.key)}deg"`;
+            if (!(s.key in got))
+              return `<button type="button" class="slot locked" ${style} aria-label="? ${esc(how(s))}">${K.svg(s, { locked: true })}<span class="q" aria-hidden="true">?</span><span class="tip">${esc(how(s))}</span></button>`;
+            const isNew = visible ? false : got[s.key] > seen;
+            if (isNew) fresh.push(s.key);
+            return `<button type="button" class="slot got${isNew ? " new" : ""}" data-key="${s.key}" ${style} aria-label="${esc(name)}">${isNew ? K.svg(s, { locked: true }) + K.peelSvg(s) : K.svg(s)}<span class="tip">${esc(name)}</span></button>`;
+          }).join("");
+          return `<article class="page ${TINTS[i % TINTS.length]}">
+            <div class="page-head"><img src="thumbs/${it.id}.webp" alt="" loading="lazy" />
+              <div class="page-name">${esc(it.name[lang === "en" ? 1 : 0])}<br /><span class="page-count${have === it.stickers.length ? " full" : ""}">${have === it.stickers.length ? "🏆 " : "⭐ "}${have} / ${it.stickers.length}</span></div>
+              <a class="page-go" href="${href}" aria-label="${esc(it.name[lang === "en" ? 1 : 0])}">${it.kind === "book" ? "📖" : "🎮"}</a></div>
+            <div class="slots">${slots}</div></article>`;
+        };
+        const books = ITEMS.filter((it) => it.kind === "book"), games = ITEMS.filter((it) => it.kind === "game");
+        album.innerHTML = `<h3 class="album-sec">${en() ? "📖 Books" : "📖 Raamatud"}</h3><div class="album-grid books">${books.map(page).join("")}</div>
+          <h3 class="album-sec">${en() ? "🎮 Games" : "🎮 Mängud"}</h3><div class="album-grid games">${games.map((it, i) => page(it, i + 1)).join("")}</div>`;
+        counts();
+      }
+
+      // the new ones peel on one after another, then count as seen
+      function peelNew() {
+        const els = [...album.querySelectorAll(".slot.new")];
+        if (!els.length) return;
+        K.markSeen();
+        counts();
+        els[0].scrollIntoView({ block: "center", behavior: "smooth" });
+        els.forEach((el, i) =>
+          setTimeout(() => {
+            if (i < 4) K.chime();
+            K.peel(el.querySelector(".lk-peel")).then(() => {
+              el.querySelector("svg").remove(); // the grey shape under it
+              el.classList.remove("new");
+              el.classList.add("wiggle");
+              K.sparkle(el, 6);
+            });
+          }, 600 + i * 700)
+        );
+      }
+
+      // tap: a sticker wiggles and says its name; a missing one shakes and says how to get it
+      let tipTimer = 0;
+      album.addEventListener("click", (e) => {
+        const b = e.target.closest(".slot");
+        if (!b) return;
+        b.classList.remove("wiggle", "shake");
+        void b.offsetWidth;
+        b.classList.add(b.classList.contains("locked") ? "shake" : "wiggle");
+        K.tick();
+        for (const o of album.querySelectorAll(".tip-on")) o.classList.remove("tip-on");
+        const tip = b.querySelector(".tip");
+        b.style.setProperty("--nudge", "0px");
+        b.classList.add("tip-on");
+        const r = tip.getBoundingClientRect(), m = 8;
+        const nudge = r.left < m ? m - r.left : r.right > innerWidth - m ? innerWidth - m - r.right : 0;
+        b.style.setProperty("--nudge", `${nudge}px`);
+        clearTimeout(tipTimer);
+        tipTimer = setTimeout(() => b.classList.remove("tip-on"), 2200);
+      });
+      album.addEventListener("animationend", (e) => e.target.classList?.remove("wiggle", "shake"));
+
+      function open() {
+        visible = false;
+        K.syncAll();
+        render();
+        visible = true;
+        peelNew();
+      }
+      document.addEventListener("tabshow", (e) => (e.detail === "stickers" ? open() : (visible = false)));
+      document.addEventListener("langchange", () => {
+        const was = visible;
+        visible = true; // a language switch does not replay the peel
+        render();
+        visible = was;
+      });
+      // back from a game with the browser's back button: the page may come from the cache, count again
+      addEventListener("pageshow", (e) => {
+        if (!e.persisted) return;
+        K.syncAll();
+        visible ? open() : counts();
+      });
+      K.syncAll();
+      if (document.getElementById("panel-stickers").hidden) render();
+      else open();
     })();
   </script>
 </body>

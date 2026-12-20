@@ -1,6 +1,8 @@
 // Robot Piiks: put arrow cards in a row, press ▶, and the robot drives them step by step
 // to the battery. Screens: title (level grid) -> play -> win.
 import './style.css';
+import '../../../site/stickers.js'; // the sticker album shared by every book and game (lastenurk landing page)
+import '../../../site/sticker-kit.js';
 import * as A from './art.js';
 import { levels, simulate, plan, STEP } from './levels.js';
 import { t, lang, setLang, applyText } from './i18n.js';
@@ -40,6 +42,13 @@ function frontier() {
   while (i < levels.length - 1 && best[i] != null) i++;
   return i;
 }
+
+// ---------- stickers for the album on the lastenurk landing page (site/stickers.js lists them) ----------
+// Every few finished levels earn one; ones already earned by saved progress are given out quietly on load.
+const stickers = globalThis.LastenurkStickers;
+const stickerCheck = (quiet = false) =>
+  stickers.progress('robot-piiks', { done: Object.values(best).filter((v) => v != null).length }, { quiet, lang, muted: isMuted() });
+stickerCheck(true);
 const countBits = (m) => m.toString(2).replace(/0/g, '').length;
 
 // ---------- state ----------
@@ -423,6 +432,7 @@ async function win(sim, id) {
   $('againBtn').onclick = () => startLevel(i);
   await wait(250);
   if (id === runId) $('win').hidden = false;
+  stickerCheck();
 }
 
 function mark(i) {

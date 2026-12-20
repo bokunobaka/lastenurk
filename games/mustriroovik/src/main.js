@@ -3,6 +3,8 @@
 // Tapping the caterpillar's head makes it sing its pattern, one note per kind of segment.
 // Screens: title -> play -> win.
 import './style.css';
+import '../../../site/stickers.js'; // the sticker album shared by every book and game (lastenurk landing page)
+import '../../../site/sticker-kit.js';
 import * as A from './art.js';
 import { levels } from './levels.js';
 import { t, lang, setLang, applyText } from './i18n.js';
@@ -42,6 +44,13 @@ function frontier() {
   while (i < levels.length - 1 && done[i]) i++;
   return i;
 }
+
+// ---------- stickers for the album on the lastenurk landing page (site/stickers.js lists them) ----------
+// Every few finished levels earn one; ones already earned by saved progress are given out quietly on load.
+const stickers = globalThis.LastenurkStickers;
+const stickerCheck = (quiet = false) =>
+  stickers.progress('mustriroovik', { done: Object.values(done).filter(Boolean).length }, { quiet, lang, muted: isMuted() });
+stickerCheck(true);
 
 // ---------- state ----------
 const S = 96; // from one segment to the next
@@ -432,6 +441,7 @@ async function win() {
   $('nextBtn').onclick = () => (last ? showTitle() : startLevel(i + 1));
   $('againBtn').onclick = () => startLevel(i);
   $('win').hidden = false;
+  stickerCheck();
 }
 
 // ---------- hints ----------
