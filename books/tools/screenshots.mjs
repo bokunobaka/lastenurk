@@ -1,18 +1,18 @@
 // Screenshot every page of the web book to out/shots/ (quick visual check). --v2 -> out/shots-v2/;
-// --<book> for the other books (web/<book>.html -> out/shots-<book>/): --dino, --zoo, --beach, --funfair, --winter, --doctor
+// --<book> for the other books (web/<book>.html -> out/shots-<book>/): --dino, --zoo, --beach, --funfair, --winter, --doctor, --elves
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
-const BOOKS = ["dino", "zoo", "beach", "funfair", "winter", "doctor"];
+const BOOKS = ["dino", "zoo", "beach", "funfair", "winter", "doctor", "elves"];
 const book = BOOKS.find((b) => process.argv.includes(`--${b}`));
 const v2 = !!book || process.argv.includes("--v2");
 const out = path.join(root, book ? `out/shots-${book}` : v2 ? "out/shots-v2" : "out/shots");
 mkdirSync(out, { recursive: true });
 
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: (process.env.CHROMIUM_GPU_ARGS || "").split(" ").filter(Boolean) });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 const errors = [];
 page.on("pageerror", (e) => errors.push(e.message));

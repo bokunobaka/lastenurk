@@ -92,7 +92,7 @@ const enc = spawn(ffmpeg, cmd, { stdio: ["pipe", "inherit", "inherit"] });
 const encDone = new Promise((res, rej) => enc.on("close", (code) => (code ? rej(new Error(`ffmpeg exited ${code}`)) : res())));
 
 // ---- render frames ----
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: (process.env.CHROMIUM_GPU_ARGS || "").split(" ").filter(Boolean) });
 const page = await browser.newPage({ viewport: { width: W, height: H } });
 page.on("pageerror", (e) => console.error("page error:", e.message));
 await page.goto(`${pathToFileURL(path.join(root, dino ? "web/dino.html" : v2 ? "web/v2.html" : "web/index.html")).href}?video=1&durs=${pages.map((p) => p.dur).join(",")}`);
