@@ -1,4 +1,6 @@
 import * as THREE from 'three';
+import '../../../site/stickers.js'; // the sticker album shared by every book and game (lastenurk landing page)
+import '../../../site/sticker-kit.js';
 import { AREAS, AREA_SOUND } from './areas/index.js';
 import { makeDinoKid, Dino, thumbnail } from './dinos.js';
 import { PET_KINDS, PET_NAMES } from './pet.js';
@@ -8,10 +10,15 @@ import HUB from './days/hub.js';
 import * as audio from './audio.js';
 import { say } from './speech.js';
 const $ = (id) => document.getElementById(id);
-import { t, setLang } from './i18n.js';
+import { t, setLang, lang } from './i18n.js';
 import { ui } from './ui.js';
 import { load, save, resetAll } from './save.js';
 import { REWARDS, START_OF_DAY, MINIGAME_REWARDS, grant } from './rewards.js';
+
+// Stickers for the album on the lastenurk landing page (site/stickers.js lists them): days 1, 4, 8, 12 and 16
+// each earn one. Days finished before the album existed are given out quietly when the game starts.
+const albumStickers = (done, quiet = false) =>
+  globalThis.LastenurkStickers.progress('dino-day', { done }, { quiet, lang, muted: audio.isMuted(), delay: 1800 });
 
 // default daylight; an area can supply its own `light` (night scenes are dimmer and bluer)
 const DAY_LIGHT = { hemi: 0.9, hemiColor: 0xffffff, hemiGround: 0xbfe8a8, sun: 1.5, sunColor: 0xfff3d6 };
@@ -34,6 +41,7 @@ export class Game {
     this.pending = {};
     this.bag = {};
     this.saved = load();
+    albumStickers(this.saved.stickers.length, true);
     if (!this.saved.outfit) this.saved.outfit = { skin: 0, hat: 0 };
     this.t = 0;
     this.idle = 0;
@@ -570,6 +578,7 @@ export class Game {
     this.saved.plots = this.saved.plots.map((p) => (p && p.warmed && p.stage < 3 ? { ...p, stage: p.stage + 1, warmed: false } : p));
     save(this.saved);
     this.petCheer();
+    albumStickers(this.saved.stickers.length);
     const next = DAYS.find((d) => d.id === this.day.id + 1);
     ui.showEnd(this.day, this.saved.stickers.length, !!next, () => (next ? this.startDay(next.id) : this.goHub()), () => this.goHub(), fresh);
     if (message) say(message);

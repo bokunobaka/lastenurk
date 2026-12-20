@@ -4,6 +4,8 @@
 // Screens: title -> play -> win. The garden is drawn on a canvas (src/art.js), once for what stays still
 // and each frame for what moves; the maps come from src/levels.js, rolling by tilt from src/tilt.js.
 import './style.css';
+import '../../../site/stickers.js'; // the sticker album shared by every book and game (lastenurk landing page)
+import '../../../site/sticker-kit.js';
 import * as A from './art.js';
 import { LEVELS } from './levels.js';
 import { parse, tile, bfs } from './maze.js';
@@ -41,6 +43,13 @@ function frontier() {
   while (i < LEVELS.length - 1 && done[i]) i++;
   return i;
 }
+
+// ---------- stickers for the album on the lastenurk landing page (site/stickers.js lists them) ----------
+// Every few finished levels earn one; ones already earned by saved progress are given out quietly on load.
+const stickers = globalThis.LastenurkStickers;
+const stickerCheck = (quiet = false) =>
+  stickers.progress('lepatriinu', { done: Object.values(done).filter(Boolean).length }, { quiet, lang, muted: isMuted() });
+stickerCheck(true);
 
 // ---------- how she rolls (lengths in cells, times in seconds) ----------
 const R = 0.3; // the ladybug's radius
@@ -504,6 +513,7 @@ function win() {
   $('nextBtn').hidden = lastLevel;
   $('win').hidden = false;
   confetti();
+  stickerCheck();
 }
 
 function confetti() {

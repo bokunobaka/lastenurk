@@ -2,6 +2,8 @@
 // A box munches the right things and spits out the wrong ones; things that ride off the end of the
 // belt come back round, so nothing is ever lost. Screens: title -> play -> win.
 import './style.css';
+import '../../../site/stickers.js'; // the sticker album shared by every book and game (lastenurk landing page)
+import '../../../site/sticker-kit.js';
 import * as A from './art.js';
 import { levels, boxFor, rng } from './levels.js';
 import { t, lang, setLang, applyText } from './i18n.js';
@@ -41,6 +43,13 @@ function frontier() {
   while (i < levels.length - 1 && done[i]) i++;
   return i;
 }
+
+// ---------- stickers for the album on the lastenurk landing page (site/stickers.js lists them) ----------
+// Every few finished levels earn one; ones already earned by saved progress are given out quietly on load.
+const stickers = globalThis.LastenurkStickers;
+const stickerCheck = (quiet = false) =>
+  stickers.progress('naljased-kastid', { done: Object.values(done).filter(Boolean).length }, { quiet, lang, muted: isMuted() });
+stickerCheck(true);
 
 // ---------- state ----------
 const SPEED = 70; // belt, world units a second
@@ -402,6 +411,7 @@ async function win() {
   $('nextBtn').onclick = () => (last ? showTitle() : startLevel(i + 1));
   $('againBtn').onclick = () => startLevel(i);
   $('win').hidden = false;
+  stickerCheck();
 }
 
 // ---------- hints: a hand carries the thing furthest along the belt to its box ----------

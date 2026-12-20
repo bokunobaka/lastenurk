@@ -3,6 +3,8 @@
 // Screens: title -> drive -> win. Everything on the road is drawn on a canvas each frame (src/art.js);
 // the roads come from src/track.js, steering by tilt from src/tilt.js.
 import './style.css';
+import '../../../site/stickers.js'; // the sticker album shared by every book and game (lastenurk landing page)
+import '../../../site/sticker-kit.js';
 import * as A from './art.js';
 import { LEVELS } from './levels.js';
 import { build, endless, SEG, CAR_W, CAR_L, SIDE, SIZE, HAZARD } from './track.js';
@@ -40,6 +42,14 @@ function frontier() {
   while (i < LEVELS.length - 1 && best[i]) i++;
   return i;
 }
+
+// ---------- stickers for the album on the lastenurk landing page (site/stickers.js lists them) ----------
+// Every few finished levels earn one; ones already earned by saved progress are given out quietly on load.
+const stickers = globalThis.LastenurkStickers;
+// Põrr-auto also gives two for the most stars in one endless drive.
+const stickerCheck = (quiet = false) =>
+  stickers.progress('porr-auto', { done: Object.values(best).filter(Boolean).length, record }, { quiet, lang, muted: isMuted() });
+stickerCheck(true);
 
 // ---------- state ----------
 const DUCK_SPEED = 110, COW_SPEED = 70, SLOW = 0.45; // slow cars drive at 45% of our speed
@@ -419,6 +429,7 @@ function endRun() {
   $('winCount').textContent = `🏆 ${record}`;
   $('nextBtn').hidden = true;
   $('win').hidden = false;
+  stickerCheck();
   if (beat) {
     sfx.win();
     confetti();
@@ -783,6 +794,7 @@ function win() {
   $('winCount').textContent = `⭐ ${got} / ${T.stars}`;
   $('nextBtn').hidden = lastLevel;
   $('win').hidden = false;
+  stickerCheck();
   sfx.win();
   confetti();
   [...$('winStars').children].forEach((s, i) => {

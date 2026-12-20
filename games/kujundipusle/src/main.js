@@ -1,6 +1,8 @@
 // Kujundipusle: drag the shapes from the tray onto the shadow; a tap turns a shape.
 // When every place is filled the picture comes alive. Screens: title (picture grid) -> play -> win.
 import './style.css';
+import '../../../site/stickers.js'; // the sticker album shared by every book and game (lastenurk landing page)
+import '../../../site/sticker-kit.js';
 import * as A from './art.js';
 import { U, shapeKey, box } from './shapes.js';
 import { levels, rng, startTurn } from './levels.js';
@@ -42,6 +44,13 @@ function frontier() {
   while (i < levels.length - 1 && done[i]) i++;
   return i;
 }
+
+// ---------- stickers for the album on the lastenurk landing page (site/stickers.js lists them) ----------
+// Every few finished levels earn one; ones already earned by saved progress are given out quietly on load.
+const stickers = globalThis.LastenurkStickers;
+const stickerCheck = (quiet = false) =>
+  stickers.progress('kujundipusle', { done: Object.values(done).filter(Boolean).length }, { quiet, lang, muted: isMuted() });
+stickerCheck(true);
 
 // ---------- state ----------
 const CELL = 1.6; // tray cell, grid units
@@ -415,6 +424,7 @@ async function win() {
   $('nextBtn').onclick = () => (last ? showTitle() : startLevel(i + 1));
   $('againBtn').onclick = () => startLevel(i);
   $('win').hidden = false;
+  stickerCheck();
 }
 
 // ---------- hints ----------

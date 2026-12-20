@@ -1,6 +1,8 @@
 // Konn Krooks: tap number cards (+3, −2, ...) and the frog jumps that many lily pads forward or back,
 // counting the pads it passes. Land exactly on the fly to catch it. Screens: title -> play -> win.
 import './style.css';
+import '../../../site/stickers.js'; // the sticker album shared by every book and game (lastenurk landing page)
+import '../../../site/sticker-kit.js';
 import * as A from './art.js';
 import { levels, jump, solve, sum } from './levels.js';
 import { t, lang, setLang, applyText } from './i18n.js';
@@ -41,6 +43,13 @@ function frontier() {
   while (i < levels.length - 1 && done[i]) i++;
   return i;
 }
+
+// ---------- stickers for the album on the lastenurk landing page (site/stickers.js lists them) ----------
+// Every few finished levels earn one; ones already earned by saved progress are given out quietly on load.
+const stickers = globalThis.LastenurkStickers;
+const stickerCheck = (quiet = false) =>
+  stickers.progress('konn-krooks', { done: Object.values(done).filter(Boolean).length }, { quiet, lang, muted: isMuted() });
+stickerCheck(true);
 
 // ---------- state ----------
 let lv = null;
@@ -358,6 +367,7 @@ async function catchFly() {
   $('againBtn').onclick = () => startLevel(i);
   await wait(300);
   if (lv.index === i && won) $('win').hidden = false;
+  stickerCheck();
 }
 
 async function undo() {

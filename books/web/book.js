@@ -140,10 +140,39 @@
     textEl.style.animation = "";
   }
 
+  // ---------- stickers: halfway and the last page each give one for the album on the landing page ----------
+  // The album's list and kit live in site/ (stickers.js, sticker-kit.js): ../../ on the site, ../../site/ from
+  // books/web or books/dist. Which book this is: STORY.sticker, else the site folder, else the assets folder.
+  const BOOK_IDS = { "": "printsess-frida", "dino/": "rexi-paev", "zoo/": "frida-loomaaias", "beach/": "frida-rannas",
+    "funfair/": "frida-lobustuspargis", "winter/": "frida-kelgutamas", "doctor/": "frida-arsti-juures", "elves/": "frida-ja-pakapikud" };
+  const BOOK_ID = globalThis.STORY.sticker || (ON_SITE ? location.pathname.split("/").filter(Boolean).at(-1 - /index\.html$/.test(location.pathname)) : BOOK_IDS[ASSETS]);
+  let stickers = null;
+  if (!VIDEO && BOOK_ID) {
+    const base = ON_SITE ? "../../" : "../../site/";
+    const load = (src) => new Promise((ok, fail) => {
+      const el = document.createElement("script");
+      el.src = base + src;
+      el.onload = ok;
+      el.onerror = fail;
+      document.head.append(el);
+    });
+    load("stickers.js").then(() => load("sticker-kit.js")).then(() => {
+      stickers = globalThis.LastenurkStickers;
+      stickerCheck();
+    }).catch(() => {}); // a book opened on its own, without the site: no stickers
+  }
+  function stickerCheck() {
+    if (!stickers || PAGES.length < 2) return;
+    // the pop goes where the words are not: the top of the screen, or the bottom on the title pages
+    const title = ["cover", "end"].includes(PAGES[page].scene);
+    stickers.progress(BOOK_ID, { read: page / (PAGES.length - 1) }, { lang, delay: 1200, bottom: title });
+  }
+
   function go(i) {
     if (i < 0 || i >= PAGES.length) return;
     stopNarration();
     page = i;
+    stickerCheck();
     [...dotsEl.children].forEach((d, k) => d.classList.toggle("on", k === i));
     renderScene(i);
     renderText(i);

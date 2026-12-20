@@ -31,5 +31,6 @@ function offlineCache() {
   };
 }
 
-// relative base so the built game can be hosted from any folder
-export default defineConfig({ base: './', plugins: [offlineCache()] });
+// relative base so the built game can be hosted from any folder; the dev server may also serve ../../site/
+// (the sticker album's stickers.js and sticker-kit.js, which the game imports)
+export default defineConfig({ base: './', plugins: [offlineCache()], server: { fs: { allow: ['.', '../../site'] } } });
