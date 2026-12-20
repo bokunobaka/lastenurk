@@ -21,7 +21,7 @@ const tmp = path.resolve('gallery.html');
 fs.writeFileSync(tmp, html);
 const require = createRequire(path.resolve('../../books/package.json'));
 const { chromium } = require('playwright');
-const browser = await chromium.launch();
+const browser = await chromium.launch({ args: (process.env.CHROMIUM_GPU_ARGS || "").split(" ").filter(Boolean) });
 const page = await browser.newPage({ viewport: { width: 1600, height: 900 } });
 await page.goto('file://' + tmp);
 await page.screenshot({ path: out, fullPage: true });

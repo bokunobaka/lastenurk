@@ -1,0 +1,104 @@
+# Lastenurk: working notes
+
+Estonian picture books and games for a 5-year-old reader (ages 4–6). Live at
+https://bokunobaka.github.io/lastenurk/ — every push to `main` rebuilds and redeploys (about 1–2 min).
+See README.md for layout and commands.
+
+## Audience and language
+- All child-facing text is Estonian, short sentences, read aloud by a parent or the device.
+- Sound words in the books: "viuh" (not "vuhh"), "hopp" (not "hüpp").
+
+## Books (`books/`)
+- Hand-built SVG scenes (1600×900 viewBox) animated with SMIL, plus a v2 motion layer
+  (`motion.js`/`motion.css`: camera, transitions, chapter cards, kinetic text, stickers, particles).
+- Classic scripts with globals (`STORY`, `SCENES`, `SCENE_KIT`, `MOTION`, `EMBED`) so pages open from `file://`.
+- Frida book: `web/story.js` + `web/scenes.js`, entry `web/v2.html` (v1 classic: `web/index.html`).
+  Cast: Frida (pink/purple/yellow, crown with 3 jewels, long brown hair), Mia, Lenna, Eliise, Kertu, and the dragon.
+- Dino book: `web/dino-story.js` + `web/dino-scenes.js`, entry `web/dino.html`, assets in `web/dino/`.
+  Cast: Rex (T-rex), Tipi (triceratops), Stella (stegosaurus), Anki (ankylosaurus), Pteri (pteranodon), Bruuno (brachiosaurus).
+- Zoo book: `web/zoo-story.js` + `web/zoo-scenes.js`, entry `web/zoo.html`, assets in `web/zoo/`.
+  Frida with Ema (queen), Isa (king, beard) and little brother Uku (~3); drawn with `princess()`
+  (`outfit: "prince"`, `shorts`, `beard`, `jewels` = big crown). Lion is look-only; goats, rabbits, pony, tortoise are petted.
+- Four more family books built the same way: `beach`, `funfair`, `winter`, `doctor` (`web/<name>.html`,
+  `-story.js`, `-scenes.js`, assets `web/<name>/`). Family, outfits (`swim`, `winter`, `over`) and `dreamBed` live in
+  `SCENE_KIT` (`web/scenes.js`). Doctor Liis (white coat, glasses) is defined in `doctor-scenes.js`.
+- English: each page has `en` next to `text`; chapter cards have `en`; stickers via `STICKER_EN` in `motion.js`.
+  Language comes from `?lang=` or `localStorage["lastenurk.lang"]` (shared with the landing page).
+- On the published site a 🏠 button (books: top-left; games: title screen) goes back to the landing page,
+  passing `?lang=`. It is hidden for `file://`, the bundle opened directly, and the games' standalone sites.
+- Christmas book: `web/elves.html`, `elves-story.js`, `elves-scenes.js`, assets `web/elves/`, out name `frida-ja-pakapikud`.
+  Family plus päkapikud (`elf()`: red cap, grey/brown tunic, `beard` for older ones; `headOnly` + `hands` to peek) and
+  jõuluvana (`santa()`, `sack`); also `kuusk()`, `suss()`, `candle()`, `candleBridge()`, all in `elves-scenes.js`.
+- Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
+- Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
+  voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.
+- The user said videos are no longer needed: do not render videos unless asked.
+- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor]` (needs `npm i` + `npx playwright install chromium` in books/).
+
+## Games (`games/`)
+- Vite + three.js, `base: './'`, own offline service worker. Imported with history from the old
+  `bokunobaka/princess-day` and `bokunobaka/dino-day` repos, which still publish their own Pages sites.
+- Known nit: Printsessi päev title says "Kümme kuninglikku päeva" but the game has 16 days.
+- Robot Piiks (`games/robot-piiks/`): 2D puzzle game (plain Vite, no three.js). Arrow cards -> robot drives to the battery.
+  Art is hand-drawn SVG in `src/art.js`; levels in `src/levels.js` (map letters, slots = solver's minimum + `slack`).
+  `npm run check` verifies every level is solvable with all stars. No voice: text is for the grown-up; sounds are Web Audio beeps.
+  Also belts (> < ^ v carry for free), teleport pad pairs (1, 2) and key K + gate D; the check verifies each is needed.
+  `tools/find-levels.mjs` searches random boards for a spec and prints layouts where every mechanic is needed.
+- Rong Tuut (`games/rong-tuut/`): same build and style as Robot Piiks. Tap track pieces to turn them; track joined to the
+  start lights up; ▶ runs the train, animals by the track board wagons. Levels in `src/levels.js` are drawn SOLVED with
+  box-drawing characters (light = turnable, heavy = fixed, ┼ crossing; also = ‖ bridges, h v tunnels, Q q double curves,
+  Y switches listed in `switches`) and scrambled by a seeded random. The maps are generated from the PLAN in
+  `tools/generate-levels.mjs` (rerun it after changing the plan), then `npm run check`.
+- Kujundipusle (`games/kujundipusle/`): same build and style. Drag shapes from the tray onto a shadow, tap turns them a
+  quarter turn; the finished picture comes alive (details per picture in `src/art.js`, motion classes in `style.css`).
+  Pictures in `src/levels.js` as `[shape, w, h, x, y, turn, colour]` (shapes in `src/shapes.js`); turning from level 6,
+  no outlines from 13, an extra piece that fits nowhere from 16. `npm run check` (no overlaps, all touching, on board);
+  `npm run gallery` draws every picture into gallery.png (uses the Playwright in books/).
+- Konn Krooks (`games/konn-krooks/`): adding and taking away, same build and style. Cards (+3, −2, with dots) make the
+  frog jump along numbered lily pads to the fly; the sum builds up below. Levels in `src/levels.js`
+  (`{ N, start, fly, cards, gaps }`; gaps = missing pads, splash). `npm run check` solves each level.
+- Näljased kastid (`games/naljased-kastid/`): sorting, same build and style. Things ride a belt; drag each into the hungry
+  box that eats it (wrong box spits it back, off the end it comes round again). Levels in `src/levels.js` as
+  `{ rule, boxes, items }` with things like `"ball:red"`, `"cookie:tri:pink"`; facts per thing in `KINDS`, drawings in
+  `THINGS` (`src/art.js`). Rubbish bins use the Estonian colours (bio brown, paper blue, packaging yellow, glass green).
+- Mustriröövik (`games/mustriroovik/`): patterns, same build and style. A caterpillar's body is a pattern with gaps;
+  drag or tap pieces from the leaf. Levels in `src/levels.js` as `{ unit, len, gaps }` or `{ seq, grow, gaps }`, optional
+  `wrong: [index, segment]` (tap it away first); segments are words ("red", "blue star", "small", "3", "up").
+  Tapping the head sings the pattern (one note per kind). `npm run check`: answers on the leaf, gaps follow from what shows.
+- Põrr-auto (`games/porr-auto/`): driving game, same build and style but drawn on a canvas every frame. Tilt steers
+  (`src/tilt.js`: deviceorientation turned into screen-relative lean, zeroed at the start of each drive; iOS and newer
+  Chrome need `requestPermission()` inside a tap, done on ▶/level buttons), a finger or the arrow keys also steer.
+  Roads in `src/levels.js` are plans (`theme`, `length`, `curvy`, `mix` of star/cone/rock/puddle/snowman/ramp/duck/cow/car,
+  `slip`, `night`, `seed`) built by `src/track.js`; `npm run check` verifies every star is reachable and there is always a way
+  past. Dev: `?level=N&auto` drives itself toward the stars. ∞ Endless mode: `endless()` in `track.js` builds 5000-long
+  stretches from `ENDLESS` (one per landscape, round and round, faster each stretch, rows spaced by speed), random seed
+  each drive; 🏠 ends it with the stars and the 🏆 record (`porr-auto.record`). Dev: `?endless&auto&at=Y`.
+- Lepatriinu labürint (`games/lepatriinu/`): tilt maze, same build and style, drawn on a canvas (still parts once per
+  level in `garden()`, the rest each frame). Two-axis tilt in `src/tilt.js` (right edge and top edge dip, zeroed when a
+  level starts); a finger pulls her towards it, arrow keys too. Maps in `src/levels.js` as rows of letters (key in
+  `src/maze.js`: # hedge, * spot, O hole, T mushroom, i ice, m honey, a/A button and gate); a wide map on a tall screen is
+  drawn turned (mirrored on the diagonal). `npm run check`: everything reachable, every gate needed.
+  Dev: `?level=N&auto&fast=4` plays itself (shortest way to the nearest spot, button, then home).
+- Tähejaht (`games/tahejaht/`): first letters and sounds, same build and style. Tähti the owl holds a letter; tap the picture
+  that starts with it (also: find all, which letter, catch bubbles). Words in `src/words.js` as `id: [et, en]` (null = not
+  used in that language), pictures in `PICS` in `src/art.js`. Levels in `src/levels.js` are plans (`mode`, `letters: { et, en }`,
+  `n`, `case`, `easy`, `pair`); `makeRounds(lv, lang, seed)` builds the rounds. `npm run check` tests every level in both
+  languages over 400 seeds (right count, no sound-alike wrong answers, English c/k/ch). Optional recordings
+  `public/audio/<letter|word>.mp3` (and `audio/en/`) are listed at build time, so missing ones are never requested; otherwise
+  silent (English: device voice). Dev: `?level=N&seed=S&auto`.
+- Chrome's `DeviceOrientationEvent.requestPermission()` can answer "prompt"; both tilt games listen anyway (only "denied" counts as no).
+
+## Sticker album (Kleebisealbum)
+- Every book (halfway and the end) and game (every few levels) gives stickers, shown in the 🌟 tab on the landing page and
+  stored in `localStorage["lastenurk.stickers"]`. Catalogue `site/stickers.js`: `at` = levels/days finished, `on: "read"` for
+  books, `soon: true` hides an item, `read()` reads a game's own save so earlier progress is granted. Pictures are SVG in `ART`.
+- A game imports `../../../site/stickers.js` + `sticker-kit.js` and calls `LastenurkStickers.progress(id, { done }, { quiet, lang, muted })`
+  on load (quiet) and after each win; its vite.config allows `../../site` in `server.fs`. Books: `book.js` (`BOOK_IDS`).
+- If a game's level count or save key changes, update its `at` values and `read()` in `site/stickers.js`.
+
+## Testing in a browser
+- Headless Chromium gets the real GPU with `GALLIUM_DRIVER=d3d12` and `--use-gl=angle --use-angle=gl-egl --ignore-gpu-blocklist`;
+  both are exported in ~/.bashrc (`CHROMIUM_GPU_ARGS`), and the repo's Playwright tools pass `$CHROMIUM_GPU_ARGS` to `chromium.launch()`.
+
+## Viewing on the user's Windows machine (WSL)
+    cd /mnt/c && "/mnt/c/Program Files (x86)/Google/Chrome/Application/chrome.exe" "<url or file://wsl.localhost/Ubuntu-24.04/...>"
