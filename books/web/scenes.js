@@ -41,6 +41,7 @@ const ARMS = {
   hand: [[50, -160], [80, -124]], // holding hands with someone beside
   pet: [[58, -150], [96, -96]], // stroking an animal at hip height
   lowhand: [[50, -150], [70, -98]], // a grown-up holding a small child's hand
+  cheek: [[52, -160], [42, -212]], // a hand at the cheek (draw the hand on top with `over`), the mouth still showing
 };
 const SHOULDER = [28, -190];
 
@@ -94,6 +95,22 @@ function hairBack(c) {
   return "";
 }
 
+// A wide smile that shows the top teeth (tooth book): grin = all four, wobble = a front tooth rocks,
+// gap = that tooth is gone, newtooth = a big tooth peeks into the gap.
+const GRIN = { grin: 0, wobble: 1, gap: 2, newtooth: 3 };
+function grin(kind, begin = 0) {
+  const tooth = (x, h = 7, extra = "") => `<rect x="${x}" y="-223" width="6.4" height="${h}" rx="1.8" fill="#fff">${extra}</rect>`;
+  const front =
+    kind === 0 ? tooth(0.3)
+    : kind === 1 ? tooth(0.3, 7, `<animateTransform attributeName="transform" type="rotate" values="-12 3.5 -223;12 3.5 -223" calcMode="discrete" dur=".5s" begin="${begin}s" repeatCount="indefinite"/>`)
+    : kind === 3 ? `<rect x="0.6" y="-223" width="6" height="3.4" rx="1.2" fill="#fff"/>`
+    : "";
+  return `<path d="M-16 -224 Q0 -221 16 -224 Q14 -203 0 -202 Q-14 -203 -16 -224 Z" fill="#9c1452"/>
+    <ellipse cx="0" cy="-206" rx="8" ry="3.6" fill="#ff7a9a"/>
+    ${tooth(-13.2)}${tooth(-6.5)}${front}${tooth(7)}
+    <path d="M-16 -224 Q0 -221 16 -224" stroke="#c2185b" stroke-width="2.4" fill="none" stroke-linecap="round"/>`;
+}
+
 function face(c, o) {
   const eyes =
     o.eyes === "closed"
@@ -108,7 +125,9 @@ function face(c, o) {
   const mouth =
     o.mouth === "open"
       ? `<ellipse cx="0" cy="-216" rx="6" ry="6" fill="#c2185b"/>`
-      : `<path d="M-9 -219 Q0 -210 9 -219" stroke="#c2185b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+      : GRIN[o.mouth] !== undefined
+        ? grin(GRIN[o.mouth], o.blink)
+        : `<path d="M-9 -219 Q0 -210 9 -219" stroke="#c2185b" stroke-width="3" fill="none" stroke-linecap="round"/>`;
   return `${eyes}<circle cx="-25" cy="-220" r="7" fill="#ff9fb0" opacity=".55"/><circle cx="25" cy="-220" r="7" fill="#ff9fb0" opacity=".55"/>${mouth}`;
 }
 
