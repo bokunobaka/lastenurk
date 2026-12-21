@@ -29,11 +29,14 @@ See README.md for layout and commands.
 - Christmas book: `web/elves.html`, `elves-story.js`, `elves-scenes.js`, assets `web/elves/`, out name `frida-ja-pakapikud`.
   Family plus päkapikud (`elf()`: red cap, grey/brown tunic, `beard` for older ones; `headOnly` + `hands` to peek) and
   jõuluvana (`santa()`, `sack`); also `kuusk()`, `suss()`, `candle()`, `candleBridge()`, all in `elves-scenes.js`.
+- Tooth book: `web/tooth.html`, `tooth-story.js`, `tooth-scenes.js`, assets `web/tooth/`, out name `frida-ja-logisev-hammas`.
+  Hambahaldjas (tooth fairy), mouse, tiled stove, tooth box, coin, mirror and close-up bubbles live in `tooth-scenes.js`;
+  `SCENE_KIT` faces gained mouths `grin`, `wobble`, `gap`, `newtooth` and a `cheek` arm pose.
 - Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
   voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.
 - The user said videos are no longer needed: do not render videos unless asked.
-- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor]` (needs `npm i` + `npx playwright install chromium` in books/).
+- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth]` (needs `npm i` + `npx playwright install chromium` in books/).
 
 ## Games (`games/`)
 - Vite + three.js, `base: './'`, own offline service worker. Imported with history from the old
@@ -86,6 +89,18 @@ See README.md for layout and commands.
   languages over 400 seeds (right count, no sound-alike wrong answers, English c/k/ch). Optional recordings
   `public/audio/<letter|word>.mp3` (and `audio/en/`) are listed at build time, so missing ones are never requested; otherwise
   silent (English: device voice). Dev: `?level=N&seed=S&auto`.
+- Tähejälg (`games/tahejalg/`): letter tracing, same build and style, Tähti and pictures copied from Tähejaht. The finger
+  pulls a dot along each stroke's dotted road; ink follows the road only (`src/trace.js`, no DOM, shared with the check).
+  Strokes in `src/letters.js` (A–Z, ŠŽÕÄÖÜ, lowercase, 0–9, normalised box), levels in `src/levels.js` (`et`/`en` letters,
+  words, `noRoad`). `npm run check` traces every stroke with a wobbly simulated finger. Dev: `?level=N&auto` (`=slip`, `&fast=3`).
+- Numbrirada (`games/numbrirada/`): numbers 0–20, Tähejälg's tracing with Krooks the frog (Konn Krooks) holding the card.
+  After a number: tap to count (1–9), empty plate (0), ten-frames (10–20), missing number in a row (`seq`), rocket countdown.
+  Dot-to-dot pictures in `src/dots.js` (200-box design points, each line a stroke; `endR`/`endAt` in `src/trace.js` end a line
+  at the next dot). Levels in `src/levels.js` (`items`, `count`, `seq`, `dots`, `guide`, `rocket`). `npm run check`. Dev: `?level=N&auto`.
+- Leia paar (`games/leia-paar/`): memory pairs, same build and style. Levels in `src/levels.js` (themes, pair count, more pairs
+  than dealt; non-identical pairs: shadow, mother/baby, dots/numeral, colour/thing, animal/food, case); grid per screen in
+  `src/grid.js`; stars by turns, never a fail. Dino and Frida card art copied from the books. `npm run check` deals and plays
+  each level. Dev: `?level=N&auto`.
 - Chrome's `DeviceOrientationEvent.requestPermission()` can answer "prompt"; both tilt games listen anyway (only "denied" counts as no).
 
 ## Sticker album (Kleebisealbum)
