@@ -32,7 +32,7 @@ export class Dino {
     this.tails = Object.keys(this.b).filter((n) => /^tail\d/.test(n)).sort();
     this.necks = Object.keys(this.b).filter((n) => /^neck\d/.test(n)).sort();
     // what the dinosaur is doing: 0..1 amounts, set by the pages; they ease towards `want`
-    this.want = { sleep: 0, walk: 0, dance: 0, talk: 0, sing: 0, blow: 0, puff: 0, fly: 0, cheer: 0, chew: 0, sad: 0, open: 0, wag: 0.4, down: 0, wave: 0, stir: 0, drum: 0, worry: 0, wow: 0 };
+    this.want = { sleep: 0, walk: 0, dance: 0, talk: 0, sing: 0, blow: 0, puff: 0, fly: 0, cheer: 0, chew: 0, sad: 0, open: 0, wag: 0.4, down: 0, wave: 0, stir: 0, drum: 0, worry: 0, wow: 0, shut: 0 };
     this.now = { ...this.want };
     this.pace = 1;
     this.look = null; // Vector3 or Object3D to look at
@@ -172,7 +172,7 @@ export class Dino {
     // ---- eyelids
     if (t > this.nextBlink + 0.16) this.nextBlink = t + 1.6 + ((s * 7.3 + t * 3.1) % 3.2);
     const blink = t > this.nextBlink ? sin(clamp((t - this.nextBlink) / 0.16) * PI) : 0;
-    const lid = max(blink, now.sleep, now.sad * 0.3, now.chew * 0.12);
+    const lid = max(blink, now.shut, now.sleep, now.sad * 0.3, now.chew * 0.12);
     R("lidL", 2.45 * lid); R("lidR", 2.45 * lid);
     const lash = lid > 0.85 ? 1 : 0.001;
     for (const n of ["L", "R"]) { b[`lash${n}`].scale.setScalar(lash); b[`eye${n}`].scale.setScalar(1 - 0.08 * smooth(0.6, 0.9, lid)); }
@@ -202,7 +202,17 @@ export class Dino {
         body.position.y -= drop * k;
         for (const [n, x] of [["legFL", -1.2], ["legFR", -1.2], ["legBL", -1.1], ["legBR", -1.1]]) { R(n, x * k); b[n].position.y += drop * 0.55 * k; }
         R("head", 0.32 * k, 0, 0.1 * k); R("neck", 0.3 * k);
-      } else if (this.necks.length) this.necks.forEach((n) => R(n, 0.42 * k));
+      } else if (this.kind === "long") { // Bruuno lies down: legs folded forwards, neck and chin on the grass
+        body.position.y -= 0.62 * k;
+        for (const n of ["legFL", "legFR", "legBL", "legBR"]) R(n, -1.42 * k);
+        this.necks.forEach((n, i) => R(n, [1.42, 0.26, 0.04, -0.28][i] * k));
+        R("head", -1.42 * k + breath * 0.012 * k);
+        this.tails.forEach((n, i) => R(n, [0.3, 0.02, -0.06, -0.12][i] * k, 0.16 * k));
+      } else { // Pteri tucks her beak down
+        body.position.y -= 0.14 * k;
+        R("head", 0.5 * k, 0, 0.12 * k);
+        R("legL", -1.2 * k); R("legR", -1.2 * k);
+      }
     }
 
     // ---- hop

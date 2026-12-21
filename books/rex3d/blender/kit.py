@@ -1,4 +1,4 @@
-"""Toy-modelling kit for the 3D party book (runs inside Blender).
+"""Toy-modelling kit for the 3D Rex books (runs inside Blender).
 
 Shapes are signed distance functions, blended together softly and turned into meshes with OpenVDB, so everything
 looks like one family of rounded vinyl toys. Coordinates here are the book's (three.js) ones: x right, y up,

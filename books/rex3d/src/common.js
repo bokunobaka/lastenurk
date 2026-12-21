@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { smooth, lerp, clamp } from "./dino.js";
 
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
-const { sin } = Math;
+const { sin, cos, max, PI } = Math;
 
 /** walk a dinosaur along the ground from a to b between two moments */
 export function walk(p, d, [x0, z0], [x1, z1], t0, t1, turnAfter = null) {
@@ -37,4 +37,87 @@ export function cave(p, night) {
   }
   p.prop("fern", -3.9, 0.02, -1.7, 1.2); p.prop("rock", 3.9, -0.05, -1.4, 0.9, 1); p.prop("rock", -3.2, -0.05, -2.3, 0.7, 2);
   return c;
+}
+
+/** the toothbrush goes to and fro between Rex's hand and his teeth (amount 0..1) */
+export function brushing(p, rex) {
+  const brush = p.prop("toothbrush", 0, 0, 0, 0.92), st = { on: 1, brush, path: (t) => [sin(t * 7) * 0.15, 0.03] };
+  const foam = [0, 1, 2, 3, 4, 5].map((i) => p.puff(0, 0, 0, 0.1, "#ffffff", 0.95));
+  const tip = V(0, 0, 0), hand = V(0, 0, 0), X = V(0, 0, 0), Y = V(0, 0, 0), Z = V(0, 0, 0), m = new THREE.Matrix4();
+  p.tick((t) => {
+    const k = st.on, [bx, by] = st.path(t);
+    rex.want.open = 0.3 * k;
+    rex.b.handR.getWorldPosition(hand);
+    rex.b.head.localToWorld(tip.set(lerp(-0.56, bx, k), lerp(0.0, by, k), lerp(0.66, 0.86 - Math.abs(bx) * 0.25, k)));
+    Y.copy(tip).sub(hand).normalize(); // the handle points at the hand
+    Z.set(-sin(rex.group.rotation.y), 0, -cos(rex.group.rotation.y)); // the bristles look at the teeth
+    X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y);
+    brush.quaternion.setFromRotationMatrix(m.makeBasis(X, Y, Z));
+    brush.position.copy(tip);
+    foam.forEach((f, i) => { const a = (t * 0.8 + i / 6) % 1; f.position.copy(tip).add(X.set(sin(i * 2.4) * 0.16, -0.04 - a * 0.16, 0.06)); f.scale.setScalar((0.08 + 0.1 * sin(a * PI)) * (0.3 + k)); f.material.opacity = 0.95 * k * (1 - a * a); });
+  });
+  const old = rex.extra;
+  rex.extra = (R, d, t) => { old?.(R, d, t); R("armR", -0.75 * st.on, 0, 0.25 * st.on + sin(t * 7) * 0.14 * st.on); R("armL", -0.2 * st.on); };
+  return st;
+}
+
+/** sparkle around something small and precious */
+export function shine(p, obj, dy = 0.2, size = 1.4, color = "#fff3b0", k = 1) {
+  const g = p.puff(0, 0, 0, size, color, 0.4, true);
+  g.material.depthTest = false; // the ground must not cut it in half
+  const v = V(0, 0, 0);
+  p.tick((t) => { obj.getWorldPosition(v); g.position.copy(v); g.position.y += dy; g.material.opacity = obj.visible ? (0.15 + sin(t * 2.2) * 0.07) * k : 0; });
+  return g;
+}
+
+export const lamp = (p, x, y, z, k = 5) => { const l = new THREE.PointLight("#ffcf8a", k, 7, 1.6); l.position.set(x, y, z); p.add(l); return l; };
+
+/** fix a thing to a dinosaur's bone at a place given in the model's own measures (call it before the first update) */
+export function stick(d, bone, [x, y, z], thing) {
+  d.group.updateWorldMatrix(true, true);
+  d.b[bone].worldToLocal(d.body.localToWorld(thing.position.set(x, y, z)));
+  d.b[bone].add(thing);
+  return thing;
+}
+
+/** where a thing held in both hands is */
+const l2 = V(0, 0, 0);
+export function between(d, out, up = -0.24, front = 0.26) {
+  d.b.handL.getWorldPosition(out); d.b.handR.getWorldPosition(l2);
+  out.add(l2).multiplyScalar(0.5);
+  const a = d.group.rotation.y;
+  return out.add(l2.set(sin(a) * front, up, cos(a) * front));
+}
+
+/** food in front of Rex: he eats it piece by piece, or what the reader taps. items: [model, x, y, z, size, turn] */
+export function feed(p, rex, items, { first = 1.8, gap = 1.9, again = 3 } = {}) {
+  let next = first, busy = -9;
+  const mouth = V(0, 0, 0), list = items.map(([name, x, y, z, s, turn = 0]) => ({ o: p.prop(name, x, y, z, s, turn), home: V(x, y, z), s, turn, t0: null }));
+  const eat = (it) => { if (it.t0 !== null || p.t - busy < 0.7) return; it.t0 = busy = p.t; next = p.t + gap; it.crunch = false; };
+  list.forEach((it) => p.tap(it.o, () => eat(it)));
+  p.tick((t) => {
+    if (t > next) { const it = list.find((i) => i.t0 === null); if (it) eat(it); else if (t - busy > again) list.forEach((i) => { i.t0 = null; i.back = t; }); }
+    rex.b.head.localToWorld(mouth.set(0, 0.0, 0.72));
+    for (const it of list) {
+      const { o, home, s } = it;
+      if (it.t0 === null) { o.visible = true; o.position.copy(home); o.rotation.set(0, it.turn, 0); o.scale.setScalar(max(0.001, s * smooth(0, 0.4, t - (it.back ?? -9)))); continue; }
+      const k = clamp((t - it.t0) / 0.6);
+      o.position.lerpVectors(home, mouth, k); o.position.y += sin(k * PI) * 0.45; o.rotation.x = k * 4;
+      if (k >= 1 && !it.crunch) { it.crunch = true; o.visible = false; p.confetti(mouth, 5, 1.4); }
+    }
+    const u = t - busy;
+    rex.want.open = u < 0.62 ? 1.2 : 0; rex.want.chew = u > 0.7 && u < 1.8 ? 1 : 0;
+  });
+  return list;
+}
+
+/** the lake: calm shiny water with stones and ferns around */
+export function lake(p, x, z, rx, rz) {
+  const geo = new THREE.CircleGeometry(1, 64).rotateX(-PI / 2), mat = new THREE.MeshStandardMaterial({ color: "#4fbdf2", roughness: 0.12, metalness: 0.1, envMapIntensity: 2.2 });
+  const sand = new THREE.MeshStandardMaterial({ color: "#ecd9a0", roughness: 0.95 });
+  p.trash.push(geo, mat, sand);
+  for (const [m, k, y] of [[sand, 1.07, 0.02], [mat, 1, 0.045]]) { const o = p.add(new THREE.Mesh(geo, m)); o.position.set(x, y, z); o.scale.set(rx * k, 1, rz * k); o.receiveShadow = true; }
+  for (let i = 0; i < 14; i++) { const a = (i / 14) * PI * 2 + 0.3; if (sin(a) > 0.2) continue; p.prop(i % 3 ? "rock" : "fern", x + cos(a) * rx * 1.08, -0.04, z + sin(a) * rz * 1.1, i % 3 ? 0.35 + (i % 4) * 0.12 : 1.1, i); }
+  const rings = [0, 1, 2].map((i) => { const g = new THREE.RingGeometry(0.94, 1, 48).rotateX(-PI / 2), m = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.4, depthWrite: false }); p.trash.push(g, m); const o = p.add(new THREE.Mesh(g, m)); return { o, m, i }; });
+  p.tick((t) => rings.forEach(({ o, m, i }) => { const k = (t * 0.16 + i / 3) % 1; o.position.set(x + (i - 1) * rx * 0.45, 0.06, z + (i % 2 ? 0.3 : -0.3) * rz); o.scale.setScalar(0.2 + k * rz * 0.45); m.opacity = 0.35 * (1 - k); }));
 }

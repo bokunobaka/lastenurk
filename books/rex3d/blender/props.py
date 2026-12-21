@@ -1,4 +1,4 @@
-"""Party things and scenery. Every prop stands on y = 0 at the origin."""
+"""Scenery, food and things for all the Rex books. Every prop stands on y = 0 at the origin."""
 from kit import *
 
 rnd = np.random.default_rng(5)
@@ -264,7 +264,8 @@ def table():
     t = Toy("table")
     t.shape(lump(cyl((0, 0.62, 0), 1.75, 0.09, 0.07), 0.012, 5, 4), "#c98f5a", vox=0.05, adapt=0.2, lo=(-1.9, .4, -1.9), hi=(1.9, .85, 1.9),
             paint=[("#e8bd84", lambda p: step(0.69, 0.7, p[:, 1]) * (1 - step(1.6, 1.64, np.hypot(p[:, 0], p[:, 2]))))])
-    t.shape(ground(lump(cap((0, 0, 0), (0, 0.55, 0), 0.55, 0.45), 0.03, 7, 5)), "#a8704a", vox=0.05, adapt=0.3, lo=(-.7, 0, -.7), hi=(.7, .62, .7))
+    foot = lump(cap((0, 0, 0), (0, 0.55, 0), 0.55, 0.45), 0.03, 7, 5)
+    t.shape(ground(lambda p: smax(foot(p), p[:, 1] - 0.6, 0.02)), "#a8704a", vox=0.05, adapt=0.3, lo=(-.7, 0, -.7), hi=(.7, .62, .7))
     for R0 in (0.5, 0.9, 1.3):
         t.tube([(math.cos(a) * R0, 0.709, math.sin(a) * R0) for a in np.linspace(0, 6.2832, 48)], 0.012, "#d8a86c", seg=4)
     return t.build()
@@ -453,9 +454,120 @@ def shell():
 BALLOONS = {"balloonRed": "#ff4f64", "balloonYellow": "#ffd23f", "balloonBlue": "#3fa9f5", "balloonGreen": "#5fcf6a", "balloonPurple": "#a874ff"}
 
 
+# ------------------------------------------------------------------ Little Rex's Day
+def den():
+    """a dinosaur home seen from outside: a rock mound with a round doorway"""
+    t = Toy("den")
+    hill = lump(union(ell((0, 0.6, -0.5), (2.3, 2.5, 1.9)), ell((-1.5, 0.3, -0.3), (1.2, 1.3, 1.3)), ell((1.6, 0.2, -0.4), (1.1, 1.0, 1.2)), k=0.5), 0.07, 2.3, 4)
+    door = union(cap((0, 0.2, -0.6), (0, 1.15, -0.6), 0.86), cap((0, 0.2, 2.0), (0, 1.15, 2.0), 0.86), box((0, 0.7, 0.7), (0.85, 1.2, 1.4), 0.2), k=0.1)
+    t.shape(ground(cutf(hill, door, 0.16)), "#a98a80", vox=0.06, adapt=0.15, lo=(-3.2, -.1, -2.9), hi=(3.2, 3.6, 2.2),
+            paint=[("#c9aa9a", lambda p: step(0.6, 2.8, p[:, 1])), ("#8fce66", lambda p: step(2.45, 2.8, p[:, 1])), ("#e2c4a6", lambda p: 1 - step(0.0, 0.14, door(p))), ("#5a3d45", lambda p: (1 - step(-0.02, 0.06, door(p))) * (1 - step(0.1, 0.9, p[:, 2])))])
+    return t.build()
+
+
+def leaf():
+    """a leaf as big as a plate, a little hollow"""
+    t = Toy("leaf")
+    pts = [(0.95 * math.cos(a) * (1 + 0.12 * math.cos(a)), 0.55 * math.sin(a) * (1 - 0.25 * math.cos(a))) for a in np.linspace(0, 2 * math.pi, 28, endpoint=False)]
+    f = poly(pts, "y", 0.05, 0.03, 0.028)
+    t.shape(lambda p: f(p - np.stack([p[:, 0] * 0, 0.10 * p[:, 0] ** 2 + 0.22 * p[:, 2] ** 2, p[:, 0] * 0], 1)), "#58b84f", vox=0.03, adapt=0.15, lo=(-1.2, -.05, -.8), hi=(1.3, .35, .8), paint=[("#8fdc6c", lambda p: 1 - step(0.02, 0.05, np.abs(p[:, 2])))])
+    t.tube([(-0.85, 0.12, 0), (-1.1, 0.16, 0.03), (-1.3, 0.24, 0.05)], 0.035, "#4a9f43", seg=8)
+    return t.build()
+
+
+def berry(name, col, top):
+    t = Toy(name)
+    t.ball((0, 0.12, 0), 0.12, col, gloss=1, seg=20)
+    t.ball((0, 0.235, 0), (0.055, 0.016, 0.055), top, seg=8)
+    return t.build()
+
+
+def carrot():
+    """lies on its side, green end to the left"""
+    t = Toy("carrot")
+    t.shape(lambda p: cap((-0.22, 0.1, 0), (0.3, 0.07, 0), 0.1, 0.03)(p) + 0.006 * np.sin(p[:, 0] * 48), "#ff8f2e", vox=0.014, gloss=1, near=((0.04, .09, 0), .45))
+    for a in (-0.5, 0.0, 0.5):
+        t.shape(cap((-0.3, 0.12, 0), (-0.52, 0.17 + 0.05 * math.cos(a), a * 0.25), 0.02, 0.05), "#5fbf4f", vox=0.014, near=((-.42, .15, a * .12), .2))
+    return t.build()
+
+
+def broccoli():
+    t = Toy("broccoli")
+    t.shape(union(cap((0, 0.03, 0), (0, 0.22, 0), 0.075, 0.06), cap((0, 0.16, 0), (-0.13, 0.28, 0), 0.04), cap((0, 0.16, 0), (0.13, 0.28, 0), 0.04), k=0.03), "#b7e08a", vox=0.016, near=((0, .16, 0), .28))
+    t.shape(lump(union(ell((0, 0.4, 0), 0.15), ell((-0.15, 0.33, 0.02), 0.115), ell((0.15, 0.33, 0.02), 0.115), ell((0, 0.33, 0.12), 0.115), ell((0, 0.33, -0.12), 0.11), k=0.02), 0.014, 42, 5), "#3f9f45", vox=0.014, adapt=0.1, near=((0, .36, 0), .34), paint=[("#62c25a", lambda p: step(0.32, 0.5, p[:, 1]))])
+    return t.build()
+
+
+def soup():
+    t = Toy("soup")
+    o = ell((0, 0.42, 0), (0.55, 0.42, 0.55))
+    t.shape(ground(lambda p: smax(smax(o(p), -ell((0, 0.44, 0), (0.48, 0.36, 0.48))(p), 0.02), p[:, 1] - 0.42, 0.03)), "#3fa9e8", vox=0.024, adapt=0.15, lo=(-.6, 0, -.6), hi=(.6, .5, .6), paint=[("#ffffff", lambda p: step(0.36, 0.38, p[:, 1]))])
+    t.shape(cyl((0, 0.33, 0), 0.47, 0.02, 0.015), "#ff9d3c", vox=0.022, gloss=1, adapt=0.2)
+    r = np.random.default_rng(7)
+    for i in range(12):
+        a, d = i * 2.4, 0.09 + 0.03 * i
+        t.ball((math.cos(a) * d, 0.355, math.sin(a) * d), (0.055, 0.03, 0.055), ("#ff6f2e", "#62c25a", "#ffe08a")[i % 3], gloss=1, seg=10)
+    return t.build()
+
+
+def book_open():
+    """a big open book lying flat; things can stand on its pages"""
+    t = Toy("bookOpen")
+    for q in (-1, 1):
+        t.shape(box((q * 0.62, 0.04, 0), (0.64, 0.03, 0.55), 0.02, rot(rz=q * 2)), "#e8435f", vox=0.025, adapt=0.3)
+        t.shape(box((q * 0.58, 0.1, 0), (0.56, 0.045, 0.49), 0.03, rot(rz=q * 3)), "#fffaf0", vox=0.022, adapt=0.3)
+        for i in range(3):
+            t.tube([(q * 0.3 - 0.12, 0.165 - 0.0, 0.28 + i * 0.07), (q * 0.3 + (0.62 if q > 0 else -0.5) * (1 if i < 2 else 0.6), 0.165 + 0.02 * q * 0 + 0.02, 0.28 + i * 0.07)], 0.009, "#b7a8c4", seg=5)
+    return t.build()
+
+
+def book(name, col, mark):
+    """a closed story book standing up, cover towards the reader"""
+    t = Toy(name)
+    t.shape(box((0, 0.4, 0), (0.3, 0.4, 0.075), 0.025), col, vox=0.018, adapt=0.2)
+    t.shape(box((0.03, 0.4, 0), (0.29, 0.37, 0.052), 0.01), "#fffaf0", vox=0.016, adapt=0.2)
+    pts = [(math.sin(math.pi * i / 5) * (0.17 if i % 2 == 0 else 0.085), 0.46 + math.cos(math.pi * i / 5) * (0.17 if i % 2 == 0 else 0.085)) for i in range(10)]
+    t.shape(poly(pts, "z", 0.078, 0.016, 0.014), mark, vox=0.012, near=((0, .46, .08), .24))
+    t.shape(box((0, 0.17, 0.076), (0.17, 0.022, 0.012), 0.01), mark, vox=0.01, near=((0, .17, .076), .2))
+    return t.build()
+
+
+def egg_half(name, top):
+    """a hatched egg: the bottom, and the cap that baby wears as a hat"""
+    t = Toy(name)
+    zig = lambda p: p[:, 1] - 0.24 - 0.045 * np.abs(((np.arctan2(p[:, 2], p[:, 0]) / 6.2832 * 7) % 1) * 2 - 1)
+    o, i = ell((0, 0.24, 0), (0.2, 0.24, 0.2)), ell((0, 0.24, 0), (0.175, 0.215, 0.175))
+    t.shape(lambda p: smax(smax(o(p), -i(p), 0.01), zig(p) * (-0.7 if top else 0.7), 0.008), "#fff6e0", vox=0.011, adapt=0, near=((0, .24, 0), .3))
+    for k, (a, y, c) in enumerate([(0.9, .4 if top else .13, "#7cc4f0"), (1.9, .36 if top else .17, "#ff9fc8"), (3.4, .38 if top else .12, "#ffd36b"), (5.0, .37 if top else .15, "#7cc4f0")]):
+        r = 0.2 * math.sqrt(max(0, 1 - ((y - .24) / .24) ** 2))
+        t.ball((math.cos(a) * r, y, math.sin(a) * r), 0.03, c, seg=10)
+    return t.build()
+
+
+def mushroom():
+    """Rex's night lamp"""
+    t = Toy("mushroom")
+    t.shape(ground(union(cap((0, 0.05, 0), (0, 0.55, 0), 0.13, 0.09), ell((0, 0.05, 0), (0.18, 0.1, 0.18)), k=0.06)), "#fff3d8", vox=0.02, adapt=0.1)
+    t.shape(lambda p: smax(ell((0, 0.55, 0), (0.42, 0.34, 0.42))(p), 0.53 - p[:, 1], 0.05), "#ffcf5c", vox=0.02, gloss=1, adapt=0.1, near=((0, .68, 0), .5))
+    for a, h in ((0.5, 0.78), (1.7, 0.7), (2.7, 0.76), (4.2, 0.72), (5.4, 0.72)):
+        d = 0.42 * math.sqrt(max(0, 1 - ((h - .55) / .34) ** 2))
+        t.ball((math.cos(a) * d, h, math.sin(a) * d), 0.05, "#fff8e2", gloss=1, seg=12)
+    return t.build()
+
+
+def puddle():
+    t = Toy("puddle")
+    pts = [((1.25 + 0.16 * math.sin(a * 3 + 1) + 0.08 * math.sin(a * 5)) * math.cos(a), (0.72 + 0.1 * math.sin(a * 2)) * math.sin(a)) for a in np.linspace(0, 2 * math.pi, 40, endpoint=False)]
+    t.shape(poly([(x * 1.08, z * 1.1) for x, z in pts], "y", 0.0, 0.035, 0.03), "#a9784c", vox=0.04, adapt=0.2, lo=(-1.7, -.1, -1.1), hi=(1.7, .1, 1.1))
+    t.shape(poly(pts, "y", 0.02, 0.035, 0.03), "#7d4f30", vox=0.035, gloss=1, adapt=0.2, lo=(-1.6, -.1, -1), hi=(1.6, .1, 1))
+    return t.build()
+
+
 def all_props():
-    for f in (tree, palm, bush, fern, grass, rock, volcano, cloud, cave, nest, egg, cake, flame, table, ball_, drum, stone, slice_, bowl, strawberry, print_, star, spoon, tooth, toothbrush, cup, shell):
+    for f in (tree, palm, bush, fern, grass, rock, volcano, cloud, cave, nest, egg, cake, flame, table, ball_, drum, stone, slice_, bowl, strawberry, print_, star, spoon, tooth, toothbrush, cup, shell, den, leaf, carrot, broccoli, soup, book_open, mushroom, puddle):
         f()
+    berry("berryRed", "#f0364f", "#58b84f"); berry("berryBlue", "#4f62d8", "#34408f"); egg_half("eggLow", False); egg_half("eggTop", True)
+    book("bookBlue", "#4ba9f0", "#ffe14d"); book("bookPink", "#ff7fb4", "#ffffff"); book("bookGreen", "#5fc35a", "#ffe14d")
     _apple("apple", False); _apple("appleBite", True)
     flower("flowerPink", "#ff8fc0"); flower("flowerWhite", "#ffffff"); flower("flowerBlue", "#8fb4ff")
     hat("hatRed", "#ff5c7a", "#ffe14d"); hat("hatBlue", "#3fa9e8", "#ffffff"); hat("hatPurple", "#a66cff", "#ffc4de")
