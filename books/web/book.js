@@ -116,6 +116,7 @@
       el.querySelector("svg")?.setCurrentTime?.(0);
     }
     sceneEl.append(el);
+    globalThis.STAGE3D?.show(i, el, (MOTION?.introSeconds(i) ?? 0) + 0.3); // 3D books (party3d/): the picture is a live scene
     MOTION?.onScene(i, el, { dur: (DURS[i] || 12) * 1000 });
   }
 
