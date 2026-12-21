@@ -1,5 +1,5 @@
 // "Rexi uus hammas" — Rex loses a tooth and grows a new one, in 3D. Same engine as the other books (book.js + motion.js);
-// the pictures are live three.js scenes from rex3d/rex3d.js, shared with "Rexi sünnipäev" (source: books/rex3d/).
+// the pictures are live three.js scenes from rex3d/rex3d.js, shared with the other Rex books (source: books/rex3d/).
 // The 3D camera moves by itself, so pages here have camera: false.
 
 const TITLE = "Rexi uus hammas";

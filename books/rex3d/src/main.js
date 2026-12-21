@@ -3,8 +3,9 @@
 import { createStage } from "./stage.js";
 import { party } from "./party.js";
 import { newtooth } from "./newtooth.js";
+import { day } from "./day.js";
 
-const PAGES = { party, newtooth }[globalThis.STORY.stage3d];
+const PAGES = { party, newtooth, day }[globalThis.STORY.stage3d];
 globalThis.STAGE3D = createStage(PAGES);
 // book.js puts this holder on the page; show() moves the 3D canvas into it
 globalThis.SCENES = Object.fromEntries(Object.keys(PAGES).map((k) => [k, () => `<div class="s3" data-scene="${k}"></div>`]));

@@ -20,7 +20,9 @@ Both come in two styles:
 | Book | Open | Story text |
 |---|---|---|
 | **Printsess Frida päev** | `web/index.html` (v1), `web/v2.html` (motion graphics) | `web/story.js` |
-| **Väikese Rexi päev** (dinosaurs) | `web/dino.html` (motion graphics) | `web/dino-story.js`, `web/dino-scenes.js` |
+| **Väikese Rexi päev** (dinosaurs, 3D) | `web/dino.html` | `web/dino-story.js`, pictures in `rex3d/src/day.js` |
+| **Rexi sünnipäev** (3D) | `web/party.html` | `web/party-story.js`, pictures in `rex3d/src/party.js` |
+| **Rexi uus hammas** (3D) | `web/newtooth.html` | `web/newtooth-story.js`, pictures in `rex3d/src/newtooth.js` |
 | **Printsess Frida loomaaias** (the zoo) | `web/zoo.html` (motion graphics) | `web/zoo-story.js`, `web/zoo-scenes.js` |
 | **Printsess Frida rannas** (the beach) | `web/beach.html` | `web/beach-story.js`, `web/beach-scenes.js` |
 | **Printsess Frida lõbustuspargis** (the funfair) | `web/funfair.html` | `web/funfair-story.js`, `web/funfair-scenes.js` |
