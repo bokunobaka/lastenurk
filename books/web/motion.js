@@ -67,13 +67,14 @@
     "HO-HO-HOO!": "HO-HO-HO!", "TUUT-TUUT!": "TOOT-TOOT!",
     "TSS!": "SHH!", "PUHH!": "PUFF!", "PAUK!": "BANG!", "ÜLLATUS!": "SURPRISE!",
     "LOGI-LOGI!": "WIBBLE-WOBBLE!", "PLÕKS!": "POP!", "FIU-FIUU!": "TWEET-TWEET!",
+    "AATSIHH!": "ACHOO!", "TIPA-TAPA!": "PITTER-PATTER!",
   };
   const english = () => document.documentElement.lang === "en"; // set by book.js
   const bare = (w) => w.toLowerCase().replace(/[^\p{L}-]/gu, "");
 
   const TRANSITIONS = ["iris", "star", "wipe", "push"];
   const PALETTE = ["#ff5c8a", "#a66cff", "#ffb000", "#2f9bff", "#2fb37a"];
-  const CARD_COLORS = { sun: "#ffb54d", ball: "#ff6f9f", bowl: "#5fc3a0", dragon: "#8e6cff", longneck: "#f0a83c", paw: "#ff8a65", wave: "#3fa9e8", star: "#ff6fa8", snow: "#6fb6e8", heart: "#ff7a8a", gift: "#a66cff", balloon: "#2fb3a0", moon: "#3b3570" };
+  const CARD_COLORS = { sun: "#ffb54d", ball: "#ff6f9f", bowl: "#5fc3a0", dragon: "#8e6cff", longneck: "#f0a83c", paw: "#ff8a65", wave: "#3fa9e8", star: "#ff6fa8", snow: "#6fb6e8", heart: "#ff7a8a", gift: "#a66cff", balloon: "#2fb3a0", tooth: "#4fb0c6", moon: "#3b3570" };
 
   // Pages may carry their own camera / particles / stickers (other books); else the tables above
   const stickerList = (i) => (PAGES[i].stickers || STICKERS[PAGES[i].scene] || [])
@@ -178,6 +179,7 @@
     heart: `<svg viewBox="-60 -60 120 120"><path d="M0 44 C-70 0 -48 -52 0 -24 C48 -52 70 0 0 44 Z" fill="#fff"><animateTransform attributeName="transform" type="scale" values="1;1.12;1" dur=".9s" repeatCount="indefinite"/></path></svg>`,
     gift: `<svg viewBox="-60 -60 120 120"><path d="M-40 -8 H40 V46 H-40 Z M-48 -26 H48 V-4 H-48 Z" fill="#fff"/><path d="M0 -26 C-10 -60 -46 -52 -30 -26 Z M0 -26 C10 -60 46 -52 30 -26 Z" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M0 -26 V46" stroke="var(--bg)" stroke-width="10"/></svg>`,
     balloon: `<svg viewBox="-60 -70 120 140"><g><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="2s" repeatCount="indefinite"/><ellipse cx="0" cy="-20" rx="34" ry="40" fill="#fff"/><path d="M0 18 l-8 12 h16 Z" fill="#fff"/><path d="M0 30 q-12 14 0 24 q10 8 0 16" stroke="#fff" stroke-width="4" fill="none"/><ellipse cx="-12" cy="-36" rx="7" ry="11" fill="var(--bg)" opacity=".35"/></g></svg>`,
+    tooth: `<svg viewBox="-60 -60 120 120"><g><animateTransform attributeName="transform" type="rotate" values="-8;8;-8" dur="1.4s" repeatCount="indefinite"/><path d="M-36 -26 C-36 -50 -12 -50 0 -40 C12 -50 36 -50 36 -26 C36 -4 26 4 22 34 C20 52 8 50 6 32 C4 16 -4 16 -6 32 C-8 50 -20 52 -22 34 C-26 4 -36 -4 -36 -26 Z" fill="#fff"/><path d="M-22 -30 q2 -9 11 -8" fill="none" stroke="var(--bg)" stroke-width="5" stroke-linecap="round" opacity=".5"/></g></svg>`,
     moon: `<svg viewBox="-60 -60 120 120"><circle r="40" fill="#fff6c9"/><circle cx="18" cy="-12" r="36" fill="var(--bg)"/><g class="twinkle"><circle cx="34" cy="30" r="4" fill="#fff"/><circle cx="-40" cy="-36" r="3" fill="#fff"/></g></svg>`,
   };
 

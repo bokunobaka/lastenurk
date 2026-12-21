@@ -1,4 +1,4 @@
-// One animator for all six dinosaurs. Every joint starts unrotated (kit.py builds the bones that way), so a pose is
+// One animator for the whole cast (six dinosaurs and a mouse). Every joint starts unrotated (kit.py builds the bones that way), so a pose is
 // just "add this much x / y / z turn to that joint": breathing + blinking always, then whatever the page asks for.
 import * as THREE from "three";
 import { rig, prop } from "./models.js";
@@ -9,9 +9,9 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
 
 // top of the head seen from the head joint: where a party hat sits [x, y, z, lean, size]
-const HAT = { rex: [0.17, 0.73, 0.1, -0.3, 1], tipi: [0, 0.4, 0.2, 0, 0.85], stella: [0.1, 0.42, 0.14, -0.25, 0.9], anki: [0, 0.4, 0.2, 0, 0.9], pteri: [0.05, 0.45, 0.04, -0.15, 0.7], bruuno: [0.3, 0.66, 0.16, -0.35, 1.5] };
-const KIND = { rex: "two", pteri: "wing", bruuno: "long" };
-const HEAD_Y = { rex: 1.8, tipi: 1.1, stella: 1.1, anki: 0.85, pteri: 1.1, bruuno: 4.5 };
+const HAT = { rex: [0.17, 0.73, 0.1, -0.3, 1], tipi: [0, 0.4, 0.2, 0, 0.85], stella: [0.1, 0.42, 0.14, -0.25, 0.9], anki: [0, 0.4, 0.2, 0, 0.9], pteri: [0.05, 0.45, 0.04, -0.15, 0.7], bruuno: [0.3, 0.66, 0.16, -0.35, 1.5], mouse: [0, 0.27, 0, 0, 0.4] };
+const KIND = { rex: "two", mouse: "two", pteri: "wing", bruuno: "long" };
+const HEAD_Y = { rex: 1.8, tipi: 1.1, stella: 1.1, anki: 0.85, pteri: 1.1, bruuno: 4.5, mouse: 0.55 };
 const v = new THREE.Vector3(), w = new THREE.Vector3();
 
 export class Dino {
@@ -32,13 +32,16 @@ export class Dino {
     this.tails = Object.keys(this.b).filter((n) => /^tail\d/.test(n)).sort();
     this.necks = Object.keys(this.b).filter((n) => /^neck\d/.test(n)).sort();
     // what the dinosaur is doing: 0..1 amounts, set by the pages; they ease towards `want`
-    this.want = { sleep: 0, walk: 0, dance: 0, talk: 0, sing: 0, blow: 0, puff: 0, fly: 0, cheer: 0, chew: 0, sad: 0, open: 0, wag: 0.4, down: 0, wave: 0, stir: 0, drum: 0 };
+    this.want = { sleep: 0, walk: 0, dance: 0, talk: 0, sing: 0, blow: 0, puff: 0, fly: 0, cheer: 0, chew: 0, sad: 0, open: 0, wag: 0.4, down: 0, wave: 0, stir: 0, drum: 0, worry: 0, wow: 0 };
     this.now = { ...this.want };
     this.pace = 1;
     this.look = null; // Vector3 or Object3D to look at
     this.turnHead = [0, 0];
     this.hopT = -9;
     this.hopH = 0.7;
+    this.eyeR = this.rest.browL.y / 1.06 - this.rest.eyeL.y / 1.06; // how big the eyes are: eyebrows move by that
+    this.teeth = { L: 1, R: 1 }; // Rex's two front teeth: 0 = fallen out, in between = growing
+    this.wobble = { L: 0, R: 0 };
     this.extra = null; // page's own last word on the pose
     if (hat) this.wear(hat);
   }
@@ -173,6 +176,16 @@ export class Dino {
     R("lidL", 2.45 * lid); R("lidR", 2.45 * lid);
     const lash = lid > 0.85 ? 1 : 0.001;
     for (const n of ["L", "R"]) { b[`lash${n}`].scale.setScalar(lash); b[`eye${n}`].scale.setScalar(1 - 0.08 * smooth(0.6, 0.9, lid)); }
+
+    // ---- eyebrows and front teeth
+    const worry = max(now.worry, now.sad), er = this.eyeR;
+    for (const [n, q] of [["L", 1], ["R", -1]]) {
+      b[`brow${n}`].position.y += er * (0.5 * now.wow + 0.28 * c + 0.12 * worry - 0.3 * lid + 0.05 * sin(tt * 0.9));
+      R(`brow${n}`, 0, 0, -q * (0.5 * worry - 0.12 * c));
+      if (now.wow > 0.01) b[`eye${n}`].scale.multiplyScalar(1 + 0.07 * now.wow);
+      const tooth = b[`tooth${n}`], wo = this.wobble[n];
+      if (tooth) { tooth.scale.setScalar(max(0.001, this.teeth[n])); R(`tooth${n}`, sin(t * 11) * 0.45 * wo, 0, sin(t * 8.3) * 0.4 * wo); }
+    }
 
     // ---- asleep on the tummy, chin on the ground
     if (now.sleep > 0.01) {

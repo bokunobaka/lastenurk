@@ -1,12 +1,12 @@
 // Screenshot every page of the web book to out/shots/ (quick visual check). --v2 -> out/shots-v2/;
-// --<book> for the other books (web/<book>.html -> out/shots-<book>/): --dino, --zoo, --beach, --funfair, --winter, --doctor, --elves, --tooth, --party
+// --<book> for the other books (web/<book>.html -> out/shots-<book>/): --dino, --zoo, --beach, --funfair, --winter, --doctor, --elves, --tooth, --party, --newtooth
 import { chromium } from "playwright";
 import { mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import path from "node:path";
 
 const root = path.resolve(import.meta.dirname, "..");
-const BOOKS = ["dino", "zoo", "beach", "funfair", "winter", "doctor", "elves", "tooth", "party"];
+const BOOKS = ["dino", "zoo", "beach", "funfair", "winter", "doctor", "elves", "tooth", "party", "newtooth"];
 const book = BOOKS.find((b) => process.argv.includes(`--${b}`));
 const v2 = !!book || process.argv.includes("--v2");
 const out = path.join(root, book ? `out/shots-${book}` : v2 ? "out/shots-v2" : "out/shots");

@@ -9,6 +9,7 @@ Estonian picture books and games for ages 4–6, all in one place.
 | 📖 | **Printsess Frida päev**: picture book, 24 pages, motion graphics, read-aloud | `books/` | [/books/printsess-frida/](https://bokunobaka.github.io/lastenurk/books/printsess-frida/) |
 | 📖 | **Väikese Rexi päev**: dinosaur picture book, 24 pages | `books/` | [/books/rexi-paev/](https://bokunobaka.github.io/lastenurk/books/rexi-paev/) |
 | 🎂 | **Rexi sünnipäev**: Rex's birthday in live 3D (Blender models, three.js), 18 pages; tap to pop balloons, blow out candles, open presents | `books/` | [/books/rexi-sunnipaev/](https://bokunobaka.github.io/lastenurk/books/rexi-sunnipaev/) |
+| 🦷 | **Rexi uus hammas**: Rex's first wobbly tooth in live 3D, 19 pages; tap the tooth, meet the little mouse, watch the new tooth grow | `books/` | [/books/rexi-uus-hammas/](https://bokunobaka.github.io/lastenurk/books/rexi-uus-hammas/) |
 | 📖 | **Printsess Frida loomaaias**: Frida's family day at the zoo, 21 pages | `books/` | [/books/frida-loomaaias/](https://bokunobaka.github.io/lastenurk/books/frida-loomaaias/) |
 | 📖 | **Printsess Frida rannas**: a day at the beach, 16 pages | `books/` | [/books/frida-rannas/](https://bokunobaka.github.io/lastenurk/books/frida-rannas/) |
 | 📖 | **Printsess Frida lõbustuspargis**: a day at the funfair, 15 pages | `books/` | [/books/frida-lobustuspargis/](https://bokunobaka.github.io/lastenurk/books/frida-lobustuspargis/) |

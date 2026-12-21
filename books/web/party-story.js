@@ -1,5 +1,5 @@
 // "Rexi sünnipäev" — Rex's birthday, in 3D. Same engine as the other books (book.js + motion.js); the pictures are
-// live three.js scenes from party/party3d.js (source and Blender models: books/party3d/).
+// live three.js scenes from rex3d/rex3d.js, shared with "Rexi uus hammas" (source and Blender models: books/rex3d/).
 // The 3D camera moves by itself, so pages here have camera: false.
 
 const TITLE = "Rexi sünnipäev";
@@ -128,4 +128,4 @@ const PAGES = [
   },
 ].map((p) => ({ camera: false, ...p }));
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "party/", sticker: "rexi-sunnipaev" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "party/", stage3d: "party", sticker: "rexi-sunnipaev" };

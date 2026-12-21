@@ -32,19 +32,23 @@ See README.md for layout and commands.
 - Tooth book: `web/tooth.html`, `tooth-story.js`, `tooth-scenes.js`, assets `web/tooth/`, out name `frida-ja-logisev-hammas`.
   Hambahaldjas (tooth fairy), mouse, tiled stove, tooth box, coin, mirror and close-up bubbles live in `tooth-scenes.js`;
   `SCENE_KIT` faces gained mouths `grin`, `wobble`, `gap`, `newtooth` and a `cheek` arm pose.
-- 3D birthday book "Rexi sünnipäev": `web/party.html`, `party-story.js`, `party.css`, out name `rexi-sunnipaev`. The pictures are live
-  three.js scenes in `web/party/party3d.js`, a BUILT file that is committed (so `file://` and CI need no build). Source in `books/party3d/`:
-  `blender/` (kit.py = soft shapes from distance functions, dinos.py = the cast with bones, props.py), `src/` (stage.js = renderer,
-  lights, taps, `Page` helpers; dino.js = animator, amounts like `sleep`/`dance`/`cheer` 0..1; main.js = one function per page).
-  After changing `src/`: `npm run build`; after changing models: `npm run models && npm run build` (needs Blender, ~30 s), in `books/party3d/`.
-  All bones stand upright, so joints start unrotated in three.js. `node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s;
-  dev: `STAGE3D.skip(t)`, `?fast=3`. Pages have `camera: false`; a sticker's 5th value = seconds when it pops.
-  `blender -b -P blender/preview.py -- <out dir> rex tipi` renders the cast with Cycles (CUDA works here, OptiX does not).
+- 3D Rex books: "Rexi sünnipäev" (`web/party.html`, `party-story.js`, out name `rexi-sunnipaev`) and "Rexi uus hammas"
+  (`web/newtooth.html`, `newtooth-story.js`, out name `rexi-uus-hammas`), style `stage3d.css`. The pictures are live three.js scenes.
+  Both books share one cast, one set of props and one script, `web/rex3d/rex3d.js`: a BUILT file that is committed (so `file://` and CI
+  need no build); `STORY.stage3d` says which book's pages it shows. Improving a model changes every Rex book, so check them all.
+  Source in `books/rex3d/`: `blender/` (kit.py = soft shapes from distance functions, dinos.py = six dinosaurs and the mouse with bones,
+  props.py), `models.glb` (packed), `src/` (stage.js = renderer, lights, taps, `Page` helpers; dino.js = animator, amounts like
+  `sleep`/`dance`/`cheer`/`worry`/`wow` 0..1, Rex's front teeth `teeth`/`wobble` L and R; common.js = cave, walking; party.js and
+  newtooth.js = one function per page).
+  After changing `src/`: `npm run build`; after changing models: `npm run models && npm run build` (needs Blender, ~30 s), in `books/rex3d/`.
+  All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
+  (`TIMES=`); dev: `STAGE3D.skip(t)`, `?fast=3`. Pages have `camera: false`; a sticker's 5th value = seconds when it pops.
+  `blender -b -P blender/preview.py -- <out dir> rex tipi` renders the cast with Cycles (`LOOK=x,y,z,tx,ty,tz` close-up; CUDA works here, OptiX does not).
 - Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
   voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.
 - The user said videos are no longer needed: do not render videos unless asked.
-- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party]` (needs `npm i` + `npx playwright install chromium` in books/).
+- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party|--newtooth]` (needs `npm i` + `npx playwright install chromium` in books/).
 
 ## Games (`games/`)
 - Vite + three.js, `base: './'`, own offline service worker. Imported with history from the old

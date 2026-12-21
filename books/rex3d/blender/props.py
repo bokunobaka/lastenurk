@@ -393,12 +393,70 @@ def spoon():
     return t.build()
 
 
+# ------------------------------------------------------------------ the new tooth book
+def tooth():
+    """Rex's old tooth: a round white crown with two little bumps, on two short roots"""
+    t = Toy("tooth")
+    f = union(ell((0, 0.26, 0), (0.15, 0.115, 0.115)), ell((-0.07, 0.31, 0), (0.078, 0.07, 0.09)), ell((0.07, 0.31, 0), (0.078, 0.07, 0.09)),
+              cap((-0.075, 0.2, 0), (-0.088, 0.045, 0), 0.068, 0.036), cap((0.075, 0.2, 0), (0.088, 0.045, 0), 0.068, 0.036), k=0.035)
+    t.shape(ground(f, 0.02), "#ffffff", vox=0.011, gloss=1, adapt=0, near=((0, .2, 0), .27), paint=[("#fff0cf", lambda p: 0.8 * (1 - step(0.04, 0.2, p[:, 1])))])
+    return t.build()
+
+
+def toothbrush():
+    """bristles at the origin, looking along +z; the handle hangs down"""
+    t = Toy("toothbrush")
+    t.shape(union(cap((0, 0.1, -0.09), (0, -0.12, -0.09), 0.06), cap((0, -0.12, -0.09), (0, -0.4, -0.1), 0.03), cap((0, -0.45, -0.1), (0, -0.95, -0.08), 0.05, 0.06), k=0.06), "#3fa9e8", vox=0.016, gloss=1, adapt=0.1, near=((0, -.42, -.08), .7))
+    for i in range(4):
+        for x in (-0.03, 0.03):
+            t.shape(cyl((x, 0.1 - i * 0.065, -0.01), 0.03, 0.055, 0.01, rot(rx=90)), "#ffffff" if i % 2 else "#ff9fd0", vox=0.011, near=((x, .1 - i * .065, -.01), .09))
+    return t.build()
+
+
+def cup():
+    t = Toy("cup")
+    t.shape(cutf(cyl((0, 0.2, 0), 0.15, 0.2, 0.025, top=0.18), cyl((0, 0.27, 0), 0.125, 0.2, 0.02, top=0.155)), "#ff8fbf", vox=0.014, adapt=0.1, near=((0, .2, 0), .28))
+    t.shape(torus((0.2, 0.21, 0), 0.085, 0.024, rot(rx=90)), "#ff8fbf", vox=0.012, adapt=0.1, near=((.2, .21, 0), .14))
+    t.shape(cyl((0, 0.32, 0), 0.155, 0.012, 0.005), "#a5defa", vox=0.012, gloss=1, near=((0, .32, 0), .2))
+    return t.build()
+
+
+def _apple(name, bite):
+    t = Toy(name)
+    s = Skin("#e8323f", k=0.1, vox=0.016)
+    s.add(lambda p: ell((0, 0.3, 0), (0.34, 0.3, 0.34))(p * V(1, 1, 1)))
+    s.cut(cap((0, 0.7, 0), (0, 0.56, 0), 0.09, 0.03), 0.12)
+    s.paint("#ffb03a", lambda p: 0.55 * step(0.05, 0.3, p[:, 0] * 0.6 + p[:, 1] - 0.22 - 0.1 * np.sin(p[:, 0] * 9)))
+    if bite:  # one big bite with a scalloped edge, out of the side that looks at +z
+        for x, y in ((-0.12, 0.35), (0.12, 0.35), (0.0, 0.27), (0.0, 0.4)):
+            s.cut(ell((x, y, 0.37), (0.13, 0.13, 0.17)), 0.02, "#ffdf94")
+    t.skin(s, lo=(-.4, -.05, -.4), hi=(.4, .7, .4))
+    t.tube([(0, 0.52, 0), (0.01, 0.62, 0), (0.05, 0.7, 0)], 0.018, "#7a4d2b", seg=8)
+    t.ball((0.13, 0.67, 0.0), (0.12, 0.02, 0.055), "#6ccf5a", R=rot(rz=18, ry=20), seg=14)
+    return t.build()
+
+
+def shell():
+    """a shiny snail shell, the mouse's thank-you"""
+    t = Toy("shell")
+    parts = []
+    for i in range(46):
+        a, k = i * 0.36, i / 45
+        R0, r = 0.2 * (1 - k) ** 1.15, 0.13 * (1 - k) ** 0.95 + 0.016
+        parts.append(ell((math.cos(a) * R0, 0.21 + math.sin(a) * R0, 0.12 * k), r))
+    f = union(*parts, k=0.012)
+    band = lambda p: step(-0.3, 0.3, np.sin(np.arctan2(p[:, 1] - 0.21, p[:, 0]) * 7 + np.hypot(p[:, 0], p[:, 1] - 0.21) * 10))
+    t.shape(f, "#ff9ccb", vox=0.012, gloss=1, adapt=0, near=((0.02, .2, .03), .4), paint=[("#ffeaa6", band), ("#8fbcff", lambda p: 0.6 * step(0.0, 0.2, p[:, 2]))])
+    return t.build()
+
+
 BALLOONS = {"balloonRed": "#ff4f64", "balloonYellow": "#ffd23f", "balloonBlue": "#3fa9f5", "balloonGreen": "#5fcf6a", "balloonPurple": "#a874ff"}
 
 
 def all_props():
-    for f in (tree, palm, bush, fern, grass, rock, volcano, cloud, cave, nest, egg, cake, flame, table, ball_, drum, stone, slice_, bowl, strawberry, print_, star, spoon):
+    for f in (tree, palm, bush, fern, grass, rock, volcano, cloud, cave, nest, egg, cake, flame, table, ball_, drum, stone, slice_, bowl, strawberry, print_, star, spoon, tooth, toothbrush, cup, shell):
         f()
+    _apple("apple", False); _apple("appleBite", True)
     flower("flowerPink", "#ff8fc0"); flower("flowerWhite", "#ffffff"); flower("flowerBlue", "#8fb4ff")
     hat("hatRed", "#ff5c7a", "#ffe14d"); hat("hatBlue", "#3fa9e8", "#ffffff"); hat("hatPurple", "#a66cff", "#ffc4de")
     candle("candlePink", "#ff6fa8", "#ffffff"); candle("candleBlue", "#3fa9e8", "#ffffff"); candle("candleGreen", "#5fc35a", "#ffffff")
