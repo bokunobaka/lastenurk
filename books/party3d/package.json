@@ -1,0 +1,19 @@
+{
+  "name": "party3d",
+  "private": true,
+  "type": "module",
+  "description": "3D pictures for the book Rexi sünnipäev: Blender models + three.js stage, packed into ../web/party/party3d.js",
+  "scripts": {
+    "models": "blender -b -P blender/build.py && node pack.mjs",
+    "pack": "node pack.mjs",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --loader:.glb=binary --legal-comments=none --outfile=../web/party/party3d.js"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.186.1"
+  }
+}

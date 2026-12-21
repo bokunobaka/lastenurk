@@ -65,6 +65,7 @@
     "MMM!": "MMM!", "TUKS-TUKS!": "BA-DUM!", "AAAA!": "AHHH!",
     "JEE!": "YAY!", "HOPP-HOPP!": "HOP-HOP!", "VAU!": "WOW!", "KOP-KOP!": "KNOCK-KNOCK!",
     "HO-HO-HOO!": "HO-HO-HO!", "TUUT-TUUT!": "TOOT-TOOT!",
+    "TSS!": "SHH!", "PUHH!": "PUFF!", "PAUK!": "BANG!", "ÜLLATUS!": "SURPRISE!",
     "LOGI-LOGI!": "WIBBLE-WOBBLE!", "PLÕKS!": "POP!", "FIU-FIUU!": "TWEET-TWEET!",
   };
   const english = () => document.documentElement.lang === "en"; // set by book.js
@@ -72,7 +73,7 @@
 
   const TRANSITIONS = ["iris", "star", "wipe", "push"];
   const PALETTE = ["#ff5c8a", "#a66cff", "#ffb000", "#2f9bff", "#2fb37a"];
-  const CARD_COLORS = { sun: "#ffb54d", ball: "#ff6f9f", bowl: "#5fc3a0", dragon: "#8e6cff", longneck: "#f0a83c", paw: "#ff8a65", wave: "#3fa9e8", star: "#ff6fa8", snow: "#6fb6e8", heart: "#ff7a8a", moon: "#3b3570" };
+  const CARD_COLORS = { sun: "#ffb54d", ball: "#ff6f9f", bowl: "#5fc3a0", dragon: "#8e6cff", longneck: "#f0a83c", paw: "#ff8a65", wave: "#3fa9e8", star: "#ff6fa8", snow: "#6fb6e8", heart: "#ff7a8a", gift: "#a66cff", balloon: "#2fb3a0", moon: "#3b3570" };
 
   // Pages may carry their own camera / particles / stickers (other books); else the tables above
   const stickerList = (i) => (PAGES[i].stickers || STICKERS[PAGES[i].scene] || [])
@@ -90,6 +91,7 @@
   }
 
   function camera(i, el, dur) {
+    if (PAGES[i].camera === false) return; // 3D pages move their own camera
     const target = el.firstElementChild;
     const [[s0, x0, y0], [s1, x1, y1]] = PAGES[i].camera || CAMERA[PAGES[i].scene] || [[1, 50, 50], [1.08, 50, 50]];
     target.animate(
@@ -135,10 +137,10 @@
   function stickers(i, layer) {
     const list = stickerList(i);
     const t0 = intro(i) + 1.6;
-    list.forEach(([text, color, x, y], k) => {
+    list.forEach(([text, color, x, y, at], k) => { // at: seconds after the chapter card, when the picture needs it
       const s = document.createElement("div");
       s.className = "sticker";
-      s.style.cssText = `left:${x}%;top:${y}%;--col:${color};--at:${(t0 + k * 0.8).toFixed(2)}s;--tilt:${k % 2 ? 7 : -8}deg`;
+      s.style.cssText = `left:${x}%;top:${y}%;--col:${color};--at:${(at ? intro(i) + 0.3 + at : t0 + k * 0.8).toFixed(2)}s;--tilt:${k % 2 ? 7 : -8}deg`;
       s.innerHTML = `<svg viewBox="-100 -100 200 200"><polygon points="${burst()}" /></svg><b${text.length > 8 ? ' class="long"' : ""}>${text}</b>`;
       layer.append(s);
     });
@@ -174,6 +176,8 @@
     star: `<svg viewBox="-60 -60 120 120"><g class="spin"><path d="M0 -52 L14 -18 L50 -16 L22 8 L32 44 L0 24 L-32 44 L-22 8 L-50 -16 L-14 -18 Z" fill="#fff"/></g></svg>`,
     snow: `<svg viewBox="-60 -60 120 120"><g class="spin" stroke="#fff" stroke-width="9" stroke-linecap="round">${[0, 60, 120].map((a) => `<path d="M0 -48 V48 M-14 -36 L0 -24 L14 -36 M-14 36 L0 24 L14 36" transform="rotate(${a})"/>`).join("")}</g></svg>`,
     heart: `<svg viewBox="-60 -60 120 120"><path d="M0 44 C-70 0 -48 -52 0 -24 C48 -52 70 0 0 44 Z" fill="#fff"><animateTransform attributeName="transform" type="scale" values="1;1.12;1" dur=".9s" repeatCount="indefinite"/></path></svg>`,
+    gift: `<svg viewBox="-60 -60 120 120"><path d="M-40 -8 H40 V46 H-40 Z M-48 -26 H48 V-4 H-48 Z" fill="#fff"/><path d="M0 -26 C-10 -60 -46 -52 -30 -26 Z M0 -26 C10 -60 46 -52 30 -26 Z" fill="none" stroke="#fff" stroke-width="8" stroke-linejoin="round"/><path d="M0 -26 V46" stroke="var(--bg)" stroke-width="10"/></svg>`,
+    balloon: `<svg viewBox="-60 -70 120 140"><g><animateTransform attributeName="transform" type="rotate" values="-6;6;-6" dur="2s" repeatCount="indefinite"/><ellipse cx="0" cy="-20" rx="34" ry="40" fill="#fff"/><path d="M0 18 l-8 12 h16 Z" fill="#fff"/><path d="M0 30 q-12 14 0 24 q10 8 0 16" stroke="#fff" stroke-width="4" fill="none"/><ellipse cx="-12" cy="-36" rx="7" ry="11" fill="var(--bg)" opacity=".35"/></g></svg>`,
     moon: `<svg viewBox="-60 -60 120 120"><circle r="40" fill="#fff6c9"/><circle cx="18" cy="-12" r="36" fill="var(--bg)"/><g class="twinkle"><circle cx="34" cy="30" r="4" fill="#fff"/><circle cx="-40" cy="-36" r="3" fill="#fff"/></g></svg>`,
   };
 
