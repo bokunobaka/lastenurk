@@ -144,7 +144,8 @@
   // The album's list and kit live in site/ (stickers.js, sticker-kit.js): ../../ on the site, ../../site/ from
   // books/web or books/dist. Which book this is: STORY.sticker, else the site folder, else the assets folder.
   const BOOK_IDS = { "": "printsess-frida", "dino/": "rexi-paev", "zoo/": "frida-loomaaias", "beach/": "frida-rannas",
-    "funfair/": "frida-lobustuspargis", "winter/": "frida-kelgutamas", "doctor/": "frida-arsti-juures", "elves/": "frida-ja-pakapikud" };
+    "funfair/": "frida-lobustuspargis", "winter/": "frida-kelgutamas", "doctor/": "frida-arsti-juures", "elves/": "frida-ja-pakapikud",
+    "tooth/": "frida-ja-logisev-hammas" };
   const BOOK_ID = globalThis.STORY.sticker || (ON_SITE ? location.pathname.split("/").filter(Boolean).at(-1 - /index\.html$/.test(location.pathname)) : BOOK_IDS[ASSETS]);
   let stickers = null;
   if (!VIDEO && BOOK_ID) {

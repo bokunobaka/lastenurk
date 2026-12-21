@@ -65,6 +65,7 @@
     "MMM!": "MMM!", "TUKS-TUKS!": "BA-DUM!", "AAAA!": "AHHH!",
     "JEE!": "YAY!", "HOPP-HOPP!": "HOP-HOP!", "VAU!": "WOW!", "KOP-KOP!": "KNOCK-KNOCK!",
     "HO-HO-HOO!": "HO-HO-HO!", "TUUT-TUUT!": "TOOT-TOOT!",
+    "LOGI-LOGI!": "WIBBLE-WOBBLE!", "PLÕKS!": "POP!", "FIU-FIUU!": "TWEET-TWEET!",
   };
   const english = () => document.documentElement.lang === "en"; // set by book.js
   const bare = (w) => w.toLowerCase().replace(/[^\p{L}-]/gu, "");
