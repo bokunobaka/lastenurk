@@ -93,7 +93,7 @@ export class Page {
     this.scene.background = sky;
     this.scene.fog = new THREE.Fog(L.fog, 26, 78);
     this.scene.environmentIntensity = L.env;
-    this.scene.add(new THREE.HemisphereLight(...L.hemi));
+    this.scene.add((this.hemi = new THREE.HemisphereLight(...L.hemi)));
     const sun = (this.sun = new THREE.DirectionalLight(L.sun, L.sunK));
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
@@ -126,6 +126,15 @@ export class Page {
     this.add(d.group);
     this.tap(d.group, () => { d.hop(name === "bruuno" ? 0.35 : 0.8); sound.hop(); this.hearts(d.headPos()); });
     return d;
+  }
+  /** an unseen ball to tap, fixed to something (a tooth, a hand) */
+  spot(parent, x, y, z, r, f) {
+    this.spotGeo ??= new THREE.SphereGeometry(1, 8, 6);
+    this.spotMat ??= new THREE.MeshBasicMaterial({ visible: false });
+    const m = new THREE.Mesh(this.spotGeo, this.spotMat);
+    m.position.set(x, y, z); m.scale.setScalar(r);
+    parent.add(m);
+    return this.tap(m, f);
   }
   tick(f) { this.ticks.push(f); return this; }
   /** run f once at t seconds */
@@ -311,14 +320,15 @@ export class Page {
         b.m.position.addScaledVector(b.v, dt);
         b.m.rotation.x += b.spin[0] * dt; b.m.rotation.y += b.spin[1] * dt;
         if (b.m.position.y < 0.03) { b.m.position.y = 0.03; b.v.set(0, 0, 0); b.spin = [0, 0]; b.m.rotation.x = -Math.PI / 2; }
-        if (b.life < 0.5) b.m.scale.setScalar(b.life * 2);
+        b.s ??= b.m.scale.x;
+        if (b.life < 0.5) b.m.scale.setScalar(b.s * b.life * 2);
       }
       return true;
     });
   }
   dispose() {
     this.trash.forEach((x) => x.dispose());
-    this.bitGeo?.dispose(); this.bitMats?.forEach((m) => m.dispose());
+    this.bitGeo?.dispose(); this.spotGeo?.dispose(); this.spotMat?.dispose(); this.bitMats?.forEach((m) => m.dispose());
     this.scene.traverse((o) => { if (o.isInstancedMesh) o.dispose(); if (o.isSkinnedMesh) o.skeleton.dispose(); });
     this.sun.shadow.dispose();
   }

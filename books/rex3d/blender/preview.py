@@ -18,5 +18,9 @@ for i, n in enumerate(names):
 print("built", time.time() - t)
 w = len(names) * 5.2
 big = "bruuno" in names
-shot((0, 2.2 if not big else 3.2, w * 1.5 + 2), (0, 1.0 if not big else 2.2, 0), f"{out}/{'-'.join(names)}.png", 50)
+if os.environ.get("LOOK"):  # LOOK=x,y,z,tx,ty,tz for a close-up
+    v = [float(k) for k in os.environ["LOOK"].split(",")]
+    shot(v[:3], v[3:], f"{out}/{'-'.join(names)}.png", 50)
+else:
+    shot((0, 2.2 if not big else 3.2, w * 1.5 + 2), (0, 1.0 if not big else 2.2, 0), f"{out}/{'-'.join(names)}.png", 50)
 print("rendered", time.time() - t)

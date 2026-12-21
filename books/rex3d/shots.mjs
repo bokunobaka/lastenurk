@@ -1,4 +1,4 @@
-// Contact sheets of the book: node shots.mjs [out dir] [page numbers...]. Each page at 1, 4, 8 and 14 seconds.
+// Contact sheets of a book: [BOOK=newtooth] node shots.mjs [out dir] [page numbers...]. Each page at 1, 4, 8 and 14 seconds.
 import { chromium } from "../node_modules/playwright/index.mjs";
 import { mkdirSync } from "node:fs";
 import { pathToFileURL } from "node:url";
@@ -9,7 +9,7 @@ const browser = await chromium.launch({ args: (process.env.CHROMIUM_GPU_ARGS || 
 const page = await browser.newPage({ viewport: { width: 960, height: 540 } });
 page.on("pageerror", (e) => console.log("ERROR", e.message));
 page.on("console", (m) => ["error", "warning"].includes(m.type()) && !/sticker|ERR_FILE|GPU stall/.test(m.text()) && console.log(m.type(), m.text()));
-await page.goto(pathToFileURL(path.resolve("../web/party.html")).href);
+await page.goto(pathToFileURL(path.resolve(`../web/${process.env.BOOK || "party"}.html`)).href);
 await page.waitForTimeout(2500);
 const n = await page.evaluate(() => window.__book.pages);
 const sheet = await browser.newPage({ viewport: { width: 1500, height: 844 } });
