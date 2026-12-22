@@ -23,18 +23,16 @@ Both come in two styles:
 | **Väikese Rexi päev** (dinosaurs, 3D) | `web/dino.html` | `web/dino-story.js`, pictures in `rex3d/src/day.js` |
 | **Rexi sünnipäev** (3D) | `web/party.html` | `web/party-story.js`, pictures in `rex3d/src/party.js` |
 | **Rexi uus hammas** (3D) | `web/newtooth.html` | `web/newtooth-story.js`, pictures in `rex3d/src/newtooth.js` |
-| **Printsess Frida loomaaias** (the zoo) | `web/zoo.html` (motion graphics) | `web/zoo-story.js`, `web/zoo-scenes.js` |
-| **Printsess Frida rannas** (the beach) | `web/beach.html` | `web/beach-story.js`, `web/beach-scenes.js` |
-| **Printsess Frida lõbustuspargis** (the funfair) | `web/funfair.html` | `web/funfair-story.js`, `web/funfair-scenes.js` |
+| **Printsess Frida loomaaias** (the zoo) | `web/zoo.html` (live 3D, source in `frida3d/`) | `web/zoo-story.js` |
+| **Printsess Frida rannas** (the beach) | `web/beach.html` (live 3D, source in `frida3d/`) | `web/beach-story.js` |
+| **Printsess Frida lõbustuspargis** (the funfair) | `web/funfair.html` (live 3D, source in `frida3d/`) | `web/funfair-story.js` |
 | **Printsess Frida kelgutamas** (sledding) | `web/winter.html` (live 3D, source in `frida3d/`) | `web/winter-story.js` |
-| **Printsess Frida arsti juures** (the doctor) | `web/doctor.html` | `web/doctor-story.js`, `web/doctor-scenes.js` |
+| **Printsess Frida arsti juures** (the doctor) | `web/doctor.html` (live 3D, source in `frida3d/`) | `web/doctor-story.js` |
 | **Printsess Frida ja päkapikud** (Christmas elves) | `web/elves.html` (live 3D, source in `frida3d/`) | `web/elves-story.js` |
-| **Printsess Frida ja logisev hammas** (the wobbly tooth) | `web/tooth.html` | `web/tooth-story.js`, `web/tooth-scenes.js` |
+| **Printsess Frida ja logisev hammas** (the wobbly tooth) | `web/tooth.html` (live 3D, source in `frida3d/`) | `web/tooth-story.js` |
 
-The Frida family books share Frida's family, outfits and props from the kit in `web/scenes.js` (`SCENE_KIT`):
-`who(id, k, o)` draws ema / isa / uku / frida at family sizes; `o.swim`, `o.winter`, `o.pj` change clothes;
-`o.over` draws extras on the figure (a plaster, a sticker, sun cream); `dreamBed([...])` is the last-page bedroom.
-`mouth: "grin"` shows the top teeth (`"wobble"`, `"gap"`, `"newtooth"` for the tooth book); arm pose `"cheek"` puts a hand by the face.
+All the Frida books share one set of 3D models (`frida3d/`): the princesses, the family, their home and garden. The drawings in
+`web/scenes.js` are only used by v1 of the day book; the old drawings of the other books are in the git history.
 
 The tools take `--dino` for the dinosaur book: `npm run narrate -- --dino`, `node tools/record-video.mjs --dino`, `node tools/screenshots.mjs --dino`.
 The dinosaur book keeps its media and narration in `web/dino/media/` and `web/dino/audio/`; the other books in `web/<name>/`.
@@ -45,7 +43,7 @@ The dinosaur book keeps its media and narration in `web/dino/media/` and `web/di
 | Path | What |
 |---|---|
 | `web/story.js` | The Estonian story text (one entry per page). **Edit text here.** |
-| `frida3d/` | The 3D pictures of v2 and the two winter books: Blender scripts, `src/` (three.js), built into `web/frida3d/frida3d.js` and `web/frida3d/frida-winter.js` |
+| `frida3d/` | The 3D pictures of all the Frida books: Blender scripts, `src/` (three.js), built into `web/frida3d/`: `frida3d.js` (v2), `frida-winter.js` (elves, winter), `frida-<book>.js` (zoo, beach, funfair, doctor, tooth) |
 | `web/scenes.js` | Animated SVG drawings for every page of v1, and the character colours |
 | `web/motion.js`, `web/motion.css`, `web/v2.html` | v2 motion-graphics layer |
 | `web/media/` | Put AI art here as `pNN.png` / `pNN.jpg` / `pNN.mp4`. It replaces that page's drawing |

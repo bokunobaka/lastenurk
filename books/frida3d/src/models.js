@@ -98,11 +98,11 @@ function glitterFor(unit) {
 
 let resolve, reject;
 export const ready = new Promise((a, b) => { resolve = a; reject = b; });
-/** the models of a book (a packed .glb as bytes); gives back a promise */
-export function load(glb) {
-  let done;
+/** the models of a book: one or more packed .glb files as bytes; `ready` when all are there */
+export const load = (...glbs) => Promise.all(glbs.map(loadOne)).then(resolve, reject);
+function loadOne(glb) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  loader.parse(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), "", (gltf) => {
+  return new Promise((done, failed) => loader.parse(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), "", (gltf) => {
     gltf.scene.updateMatrixWorld(true);
     const v = new THREE.Vector3();
     for (const child of [...gltf.scene.children]) {
@@ -118,9 +118,8 @@ export function load(glb) {
       });
       library.set(child.name, child);
     }
-    resolve(); done();
-  }, reject);
-  return new Promise((ok) => { done = ok; });
+    done();
+  }, failed));
 }
 export const has = (name) => library.has(name);
 
@@ -209,3 +208,5 @@ export function snowy(obj) {
   });
   return obj;
 }
+
+export { MATERIALS };

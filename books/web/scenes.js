@@ -901,7 +901,7 @@ function dreamBed(bubbles, blanket = "#8fe3d8", extra = "") {
 }
 
 globalThis.SCENES = SCENES;
-// Drawing kit for other books (zoo-scenes.js, tooth-scenes.js ...)
+// Drawing kit; the other Frida books used it until they became 3D (frida3d/)
 globalThis.SCENE_KIT = {
   wrap, sky, outdoor, room, sun, cloud, flower, bush, grass, sparkle, bob, hop, windowFrame,
   curtains, teddy, nightSky, dragon, DRAGON_RIDE, HEAD_TOP, NECK_PIVOT,

@@ -13,25 +13,21 @@ See README.md for layout and commands.
   (`motion.js`/`motion.css`: camera, transitions, chapter cards, kinetic text, stickers, particles).
 - Classic scripts with globals (`STORY`, `SCENES`, `SCENE_KIT`, `MOTION`, `EMBED`) so pages open from `file://`.
 - Frida book: `web/story.js`, entry `web/v2.html` = live 3D (see "3D Frida book"); v1 classic `web/index.html` uses the drawings in `web/scenes.js`,
-  which also holds `SCENE_KIT` for all the other Frida books.
+  (only v1 still uses them; every other Frida book is 3D and its old drawings are in git history).
   Cast: Frida (pink/purple/yellow, crown with 3 jewels, long brown hair), Mia, Lenna, Eliise, Kertu, and the dragon.
 - Dino book "Väikese Rexi päev": `web/dino.html` + `web/dino-story.js`, 3D since Dec 2026 (see the 3D Rex books below); the old SVG drawings are in
   git history (`books/web/dino-scenes.js`). Cast: Rex (T-rex), Tipi (triceratops), Stella (stegosaurus), Anki (ankylosaurus), Pteri (pteranodon), Bruuno (brachiosaurus).
-- Zoo book: `web/zoo-story.js` + `web/zoo-scenes.js`, entry `web/zoo.html`, assets in `web/zoo/`.
-  Frida with Ema (queen), Isa (king, beard) and little brother Uku (~3); drawn with `princess()`
-  (`outfit: "prince"`, `shorts`, `beard`, `jewels` = big crown). Lion is look-only; goats, rabbits, pony, tortoise are petted.
-- Three more family books built the same way: `beach`, `funfair`, `doctor` (`web/<name>.html`,
-  `-story.js`, `-scenes.js`, assets `web/<name>/`). Family, outfits (`swim`, `winter`, `over`) and `dreamBed` live in
-  `SCENE_KIT` (`web/scenes.js`). Doctor Liis (white coat, glasses) is defined in `doctor-scenes.js`.
+- Zoo book: `web/zoo.html`, `web/zoo-story.js`, assets `web/zoo/`. Frida with Ema (queen), Isa (king, beard) and little brother Uku (~3).
+  Lion is look-only; goats, rabbits, pony, tortoise are petted.
+- Four more family books built the same way: `beach`, `funfair`, `doctor` (Doctor Liis: white coat, glasses), `tooth` (`web/<name>.html`,
+  `-story.js`, assets `web/<name>/`). Pictures of all five: see "Outing books" below.
 - English: each page has `en` next to `text`; chapter cards have `en`; stickers via `STICKER_EN` in `motion.js`.
   Language comes from `?lang=` or `localStorage["lastenurk.lang"]` (shared with the landing page).
+- AA/Aa button in every book: all text in capitals (`body.caps` in `style.css`, saved in `localStorage["lastenurk.caps"]`); the story texts stay in normal case.
 - On the published site a 🏠 button (books: top-left; games: title screen) goes back to the landing page,
   passing `?lang=`. It is hidden for `file://`, the bundle opened directly, and the games' standalone sites.
 - Two winter books in live 3D: Christmas `web/elves.html`, `elves-story.js`, assets `web/elves/`, out name `frida-ja-pakapikud`; sledding
   `web/winter.html`, `winter-story.js`, assets `web/winter/`, out name `frida-kelgutamas`. Pictures: see "Winter books" below (the old drawings are in git history).
-- Tooth book: `web/tooth.html`, `tooth-story.js`, `tooth-scenes.js`, assets `web/tooth/`, out name `frida-ja-logisev-hammas`.
-  Hambahaldjas (tooth fairy), mouse, tiled stove, tooth box, coin, mirror and close-up bubbles live in `tooth-scenes.js`;
-  `SCENE_KIT` faces gained mouths `grin`, `wobble`, `gap`, `newtooth` and a `cheek` arm pose.
 - 3D Rex books: "Väikese Rexi päev" (`web/dino.html`, out name `rexi-paev`), "Rexi sünnipäev" (`web/party.html`, `party-story.js`, out name `rexi-sunnipaev`) and "Rexi uus hammas"
   (`web/newtooth.html`, `newtooth-story.js`, out name `rexi-uus-hammas`), style `stage3d.css`. The pictures are live three.js scenes.
   All three share one cast, one set of props and one script, `web/rex3d/rex3d.js`: a BUILT file that is committed (so `file://` and CI
@@ -53,8 +49,9 @@ See README.md for layout and commands.
   `sit`/`slide`/`run`/`laugh`), dragon.js (`ride(k)` = place on the slide down her back), models.js (glitter, gem, pearl, lace, stone shaders), stage.js.
   After changing `src/`: `npm run build`; models: `npm run models && npm run build` (~5 min). `node shots.mjs [out] [pages]` = contact sheets.
   `blender -b -P blender/build.py -- mia crownMia` builds only those; `blender/preview.py` renders with Cycles (`LOOK=`, `YAW=`, `LOD=`).
-  Heads: `head_d` in girl.py is the real face (eyelid openings `rim_up`/`rim_low`); hairdos are drawn round a bigger head and squeezed onto it by
-  `small()`, crowns by `CROWN` in princess.js. Each eye has a `lid` (built shut) and two sets of lashes, `lash` (open) and `shut`.
+  Heads: `blender/head.py` is the one cartoon head everybody has (settings `S`; chosen by the user's child, the realistic one looked scary: do not
+  go back to it). Eyes are flat buttons, no lids: `sleepy()` in places.js / the `shut` lashes close them. Hairdos are drawn round a bigger head and
+  squeezed onto it by `small()`, crowns by `CROWN` in princess.js. Things near the face (hands, food, glasses, stickers) must be checked close up.
   Do not add lights to single pages: another number of lights recompiles every shader (seconds of standstill).
 - Winter books in 3D: both use `web/frida3d/frida-winter.js` (BUILT, committed, 14 MB) from `books/frida3d/`, `STORY.stage3d` = `elves` or `sledding` picks the pages
   (`src/elves.js`, `src/sledding.js`; shared sets in `src/wintersets.js`: window sill, tree, snowman, rope, tracks, snowballs). They share `stage.js`, `princess.js`,
@@ -63,6 +60,11 @@ See README.md for layout and commands.
   the shared day-book models listed in `cast.py` (`SHARED`) into `models-winter.glb`: `npm run models:winter && npm run build` (~6 min).
   Everybody is modelled as tall as Frida; `SIZE` and `HEAD` in princess.js make them bigger or smaller. `Page.snowfield()` = white hills, `snowy(obj)` = snow on
   everything that looks up (a uniform in every shader, no new shaders), `room(p, name, { snow: true })` = winter behind the window.
+- Outing books in 3D (zoo, beach, funfair, doctor, tooth): each has its own `src/<book>.js` + `src/main-<book>.js` -> `web/frida3d/frida-<book>.js` (BUILT, committed,
+  10-17 MB) and its own `blender/<book>.py` -> `models-<book>.glb`. They also load `models-outing.glb` (family, Frida full and light, home, garden, picnic: list
+  `OUTING` in `cast.py` + `blender/outing.py`) and, for zoo, funfair and tooth, `models-friends.glb`. Zoo animals move with `src/animals.js`, the sea and sand are `src/seaside.js`.
+  `npm run models:set <outing|friends|book>` then `npm run build:one <book>`; `npm run build` builds all seven bundles. `BOOK=<book> node shots.mjs`.
+  Aim for under ~1M triangles a page with shadows: `lo: true` gives the light Frida and is right for nearly every page.
 - Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
   voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.

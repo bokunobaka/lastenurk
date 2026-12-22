@@ -16,8 +16,8 @@
   // Estonian is the default; pages carry `en` text, motion.js translates chapter cards and stickers.
   const LANG_KEY = "lastenurk.lang";
   const UI = {
-    et: { prev: "Eelmine lehekülg", read: "Loe ette", auto: "Loe terve raamat ette", next: "Järgmine lehekülg", lang: "In English", home: "Tagasi lastenurka" },
-    en: { prev: "Previous page", read: "Read aloud", auto: "Read the whole book", next: "Next page", lang: "Eesti keeles", home: "Back to the kids’ corner" },
+    et: { prev: "Eelmine lehekülg", read: "Loe ette", auto: "Loe terve raamat ette", next: "Järgmine lehekülg", lang: "In English", caps: "Suured trükitähed", small: "Tavalised tähed", home: "Tagasi lastenurka" },
+    en: { prev: "Previous page", read: "Read aloud", auto: "Read the whole book", next: "Next page", lang: "Eesti keeles", caps: "ALL CAPITALS", small: "Normal letters", home: "Back to the kids’ corner" },
   };
   const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
   let lang = VIDEO ? "et" : [params.get("lang"), store(LANG_KEY)].find((l) => l in UI) ?? "et";
@@ -61,14 +61,25 @@
     $("lang").textContent = lang === "en" ? "ET" : "EN";
     $("home").href = `../../?lang=${lang}`;
   }
+  // AA / Aa: the story in capital letters, for children who only know those yet. Only the look changes (style.css), and the
+  // choice holds for every book.
+  const CAPS_KEY = "lastenurk.caps";
+  let caps = !VIDEO && store(CAPS_KEY) === "1";
+  function applyCaps() {
+    document.body.classList.toggle("caps", caps);
+    $("caps").textContent = caps ? "Aa" : "AA";
+    $("caps").setAttribute("aria-label", UI[lang][caps ? "small" : "caps"]);
+  }
   function setLang(l) {
     if (l !== lang) setAuto(false);
     lang = l;
     store(LANG_KEY, l);
     applyLang();
+    applyCaps();
     go(page);
   }
   applyLang();
+  applyCaps();
   dotsEl.innerHTML = PAGES.map(() => "<span></span>").join("");
 
   // ---------- media: web/media/pNN.(mp4|webm|png|jpg|webp) replaces the SVG drawing ----------
@@ -280,6 +291,8 @@
   $("read").onclick = () => narrate();
   $("auto").onclick = () => setAuto(!autoRead);
   $("lang").onclick = () => setLang(lang === "en" ? "et" : "en");
+
+  $("caps").onclick = () => { caps = !caps; store(CAPS_KEY, caps ? "1" : "0"); applyCaps(); };
 
   addEventListener("keydown", (e) => {
     if (e.key === "ArrowRight" || e.key === " ") go(page + 1);

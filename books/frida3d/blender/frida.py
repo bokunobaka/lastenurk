@@ -232,7 +232,7 @@ def crown():
 
 
 def frida():
-    return girl("frida", hair=hair, dress=dress, shoes=shoes, iris="#7a4a22", brow="#74492f")
+    return girl("frida", hair=hair, dress=dress, shoes=shoes, iris="#7a4a22", brow="#8a5a38")
 
 
 def wand():

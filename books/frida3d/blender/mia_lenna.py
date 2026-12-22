@@ -622,7 +622,7 @@ def hair_lenna(t, b, night=False):
         for k, (az, el, col) in enumerate([(118, 33, WHITE), (134, 27, BLOSSOM), (149, 21, WHITE), (164, 15, BUTTER)]):
             q = scalp(s * az, el, 1.09)
             daisy(t, q, 0.02, "head", face_to(q - HEAD), color=col, mid=BUTTER if col != BUTTER else WHITE, n=7)
-        c = V(s * 0.35, 1.19, -0.008)  # earrings: a daisy with an emerald
+        c = V(s * 0.318, 1.19, -0.008)  # earrings: a daisy with an emerald
         daisy(t, c + V(0, 0.014, 0), 0.0165, "head", face_to(V(s * 0.8, 0, 1)), mat="gloss")
         jewel(t, c + V(s * 0.003, -0.018, 0), 0.013, EMERALD, "head", face_to(V(s * 0.8, 0, 1)), "drop", claws=0)
     if not night:
