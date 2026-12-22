@@ -6,7 +6,8 @@ H, H2, HSHINE = "#6f4226", "#9a6238", "#d89b62"
 J = ("#ff3f96", "#8b35ff", "#ffb800")
 
 
-def hair(t, b, night=False):
+def hair(t, b, night=False, hat=None):
+    night = night or bool(hat)
     hair_cap(t, H, front=1.535, dark="#3f2414")
     b |= {"hairB1": ("head", (0, 1.14, -0.27)), "hairB2": ("hairB1", (0, 0.92, -0.29)), "hairB3": ("hairB2", (0, 0.72, -0.28)),
           "hairL1": ("head", (0.29, 1.12, 0.03)), "hairL2": ("hairL1", (0.28, 0.93, 0.04)), "hairR1": ("head", (-0.29, 1.12, 0.03)), "hairR2": ("hairR1", (-0.28, 0.93, 0.04))}
@@ -39,6 +40,8 @@ def hair(t, b, night=False):
         for j, (x, z, e, w) in enumerate([(0.318, 0.075, 0.70, 0.030), (0.325, 0.02, 0.64, 0.036), (0.30, 0.115, 0.80, 0.019), (0.335, 0.05, 0.67, 0.022), (0.31, 0.095, 0.75, 0.016)]):
             p = [scalp(s * (70 - 6 * j), 60, 0.90), scalp(s * (74 - 6 * j), 32, 1.05), scalp(s * (80 - 6 * j), 4, 1.06)] + [V(s * (x - 0.10 * (1.15 - y) + 0.017 * math.sin(y * 17 + j) * float(step(1.15, 1.0, y))), y, z + 0.07 * (1.15 - y) + 0.018 * math.cos(y * 17 + j)) for y in np.linspace(1.15, e, 9)]
             t.lock(p, w, H if j else "#7d4b2b", side, out=lambda q, s=s: q * V(1, 0, 1) * V(1, 0, 1) - V(0, 0, -0.1), tip=H2, shine=HSHINE)
+        if hat:
+            continue
         # thin plaits from the temples round to the back
         t.braid([scalp(s * a, e, k) for a, e, k in ((34, 50, 1.0), (52, 40, 1.1), (80, 30, 1.13), (110, 20, 1.13), (145, 12, 1.13), (172, 8, 1.13))], 0.024, "#7d4b2b", "head", tip=H)
         for a, e, c in ((74, 32, "#ff9ccb"), (98, 24, "#ffe27a"), (124, 16.5, "#d6b8ff")):  # tiny flowers in the plaits
@@ -48,6 +51,8 @@ def hair(t, b, night=False):
             R = face_to(q - HEAD)
             t.puffy("flower", q, 0.024, c, "head", R, 0.22, "satin", n=20)
             t.ball(q + R @ V(0, 0, 0.006), 0.006, PEARL, "head", "pearl", seg=6)
+    if hat:
+        hat(t)
     q = scalp(180, 4, 1.17)
     if not night:
         t.bow(q, 0.105, PINK, "head", face_to(V(0, 0.1, -1)), tails=1.5, edge=YELLOW, knot="gem:" + J[1])

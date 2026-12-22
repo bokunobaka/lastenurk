@@ -20,16 +20,15 @@ See README.md for layout and commands.
 - Zoo book: `web/zoo-story.js` + `web/zoo-scenes.js`, entry `web/zoo.html`, assets in `web/zoo/`.
   Frida with Ema (queen), Isa (king, beard) and little brother Uku (~3); drawn with `princess()`
   (`outfit: "prince"`, `shorts`, `beard`, `jewels` = big crown). Lion is look-only; goats, rabbits, pony, tortoise are petted.
-- Four more family books built the same way: `beach`, `funfair`, `winter`, `doctor` (`web/<name>.html`,
+- Three more family books built the same way: `beach`, `funfair`, `doctor` (`web/<name>.html`,
   `-story.js`, `-scenes.js`, assets `web/<name>/`). Family, outfits (`swim`, `winter`, `over`) and `dreamBed` live in
   `SCENE_KIT` (`web/scenes.js`). Doctor Liis (white coat, glasses) is defined in `doctor-scenes.js`.
 - English: each page has `en` next to `text`; chapter cards have `en`; stickers via `STICKER_EN` in `motion.js`.
   Language comes from `?lang=` or `localStorage["lastenurk.lang"]` (shared with the landing page).
 - On the published site a 🏠 button (books: top-left; games: title screen) goes back to the landing page,
   passing `?lang=`. It is hidden for `file://`, the bundle opened directly, and the games' standalone sites.
-- Christmas book: `web/elves.html`, `elves-story.js`, `elves-scenes.js`, assets `web/elves/`, out name `frida-ja-pakapikud`.
-  Family plus päkapikud (`elf()`: red cap, grey/brown tunic, `beard` for older ones; `headOnly` + `hands` to peek) and
-  jõuluvana (`santa()`, `sack`); also `kuusk()`, `suss()`, `candle()`, `candleBridge()`, all in `elves-scenes.js`.
+- Two winter books in live 3D: Christmas `web/elves.html`, `elves-story.js`, assets `web/elves/`, out name `frida-ja-pakapikud`; sledding
+  `web/winter.html`, `winter-story.js`, assets `web/winter/`, out name `frida-kelgutamas`. Pictures: see "Winter books" below (the old drawings are in git history).
 - Tooth book: `web/tooth.html`, `tooth-story.js`, `tooth-scenes.js`, assets `web/tooth/`, out name `frida-ja-logisev-hammas`.
   Hambahaldjas (tooth fairy), mouse, tiled stove, tooth box, coin, mirror and close-up bubbles live in `tooth-scenes.js`;
   `SCENE_KIT` faces gained mouths `grin`, `wobble`, `gap`, `newtooth` and a `cheek` arm pose.
@@ -56,6 +55,13 @@ See README.md for layout and commands.
   Heads: `head_d` in girl.py is the real face (eyelid openings `rim_up`/`rim_low`); hairdos are drawn round a bigger head and squeezed onto it by
   `small()`, crowns by `CROWN` in princess.js. Each eye has a `lid` (built shut) and two sets of lashes, `lash` (open) and `shut`.
   Do not add lights to single pages: another number of lights recompiles every shader (seconds of standstill).
+- Winter books in 3D: both use `web/frida3d/frida-winter.js` (BUILT, committed, 14 MB) from `books/frida3d/`, `STORY.stage3d` = `elves` or `sledding` picks the pages
+  (`src/elves.js`, `src/sledding.js`; shared sets in `src/wintersets.js`: window sill, tree, snowman, rope, tracks, snowballs). They share `stage.js`, `princess.js`,
+  `places.js`, `models.js` with the day book, so check that one too after changes there (`node shots.mjs`; these: `BOOK=elves|winter node shots.mjs`).
+  Models: `blender/family.py` (Ema, Isa, Uku, their pyjamas/winter clothes, `fridaWinter`) and `blender/xmas.py` (three päkapikud, jõuluvana, all props), packed with
+  the shared day-book models listed in `cast.py` (`SHARED`) into `models-winter.glb`: `npm run models:winter && npm run build` (~6 min).
+  Everybody is modelled as tall as Frida; `SIZE` and `HEAD` in princess.js make them bigger or smaller. `Page.snowfield()` = white hills, `snowy(obj)` = snow on
+  everything that looks up (a uniform in every shader, no new shaders), `room(p, name, { snow: true })` = winter behind the window.
 - Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
   voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.

@@ -21,10 +21,10 @@ def show(n, yaw):
     if n not in cast.CAST:
         return cast.PROPS[n]()
     rig = cast.CAST[n]()
-    crown = None if n.endswith("Pj") else cast.CROWNS.get(n)
+    crown = None if n.endswith(("Pj", "Winter")) else cast.CROWNS.get(n)
     if crown:
         c = crown()
-        c.location = (0, 0.01, 1.03 + 0.592 * 0.77); c.scale = (0.72,) * 3; c.parent = rig
+        h = rig.get("head", 1); c.location = (0, 0.01, 1.03 + 0.592 * 0.77 * h); c.scale = (0.72 * h,) * 3; c.parent = rig
     if os.environ.get("POSE") != "raw" and "lidL" in rig.pose.bones:
         for b in rig.pose.bones:
             b.rotation_mode = "XYZ"

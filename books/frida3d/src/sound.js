@@ -41,5 +41,11 @@ export const sound = {
   quack: () => { tone({ f: 520, to: 380, d: 0.12, v: 0.09, type: "sawtooth" }); tone({ f: 500, to: 340, d: 0.14, v: 0.08, type: "sawtooth", at: 0.16 }); },
   whee: () => { tone({ f: 500, to: 1100, d: 0.25, v: 0.07 }); tone({ f: 1100, to: 300, d: 0.6, v: 0.07, at: 0.25 }); },
   purr: () => [0, 0.09, 0.18, 0.27, 0.36, 0.45].forEach((at) => tone({ f: 95, to: 70, d: 0.08, v: 0.25, type: "triangle", at })),
+  crunch: () => [0, 0.16].forEach((at) => noise({ d: 0.12, v: 0.22, f: 3200, q: 0.5, at })),
+  splat: () => { noise({ d: 0.22, v: 0.4, f: 1400, q: 0.4 }); tone({ f: 180, to: 70, d: 0.12, v: 0.18 }); },
+  knock: () => [0, 0.24].forEach((at) => { tone({ f: 190, to: 95, d: 0.1, v: 0.5, at }); noise({ d: 0.05, v: 0.2, f: 900, at }); }),
+  bells: () => [0, 0.13, 0.26, 0.39, 0.52].forEach((at) => { tone({ f: 2350, to: 2300, d: 0.16, v: 0.05, at }); tone({ f: 3150, to: 3100, d: 0.12, v: 0.035, at }); }),
+  hoho: () => [0, 0.26, 0.52].forEach((at) => tone({ f: 175, to: 120, d: 0.2, v: 0.3, type: "triangle", at })),
+  toot: () => [0, 0.3].forEach((at) => { tone({ f: 660, d: 0.2, v: 0.08, type: "square", at }); tone({ f: 830, d: 0.2, v: 0.06, type: "square", at }); }),
   clink: () => { tone({ f: 2100, to: 2000, d: 0.25, v: 0.07 }); tone({ f: 2900, d: 0.18, v: 0.04, at: 0.01 }); },
 };

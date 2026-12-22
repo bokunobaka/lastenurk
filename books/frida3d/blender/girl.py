@@ -141,7 +141,7 @@ def leg_d(p):
     return out
 
 
-def body(t, tone, arms=True, legs=True, blush="#ff8d96", freckles=False, lips="#e8697f"):
+def body(t, tone, arms=True, legs=True, blush="#ff8d96", freckles=False, lips="#e8697f", hands=True):
     h = Skin(tone, k=0.05, vox=0.0058)
     h.add(head_d, "head").cut(eye_holes, 0.003)
     near = lambda c, r0, r1, k, sq=V(1, 1, 1): (lambda p: k * (1 - step(r0, r1, np.linalg.norm((p - c) * sq, axis=1))))
@@ -165,7 +165,7 @@ def body(t, tone, arms=True, legs=True, blush="#ff8d96", freckles=False, lips="#
             b.add(f, bone, k)
     b.paint("#d9907c", lambda p: 0.4 * (1 - step(1.0, 1.05, p[:, 1])) * step(0.97, 1.03, p[:, 1]))  # shadow under the chin
     t.skin(b, (-0.42, 0.45, -0.16), (0.42, 1.08, 0.16), ao=False)
-    if arms:
+    if arms and hands:
         for s in S2:
             hand(t, tone, s)
     if legs:
@@ -204,7 +204,7 @@ def hand(t, tone, s):
 
 
 # ---------------------------------------------------------------- face
-def face(t, b, iris, brow, lid=None, lash="#3a2626", lips="#e67e84", tone="#ffd9c2"):
+def face(t, b, iris, brow, lid=None, lash="#3a2626", lips="#e67e84", tone="#ffd9c2", lashes=1.0, brow_w=1.0):
     """eyes behind almond-shaped lids, lashes, eyebrows, three mouths (smile, open, o). b = the bones, filled in here.
     `lid` is built CLOSED (opened by turning it -64 degrees up into the head); `lash` = the lashes of the open eye, `shut` = of the closed one"""
     r = EYE_R
@@ -246,8 +246,8 @@ def face(t, b, iris, brow, lid=None, lash="#3a2626", lips="#e67e84", tone="#ffd9
             xs = np.linspace(-0.97, 1.0, 21) * EYE_W
             line = [on_lid(s, x, float(edge(x)), 0.0005) for x in xs]
             wing = on_lid(s, EYE_W * 1.1, float(edge(EYE_W)) + 0.0045 * up, 0.001)
-            t.tube(line + [wing], [0.0007 + 0.0023 * k ** 0.8 for k in np.linspace(0, 1, 21)] + [0.0004], lash, bone + n, seg=6, mat="hair")
-            for x, L in ((0.98, 0.0165), (0.84, 0.0165), (0.67, 0.0145), (0.47, 0.012), (0.24, 0.0095)):
+            t.tube(line + [wing], [0.0007 + (0.0007 + 0.0016 * lashes) * k ** 0.8 for k in np.linspace(0, 1, 21)] + [0.0004], lash, bone + n, seg=6, mat="hair")
+            for x, L in () if not lashes else ((0.98, 0.0165), (0.84, 0.0165), (0.67, 0.0145), (0.47, 0.012), (0.24, 0.0095)):
                 p0 = on_lid(s, x * EYE_W, float(edge(x * EYE_W)), 0.0005)
                 d = unit(R @ V(s * (0.25 + 0.75 * x), 0.62 * up, 0.55))
                 t.tube([p0, p0 + d * L * 0.55, p0 + d * L + V(0, L * (0.3 if up > 0 else 0.22), 0)], 0.0017, lash, bone + n, seg=5, r1=0.0003, mat="hair")
@@ -258,7 +258,7 @@ def face(t, b, iris, brow, lid=None, lash="#3a2626", lips="#e67e84", tone="#ffd9
             q2, n2 = onto(head_d, s * (0.077 + 0.041 * k), 1.3170 + 0.0095 * (1 - (k - 0.25) ** 2) - 0.002 * k)
             pts.append(q2 + n2 * 0.0008)
         b["brow" + n] = ("head", tuple(pts[5]))
-        t.tube(pts, [0.0008 + 0.0038 * math.sin(math.pi * min(1, 0.2 + 0.78 * k)) ** 0.8 for k in np.linspace(1, 0, 11)], brow, "brow" + n, seg=8, flat=0.45, up=(0, 0, 1), mat="hair")
+        t.tube(pts, [0.0008 + 0.0038 * brow_w * math.sin(math.pi * min(1, 0.2 + 0.78 * k)) ** 0.8 for k in np.linspace(1, 0, 11)], brow, "brow" + n, seg=8, flat=0.45, up=(0, 0, 1), mat="hair")
     # ---- mouths, laid on the face
     def on(x, y, k=0.0):
         q, nn = onto(head_d, x, y)
@@ -575,15 +575,18 @@ def earring(t, s, color, cut="drop", r=0.02):
     t.jewel(c + V(s * 0.004, -0.014, 0), r, color, "head", face_to(V(s * 0.8, 0, 1)), cut, claws=0)
 
 
-def girl(name, *, tone="#ffd9c2", iris="#6b3f1d", brow="#5a3a26", hair, dress, shoes, extra=None, bones=None, **kw):
-    """a whole princess: hair(t, b), dress(t, b), shoes(t, b) add their pieces (and bones, into b)"""
+def girl(name, *, tone="#ffd9c2", iris="#6b3f1d", brow="#5a3a26", hair, dress, shoes, extra=None, bones=None, skirt=None, legs=None, head=1.0, drop=0.0, lashes=1.0, brow_w=1.0, **kw):
+    """a whole princess (or anybody else): hair(t, b), dress(t, b), shoes(t, b) add their pieces (and bones, into b).
+    skirt / legs: has skirt bones / bare legs; head: size of the head (grown-ups are scaled up later, so theirs is smaller), drop: shorter neck"""
+    skirt = dress.__name__ != "pyjamas" if skirt is None else skirt
+    legs = skirt if legs is None else legs
     t = Toy(name)
     b = dict(BONES)
-    if dress.__name__ != "pyjamas":
+    if skirt:
         b |= SKIRT_BONES
     b |= bones or {}
-    body(t, tone, legs=dress.__name__ != "pyjamas", **kw)
-    face(t, b, iris, brow, tone=tone)
+    body(t, tone, legs=legs, **kw)
+    face(t, b, iris, brow, tone=tone, lashes=lashes, brow_w=brow_w)
     k, had = len(t.pieces), set(b)
     hair(t, b)
     t.pieces[k:] = [(small(p), f, c, w, m, unit(n / V(KX, KY, KZ)), uv) for p, f, c, w, m, n, uv in t.pieces[k:]]
@@ -591,4 +594,13 @@ def girl(name, *, tone="#ffd9c2", iris="#6b3f1d", brow="#5a3a26", hair, dress, s
     dress(t, b); shoes(t, b)
     if extra:
         extra(t, b)
-    return t.build(b)
+    if head != 1 or drop:
+        def big(p):
+            p = np.asarray(p, dtype=F)
+            k = step(0.96, 1.05, p[:, 1])[:, None]
+            return V(0, 1.03, 0) + (p - V(0, 1.03, 0)) * (1 + (head - 1) * k) - V(0, drop, 0) * k
+        t.pieces = [(big(p), f, c, w, m, n, uv) for p, f, c, w, m, n, uv in t.pieces]
+        b = {n: (up, tuple(big([q])[0])) for n, (up, q) in b.items()}
+    rig = t.build(b)
+    rig["head"] = head
+    return rig
