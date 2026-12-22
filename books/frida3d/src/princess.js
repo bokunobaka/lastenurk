@@ -31,7 +31,7 @@ const POSE = {
   book: () => [0.17, 0.86, 0.27],
   lap: () => [0.12, 0.72, 0.23],
   mouth: () => [0.09, 1.01, 0.25],
-  cheek: () => [0.155, 1.06, 0.17],
+  cheek: () => [0.19, 1.035, 0.18],
   hush: () => [0.045, 1.04, 0.265],
   point: () => [0.27, 0.98, 0.27],
   reach: () => [0.24, 1.16, 0.26],
@@ -42,18 +42,18 @@ const POSE = {
   wandUp: (t, s) => [0.37, 1.2 + sin(t * 3 + s) * 0.02, 0.17],
   side: () => [0.17, 0.72, 0.1],
 };
-const VOICE = { frida: 1, mia: 1.12, lenna: 0.94, eliise: 1.2, kertu: 1.05, ema: 0.82, isa: 0.55, uku: 1.35, santa: 0.42, elfOld: 1.3, elfYoung: 1.45, elfGirl: 1.7 };
+const VOICE = { frida: 1, mia: 1.12, lenna: 0.94, eliise: 1.2, kertu: 1.05, ema: 0.82, isa: 0.55, uku: 1.35, santa: 0.42, elfOld: 1.3, elfYoung: 1.45, elfGirl: 1.7, hambahaldjas: 1.6, liis: 0.9 };
 // everybody is built as tall as Frida; heads as in blender/family.py and xmas.py
-const SIZE = { ema: 1.28, isa: 1.37, uku: 0.78, santa: 1.38, elfOld: 0.44, elfYoung: 0.44, elfGirl: 0.4 };
-const HEAD = { ema: 0.86, isa: 0.84, uku: 1.12 };
+const SIZE = { liis: 1.26, ema: 1.28, isa: 1.37, uku: 0.78, santa: 1.38, elfOld: 0.44, elfYoung: 0.44, elfGirl: 0.4, hambahaldjas: 0.36 };
+const HEAD = { liis: 0.87, ema: 0.86, isa: 0.84, uku: 1.12 };
 const SKIRT = Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * PI * 2; return { d: new V3(sin(a), 0, cos(a)), axis: new V3(-cos(a), 0, sin(a)) }; });
 const v = new V3(), w = new V3(), u = new V3(), f = new V3(), q1 = new Q(), q2 = new Q(), m4 = new THREE.Matrix4();
 
 export class Princess {
   /** name: "frida"... or "fridaPj"; lo: the light model, for pages with everybody; crown: false = without */
-  constructor(name, { x = 0, y = 0, z = 0, turn = 0, size = 1, lo = false, crown = !/Pj|Winter|^elf|^santa/.test(name), seed = name.length * 1.7 + name.charCodeAt(0) * 1.31 } = {}) {
+  constructor(name, { x = 0, y = 0, z = 0, turn = 0, size = 1, lo = false, crown = !/Pj|Winter|Swim|^elf|^santa/.test(name), seed = name.length * 1.7 + name.charCodeAt(0) * 1.31 } = {}) {
     this.name = name;
-    this.who = name.replace(/Pj|Winter/, "");
+    this.who = name.replace(/Pj|Winter|Swim/, "");
     this.voice = VOICE[this.who];
     this.group = new THREE.Group();
     this.group.position.set(x, y, z);
@@ -204,7 +204,7 @@ export class Princess {
     const blink = t > this.nextBlink ? sin(clamp((t - this.nextBlink) / 0.17) * PI) : 0;
     const lid = clamp(max(blink, now.sleep, now.yawn * 0.8, now.sad * 0.25, now.laugh * 0.22, now.down * 0.3) - 0.06 * now.wow);
     R("lidL", OPEN * (1 - lid)); R("lidR", OPEN * (1 - lid));
-    const flat = !b.lidL; // eyes that are buttons lying on the face (blender/faces.py): no lids, they are squeezed flat
+    const flat = !b.lidL; // eyes that are buttons lying on the face (blender/head.py): no lids, they are squeezed flat
     for (const n of ["L", "R"]) { // the lashes come down with the lid; from halfway on they are the ones of the closed eye
       const shut = lid > 0.55;
       b[`lash${n}`]?.scale.setScalar(shut ? 0.001 : 1); b[`shut${n}`]?.scale.setScalar(shut ? 1 : 0.001);

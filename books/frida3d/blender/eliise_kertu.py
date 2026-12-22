@@ -308,7 +308,7 @@ def dress_eliise(t, b):
     crescent(t, q + V(0, -0.022, 0.006), 0.0135, SILVER, "chest", Q, turn=70, fat=0.38, seg=8, n=18)
     t.jewel(q + V(0, -0.021, 0.008), 0.0068, "#b06cff", "chest", Q, "round", SILVER, claws=0)
     for s in S2:
-        c = V(s * 0.35, 1.2, -0.012)
+        c = EAR * m1(s) + V(s * 0.006, -0.008, 0)
         Q = face_to(V(s * 0.8, 0, 1))
         t.puffy("star", c + V(0, 0.016, 0), 0.014, SILVER, "head", Q, 0.34, "metal")
         t.tube([c + V(0, 0.01, 0), c + V(s * 0.003, -0.014, 0)], 0.0018, SILVER, "head", seg=5, mat="metal")
@@ -721,7 +721,7 @@ def dress_kertu(t, b):
     q, Q = necklace(t, every=(4, 0.0082, "#ffa81a", "gloss"))
     t.jewel(q + V(0, -0.02, 0.006), 0.015, "#ff9a00", "chest", Q, "drop", claws=0, beaded=True)
     for s in S2:
-        c = V(s * 0.352, 1.2, -0.012)
+        c = EAR * m1(s) + V(s * 0.006, -0.008, 0)
         Q = face_to(V(s * 0.8, 0, 1))
         daisy(t, c + V(0, 0.014, 0), 0.02, "head", Q, petals=9)
         t.jewel(c + V(s * 0.004, -0.02, 0.0), 0.0125, "#ff9a00", "head", Q, "drop", claws=0)

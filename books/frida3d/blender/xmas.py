@@ -89,9 +89,9 @@ def elf(name, tunic, tip, trim, leg, *, hairc, beardc=None, long=0.0, braids=Fal
             t.ball(P[-1], 0.0165, GOLD, n, "metal", seg=10)
     def extra(t, b):
         for s in S2:  # ears that peep out
-            c = V(s * 0.205, 1.235, 0.012)
+            c = V(s * 0.205, 1.215, 0.012)
             t.shape(lambda p: smin(ell(c, (0.04, 0.036, 0.018), rot(ry=s * 20))(p), cap(c, c + V(s * 0.075, 0.045, -0.02), 0.024, 0.005)(p), 0.02), "#ffcfb4", "head", vox=0.0065, mat="skin", near=(c + V(s * 0.03, 0.015, 0), 0.11), adapt=0.0, paint=[("#ff9c94", lambda p: 0.6 * step(0.05, 0.0, np.linalg.norm(p - c - V(s * 0.02, 0.01, 0.02), axis=1)))])
-        t.ball((0, 1.182, 0.232), (0.027, 0.024, 0.024), "#ffa79c", "head", "skin", seg=20)
+        t.ball((0, 1.170, 0.226), (0.027, 0.024, 0.024), "#ffa79c", "head", "skin", seg=20)
         if beardc:
             beard(t, beardc[0], beardc[1], tip=beardc[2], long=long, shine="#ffffff", off=0.014)
     return lambda: girl(name, hair=hair, dress=dress, shoes=shoes_, extra=extra, iris=iris, brow=brow or (beardc[1] if beardc else hairc[1]), tone="#ffd6bd", head=1.2, drop=0.03, lashes=1.0 if braids else 0.0, brow_w=1.0 if braids else 2.0, skirt=True, legs=False)

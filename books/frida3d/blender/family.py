@@ -285,7 +285,7 @@ def boot_deco(kind, c):
 
 def frida_winter():
     hat = knit_hat("#b06cff", "#d3a8ff", GOLDY, crownlet=F_.J)
-    return girl("fridaWinter", hair=lambda t, b: F_.hair(t, b, hat=hat), iris="#7a4a22", brow="#74492f", hands=False, legs=False,
+    return girl("fridaWinter", hair=lambda t, b: F_.hair(t, b, hat=hat), iris="#7a4a22", brow="#8a5a38", hands=False, legs=False,
                 dress=winter("#ff7fb4", "#ff9fc8", FUR, "#b06cff", GOLDY, "#a65cf5", SHORT, belt_c=GOLDY, buttons=(0.73, 0.79, 0.85), chest="heart", leg="#c79bff", mitdeco=("heart", "#ffb3d6")),
                 shoes=lambda t, b: boots(t, "#9a4fe8", FUR, deco=boot_deco("bow", "#ff8fc4")))
 
@@ -365,14 +365,14 @@ def beard(t, color, dark, tip=None, long=0.0, off=0.011, high=1.17, shine=None, 
         d = smax(d, p[:, 1] - line, 0.012)
         d = smax(d, -0.045 - p[:, 2], 0.01)
         for s in S2:
-            d = smax(d, -ell((s * 0.226, 1.222, -0.012), (0.042, 0.062, 0.05))(p), 0.012)
-        hole = np.hypot((p[:, 0]) / 0.052, (p[:, 1] - 1.119) / 0.0265) - 1
+            d = smax(d, -ell((s * 0.218, 1.200, -0.012), (0.042, 0.062, 0.05))(p), 0.012)
+        hole = np.hypot((p[:, 0]) / 0.060, (p[:, 1] - 1.112) / 0.0310) - 1
         return smax(d, -np.maximum(hole * 0.03, 0.05 - p[:, 2]), 0.006)
     strands = lambda p: 0.5 + 0.5 * np.sin(np.arctan2(p[:, 0], p[:, 2]) * 46 + np.sin(p[:, 1] * 60) * 0.8)
     t.shape(g, color, "head", vox=0.0065, mat="hair", adapt=0.0, lo=(-0.24, 1.0, -0.08), hi=(0.24, 1.26, 0.27), paint=[(dark, lambda p: 0.45 * strands(p))])
     for s in S2:  # moustache
-        for j, (dx, dy, w) in enumerate(((0.052, -0.004, 0.0105), (0.043, -0.0125, 0.0085))):
-            pts = [onto(head_d, s * x, y)[0] + V(0, 0, 0.007) for x, y in ((0.003, 1.1525 - 0.004 * j), (dx * 0.4, 1.1535 - 0.005 * j), (dx * 0.8, 1.147 - 0.006 * j), (dx * 1.05, 1.141 + dy))]
+        for j, (dx, dy, w) in enumerate(((0.060, 0.004, 0.0092), (0.050, -0.0015, 0.0070))):
+            pts = [onto(head_d, s * x, y)[0] + V(0, 0, 0.007) for x, y in ((0.003, 1.1490 - 0.003 * j), (dx * 0.4, 1.1510 - 0.003 * j), (dx * 0.8, 1.1450 - 0.003 * j), (dx * 1.05, 1.142 + dy))]
             t.lock(pts, w, color, "head", out=lambda q: q * V(1, 0, 1), tip=tip or color, thick=0.7, shine=shine)
     if long:
         rnd = np.random.default_rng(8)
@@ -382,11 +382,11 @@ def beard(t, color, dark, tip=None, long=0.0, off=0.011, high=1.17, shine=None, 
                 k = i / (n - 1) * 2 - 1
                 a = k * (1.15 - 0.18 * row) * width
                 x0, z0 = math.sin(a) * (0.155 - 0.03 * row), math.cos(a) * (0.135 - 0.02 * row) + 0.035
-                y0 = 1.10 + 0.045 * abs(k) - 0.02 * row
-                q = onto(head_d, x0, max(1.062, y0))[0] if abs(x0) < 0.13 else V(x0, y0, z0)
+                y0 = 1.078 + 0.055 * abs(k) - 0.014 * row
+                q = onto(head_d, x0, max(1.072, y0))[0] if abs(x0) < 0.13 else V(x0, y0, z0)
                 L = long * (1 - 0.55 * abs(k) ** 1.7) * (1 - 0.13 * row) * rnd.uniform(0.92, 1.05)
                 w = 0.03 - 0.003 * row
-                pts = [q + V(0, 0.02, -0.004), q + V(k * 0.012, -0.03, 0.022 + 0.008 * (2 - row))]
+                pts = [q + V(0, 0.010, -0.004), q + V(k * 0.012, -0.03, 0.022 + 0.008 * (2 - row))]
                 pts += [V(x0 * (1 - 0.35 * h) + 0.008 * math.sin(h * 7 + i), y0 - 0.03 - L * h, q[2] * 0.75 + 0.075 + 0.012 * (2 - row) + 0.012 * math.sin(h * 5 + i * 2) - 0.02 * h) for h in (0.3, 0.6, 0.85, 1.0)]
                 t.lock(pts, w, (color, mix(color, dark, 0.35))[i % 2] if False else color if i % 2 else dark2(color, dark), "head", out=lambda q: V(0, 0, 1) + q * V(2, 0, 0), tip=tip or color, shine=shine, thick=0.5)
 

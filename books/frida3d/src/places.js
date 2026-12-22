@@ -120,7 +120,7 @@ export function sleepy(p, d) {
   const t0 = p.t;
   p.hearts(d.headPos(), "z", 2);
   const old = d.extra;
-  d.extra = (R, me, t) => { old?.(R, me, t); const k = sin(clamp((t - t0) / 1.4) * PI); R("lidL", -0.9 * k); if (k > 0.45) { me.b.lashL.scale.setScalar(1); me.b.shutL.scale.setScalar(0.001); me.b.lashL.position.y -= 0.02; } if (t - t0 > 1.5) d.extra = old; };
+  d.extra = (R, me, t) => { old?.(R, me, t); const k = sin(clamp((t - t0) / 1.4) * PI); if (k > 0.45) { for (const n of ["eyeL", "whiteL", "lashL"]) me.b[n].scale.set(1, 0.35 + 0.65 * k, 1); me.b.shutL.scale.setScalar(0.001); } if (t - t0 > 1.5) d.extra = old; };
 }
 /** Z z z floating up */
 export function zzz(p, x, y, z, s = 0.4, every = 1.5) {

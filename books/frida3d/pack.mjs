@@ -20,7 +20,7 @@ const TINY = { skin: 0.12, hair: 0.25, velvet: 0.2, gloss: 0.25, satin: 0.35, me
 function slim() {
   for (const m of doc.getRoot().listMeshes()) for (const p of m.listPrimitives()) {
     const mat = p.getMaterial()?.getName(), n = m.getName();
-    const [table, error] = /Lo$|^(ema|isa|uku|santa|fridaWinter)/.test(n) ? [LIGHT, 0.0022] : /^elf/.test(n) ? [LIGHT, 0.0035] : /^(mia|lenna|eliise|kertu)Pj/.test(n) ? [TINY, 0.006] : [THIN, 0.0012];
+    const [table, error] = /Lo$|^(ema|isa|uku|santa|fridaWinter|fridaSwim|liis)/.test(n) ? [LIGHT, 0.0022] : /^elf/.test(n) ? [LIGHT, 0.0035] : /^(mia|lenna|eliise|kertu)Pj/.test(n) ? [TINY, 0.006] : [THIN, 0.0012];
     if (mat in table) simplifyPrimitive(p, { simplifier: MeshoptSimplifier, ratio: table[mat], error });
     if (mat !== "lace") p.setAttribute("TEXCOORD_0", null);
   }

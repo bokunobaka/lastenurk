@@ -93,7 +93,7 @@ def make(name):
         cloth, trim, pattern, slip = COLOURS[name]
         kw = {}
         if name == "frida":
-            hair, kw = night_hair, dict(iris="#7a4a22", brow="#74492f")
+            hair, kw = night_hair, dict(iris="#7a4a22", brow="#8a5a38")
         else:
             import mia_lenna, eliise_kertu
             m = mia_lenna if name in ("mia", "lenna") else eliise_kertu

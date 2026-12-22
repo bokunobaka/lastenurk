@@ -47,5 +47,7 @@ export const sound = {
   bells: () => [0, 0.13, 0.26, 0.39, 0.52].forEach((at) => { tone({ f: 2350, to: 2300, d: 0.16, v: 0.05, at }); tone({ f: 3150, to: 3100, d: 0.12, v: 0.035, at }); }),
   hoho: () => [0, 0.26, 0.52].forEach((at) => tone({ f: 175, to: 120, d: 0.2, v: 0.3, type: "triangle", at })),
   toot: () => [0, 0.3].forEach((at) => { tone({ f: 660, d: 0.2, v: 0.08, type: "square", at }); tone({ f: 830, d: 0.2, v: 0.06, type: "square", at }); }),
+  splash: () => { noise({ d: 0.35, v: 0.3, f: 1100, q: 0.4 }); noise({ d: 0.25, v: 0.16, f: 2600, q: 0.5, at: 0.08 }); tone({ f: 420, to: 900, d: 0.12, v: 0.05, at: 0.05 }); },
+  gull: () => [0, 0.3].forEach((at) => { tone({ f: 900, to: 1250, d: 0.09, v: 0.06, type: "sawtooth", at }); tone({ f: 1250, to: 760, d: 0.17, v: 0.06, type: "sawtooth", at: at + 0.08 }); }),
   clink: () => { tone({ f: 2100, to: 2000, d: 0.25, v: 0.07 }); tone({ f: 2900, d: 0.18, v: 0.04, at: 0.01 }); },
 };

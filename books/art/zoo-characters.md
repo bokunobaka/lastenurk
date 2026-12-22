@@ -1,6 +1,6 @@
 # Zoo book: the family
 
-Frida looks exactly as in `characters.md`. Her family (drawn by `princess()` in `web/scenes.js`, cast entries in `web/zoo-scenes.js`):
+Frida looks exactly as in `characters.md`. Her family (3D models: `frida3d/blender/family.py`):
 
 | Name | Looks | Size next to Frida |
 |---|---|---|

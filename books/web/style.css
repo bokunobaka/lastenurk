@@ -65,6 +65,10 @@ html, body {
 }
 #text .w.on { color: #e0218a; }
 
+/* AA button: everything to read in capital letters (book.js adds body.caps) */
+body.caps :is(#text, .card h2, .sticker b) { text-transform: uppercase; }
+body.caps #text:not(.title) { font-size: 3.9cqh; letter-spacing: 0.02em; }
+
 @keyframes textIn { from { opacity: 0; transform: translateY(30%); } }
 
 #controls {

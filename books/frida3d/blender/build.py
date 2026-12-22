@@ -1,5 +1,5 @@
 # Builds the models of a book and writes out/<set>.blend + out/<set>.glb.   blender -b -P blender/build.py [-- names to build only those]
-# SET=frida (Printsess Frida päev) or SET=winter (the two winter books)
+# SET=frida (Printsess Frida päev), winter (the two winter books), outing, friends, or one of the books in cast.py (zoo, beach...)
 import sys, os, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -11,7 +11,7 @@ import cast
 t = time.time()
 only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SET = os.environ.get("SET", "frida")
-wanted = (lambda n: n in cast.WINTRY or n in cast.SHARED) if SET == "winter" else (lambda n: n not in cast.WINTRY | cast.TRIALS)
+wanted = (lambda n: n in cast.SETS[SET]) if SET in cast.SETS else (lambda n: n in cast.WINTRY or n in cast.SHARED) if SET == "winter" else (lambda n: n not in cast.WINTRY | cast.OWN)
 out = os.path.join(HERE, "..", "out")
 os.makedirs(out, exist_ok=True)
 kit.clear()
