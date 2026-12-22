@@ -1,8 +1,7 @@
 // The fern meadow: Day 1 (egg hunt, big nest, Mama Bronto) and Day 4 (picnic). Also the backdrop of the title screen.
 import * as THREE from 'three';
-import { mat, add, ball, CYL, BOX } from '../models.js';
 import { Dino } from '../dinos.js';
-import { makeFern, makePalm, makeConifer, makeBigTree, makeBush, makeMushroom, makeRock, makeVolcano, makeMountains, makeNest, bake } from '../scenery.js';
+import { makeFern, makePalm, makeConifer, makeBigTree, makeBush, makeMushroom, makeRock, makeVolcano, makeMountains, makeNest, makeBlanket, makeBasket, makeTreat, makeGiantFlower, makeFlowerBush, bake } from '../scenery.js';
 import { rng, place, ground, circleClamp, scatter, boulderRing, tufts, skyLife, volcanoSmoke } from './util.js';
 
 export const R = 15.5;
@@ -35,6 +34,8 @@ export function buildMeadow(game) {
     place(decor, makeRock(0x9aa3ad, s, rand), x, z, { rot: rand() * 6 });
     block(x, z, 0.5 * s);
   }, (x, z) => Math.hypot(x - NEST_POS.x, z - NEST_POS.z) < 4 || z > 8);
+  // flowers behind the nest
+  [[-2.7, -11.3, 0xff9fd0, 0.9], [2.8, -11.2, 0xffd75a, 1], [0.3, -12.4, 0xc9a6ff, 1.1]].forEach(([x, z, c, k]) => place(decor, makeFlowerBush(c), x, z, { scale: k }));
   g.add(bake(decor));
 
   // far away: mountains, the volcano with its smoke, a rainbow-less sky
@@ -58,12 +59,21 @@ export function buildMeadow(game) {
   game.addCritter(mama);
   block(-6.3, -11, 2.2);
 
+  // giant flowers sway at the edge of the woods
+  const blooms = [[-12.6, -8.2, 0xff7aa8, 1.25], [11.6, -9.4, 0xffb347, 1.35], [14.2, 1.5, 0xc48cff, 1.1]].map(([x, z, c, k]) => {
+    const f = makeGiantFlower(c, k);
+    place(g, f, x, z);
+    return f.userData.bloom;
+  });
+
   // picnic blanket (shown on Day 4)
   const picnic = new THREE.Group();
   picnic.visible = false;
-  add(picnic, BOX, 0xff6b6b, [0, 0.03, 0], [6, 0.06, 4.6]).castShadow = false;
-  for (let i = 0; i < 5; i++) add(picnic, BOX, 0xffffff, [0, 0.07, -2 + i * 1], [6.02, 0.02, 0.5]).castShadow = false;
-  add(picnic, CYL, 0xd9a06a, [0, 0.2, 0], [0.7, 0.3, 0.7]);
+  const spread = new THREE.Group();
+  spread.add(makeBlanket());
+  place(spread, makeBasket(1.3), 0, 0, { rot: 0.5 });
+  [['apple', -0.2, 0.62, 0.1], ['carrot', 0.15, 0.62, -0.1], ['strawberry', 0.2, 0.62, 0.2], ['slice', -1.3, 0.12, 0.5], ['cup', 1.2, 0.1, 0.6], ['cup', 1.5, 0.1, 0.1]].forEach(([n, x, y, z]) => place(spread, makeTreat(n), x, z, { y }));
+  picnic.add(bake(spread));
   place(g, picnic, 0, -8);
   const seats = [[-3.4, 1.0, 1.5], [3.4, 1.0, -1.5], [-2.6, -1.6, 0.6], [2.6, -1.6, -0.6]].map(([x, z]) => ({ x, z: z - 8 }));
   picnic.userData.seats = seats;
@@ -71,6 +81,10 @@ export function buildMeadow(game) {
   const update = (dt, t) => {
     sky(dt, t);
     smokeUp(dt);
+    blooms.forEach((b, i) => {
+      b.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.08;
+      b.scale.setScalar(1 + Math.sin(t * 1.7 + i) * 0.035);
+    });
   };
 
   return {

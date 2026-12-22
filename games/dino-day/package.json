@@ -5,7 +5,9 @@
   "scripts": {
     "dev": "vite --host",
     "build": "vite build",
-    "preview": "vite preview --host"
+    "preview": "vite preview --host",
+    "playthrough": "node tools/playthrough.mjs",
+    "shots": "node tools/shots.mjs"
   },
   "dependencies": {
     "three": "^0.186.1"

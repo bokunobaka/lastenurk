@@ -1,17 +1,17 @@
 import * as audio from './audio.js';
 import { save, load } from './save.js';
 import { SKINS, HAT_ICONS } from './dinos.js';
+import { icon, dinoFace, mousePicture } from './icons.js';
 import { t, applyStatic, lang } from './i18n.js';
 
 const $ = (id) => document.getElementById(id);
-const css = (n) => '#' + n.toString(16).padStart(6, '0');
-const skinBg = (d) => `radial-gradient(circle at 35% 30%, #fff8, transparent 45%), linear-gradient(${css(d.main)} 55%, ${css(d.belly)})`;
-
 const BAG_ICONS = {
   egg: '🥚', fern: '🌿', berry: '🍇', mushroom: '🍄', bone: '🦴', balloon: '🎈', present: '🎁', amber: '🔶', snowball: '⚪',
   ornament: '🔔', toy: '🦆', shell: '🐚', pearl: '🦪', leaf: '🍃', drum: '🥁', horn: '🎺', ball: '🎾', wood: '🪵',
   star: '⭐', snowflake: '❄️', stick: '🥢', crystal: '💎',
 };
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
 function el(tag, cls, text) {
   const e = document.createElement(tag);
@@ -20,11 +20,37 @@ function el(tag, cls, text) {
   return e;
 }
 
+// an element whose content is one of our own drawings
+function art(tag, cls, html) {
+  const e = document.createElement(tag);
+  if (cls) e.className = cls;
+  e.innerHTML = html;
+  return e;
+}
+const restart = (e, cls) => {
+  e.classList.remove(cls);
+  void e.offsetWidth;
+  e.classList.add(cls);
+};
+
+// a swatch wears the pattern of its skin around the little face
+const painted = (b, i) => {
+  b.classList.add('skin');
+  b.style.background = SKINS[i].css;
+  return b;
+};
+
 export const ui = {
+  onHome: null,
   onQuestTap: null,
 
   init() {
     applyStatic();
+    document.querySelectorAll('[data-icon]').forEach((e) => (e.innerHTML = icon(e.dataset.icon)));
+    $('bagArt').innerHTML = icon('bag');
+    // the name of the game in clay letters
+    $('logo').setAttribute('aria-label', t('ui.title'));
+    $('logo').innerHTML = [...t('ui.title')].map((c, i) => (c === ' ' ? '<br>' : `<span aria-hidden="true" style="--i:${i}">${c}</span>`)).join('');
     $('bagBtn').addEventListener('click', (e) => {
       e.stopPropagation();
       audio.sfx.tap();
@@ -36,21 +62,123 @@ export const ui = {
     $('muteBtn').addEventListener('click', () => {
       const m = !audio.isMuted();
       audio.setMuted(m);
-      $('muteBtn').textContent = m ? '🔇' : '🔊';
+      this.showMute();
       const data = load();
       data.muted = m;
       save(data);
     });
     $('quest').addEventListener('click', () => this.onQuestTap && this.onQuestTap());
+    // going home from the middle of a day asks for a second tap: the house turns into a tick first
+    let sure = 0;
+    const home = $('goHome');
+    const calmDown = () => {
+      clearTimeout(sure);
+      sure = 0;
+      home.classList.remove('sure');
+      home.innerHTML = icon('home');
+    };
+    home.addEventListener('click', () => {
+      audio.sfx.tap();
+      if (sure) {
+        calmDown();
+        this.onHome && this.onHome();
+        return;
+      }
+      home.classList.add('sure');
+      home.innerHTML = icon('home') + `<b>${icon('check')}</b>`;
+      sure = setTimeout(calmDown, 3200);
+    });
+    const tabs = (a, b, rowA, rowB) => {
+      $(a).onclick = () => {
+        audio.sfx.tap();
+        $(a).classList.add('on');
+        $(b).classList.remove('on');
+        $(rowA).hidden = false;
+        $(rowB).hidden = true;
+      };
+    };
+    tabs('tabSkin', 'tabHat', 'skinRow', 'hatRow');
+    tabs('tabHat', 'tabSkin', 'hatRow', 'skinRow');
+    window.addEventListener('resize', () => !$('map').hidden && this.drawMap && this.drawMap());
     const saved = load();
     if (saved.muted) audio.setMuted(true);
     audio.setVolume(saved.volume);
-    $('muteBtn').textContent = audio.isMuted() ? '🔇' : '🔊';
+    this.showMute();
+  },
+
+  showMute() {
+    const m = audio.isMuted();
+    $('muteBtn').innerHTML = icon(m ? 'mute' : 'sound');
+    $('muteBtn').classList.toggle('off', m);
+  },
+
+  // ------------------------------------------------------------ jump, roar, dance
+  bindActions(on) {
+    for (const [id, name] of [['jumpBtn', 'jump'], ['roarBtn', 'roar'], ['danceBtn', 'dance']]) {
+      const b = $(id);
+      // at once, and also while another finger is steering
+      b.addEventListener('pointerdown', (e) => {
+        e.preventDefault();
+        audio.unlock();
+        this.pressAction(name);
+        on[name]();
+      });
+      b.addEventListener('click', (e) => e.detail === 0 && on[name]()); // keyboards and screen readers
+      b.addEventListener('contextmenu', (e) => e.preventDefault());
+    }
+  },
+
+  pressAction(name) {
+    restart($(`${name}Btn`), 'boing');
+  },
+
+  setActions(on) {
+    const hide = !(on && $('tray').hidden);
+    if ($('actions').hidden !== hide) $('actions').hidden = hide;
+  },
+
+  // ------------------------------------------------------------ a find flies into the bag
+  flyToBag(kind, x, y) {
+    const bag = $('bagBtn').getBoundingClientRect();
+    if (calm || !bag.width) return this.bumpBag();
+    const f = el('div', 'fly', BAG_ICONS[kind] || '⭐');
+    $('flying').appendChild(f);
+    const tx = bag.left + bag.width / 2;
+    const ty = bag.top + bag.height / 2;
+    const at = (px, py, s, r) => `translate(${px}px, ${py}px) translate(-50%, -50%) scale(${s}) rotate(${r}deg)`;
+    const frames = [];
+    for (let i = 0; i <= 14; i++) {
+      const k = i / 14;
+      const e = k * k * (3 - 2 * k);
+      frames.push({ transform: at(x + (tx - x) * e, y + (ty - y) * e - Math.sin(k * Math.PI) * 90, 0.5 + Math.sin(Math.min(1, k * 1.6) * Math.PI * 0.6) * 1.1 - k * 0.45, 360 * e) });
+    }
+    f.animate(frames, { duration: 780, easing: 'linear' }).onfinish = () => {
+      f.remove();
+      audio.sfx.bubble(3);
+      this.bumpBag();
+    };
+  },
+
+  // ------------------------------------------------------------ the hidden mouse was found: its picture pops up
+  showFound(place, fresh, prize = '') {
+    const f = $('found');
+    f.innerHTML = prize ? `<b>${prize}</b>` : mousePicture(place);
+    f.classList.toggle('again', !fresh);
+    f.hidden = false;
+    restart(f, 'go');
+    clearTimeout(this._found);
+    this._found = setTimeout(() => (f.hidden = true), fresh ? 2600 : 1700);
+  },
+
+  hideFound() {
+    clearTimeout(this._found);
+    $('found').hidden = true;
   },
 
   // ------------------------------------------------------------ loading / fade
   setLoading(p) {
     $('barFill').style.width = `${Math.round(p * 100)}%`;
+    $('loading').style.setProperty('--p', p);
     if (p >= 1) $('loading').hidden = true;
   },
 
@@ -59,45 +187,90 @@ export const ui = {
     return new Promise((r) => setTimeout(r, 480));
   },
 
-  // ------------------------------------------------------------ title + day buttons
-  dayButtons(container, saved, days, onPick) {
-    const done = saved.stickers;
-    const unlockAll = new URLSearchParams(location.search).has('unlock');
-    container.innerHTML = '';
-    for (const d of days) {
-      const isDone = done.includes(d.id);
-      const open = unlockAll || d.id === 1 || done.includes(d.id - 1) || isDone;
-      const b = el('button', 'dayBtn' + (isDone ? ' done' : '') + (open ? '' : ' locked'));
-      b.setAttribute('aria-label', t('ui.day', { n: d.id }));
-      b.append(el('b', '', d.id), el('span', '', isDone ? d.sticker : open ? '⭐' : '🔒'));
-      if (open) b.onclick = () => onPick(d.id);
-      container.appendChild(b);
-    }
-  },
-
+  // ------------------------------------------------------------ title + day map
   showTitle(saved, days, onPlay, onPick) {
-    $('playBtn').textContent = t('ui.play');
     $('playBtn').onclick = onPlay;
-    this.dayButtons($('dayRow'), saved, days, onPick);
+    $('mapBtn').onclick = () => {
+      audio.unlock();
+      audio.sfx.chime();
+      this.showDayMap(saved, days, onPick);
+    };
     $('title').hidden = false;
     $('parentBtn').hidden = false;
   },
 
   hideTitle() {
     $('title').hidden = true;
+    $('map').hidden = true;
   },
 
-  // the same day buttons as a pop-up map (opened from the palace signpost)
+  // stepping stones wind up to the volcano: one per day
   showDayMap(saved, days, onPick, onClose) {
-    this.dayButtons($('mapRow'), saved, days, (id) => {
-      $('map').hidden = true;
-      onPick(id);
-    });
     $('mapClose').onclick = () => {
       $('map').hidden = true;
       onClose && onClose();
     };
     $('map').hidden = false;
+    this.drawMap = () => this.dayPath($('mapRow'), saved, days, (id) => {
+      $('map').hidden = true;
+      onPick(id);
+    });
+    this.drawMap();
+  },
+
+  dayPath(box, saved, days, onPick) {
+    const done = saved.stickers;
+    const unlockAll = new URLSearchParams(location.search).has('unlock');
+    const w = box.clientWidth;
+    const h = box.clientHeight;
+    const n = days.length;
+    // as many stones in a row as makes the cells about square, zigzagging upwards from the bottom left
+    const fit = (c) => Math.abs(Math.log((w / c) / (h / Math.ceil(n / c)))) + (Math.ceil(n / c) * c - n) * 0.07;
+    const cols = [3, 4, 5, 6, 8].reduce((a, b) => (fit(b) < fit(a) ? b : a));
+    const rows = Math.ceil(n / cols);
+    const cw = w / (cols + 0.15);
+    const ch = h / (rows + 0.12);
+    const size = Math.max(52, Math.min(cw * 0.8, ch * 0.74, 104));
+    const at = days.map((d, i) => {
+      const row = Math.floor(i / cols);
+      const k = i % cols;
+      const col = row % 2 ? cols - 1 - k : k;
+      return [cw * (col + 0.575), h - ch * (row + 0.56) + Math.sin(i * 1.9) * ch * 0.07];
+    });
+    let d = `M${at[0]}`;
+    for (let i = 1; i < n; i++) {
+      const [ax, ay] = at[Math.max(0, i - 2)];
+      const [bx, by] = at[i - 1];
+      const [cx, cy] = at[i];
+      const [ex, ey] = at[Math.min(n - 1, i + 1)];
+      const s = 0.22;
+      d += `C${bx + (cx - ax) * s},${by + (cy - ay) * s} ${cx - (ex - bx) * s},${cy - (ey - by) * s} ${cx},${cy}`;
+    }
+    // bushes and flowers between the stones, always in the same places
+    let green = '';
+    for (let r = 0; r < rows; r++)
+      for (let c = 0; c <= cols; c++) {
+        const x = cw * (c + 0.07);
+        const y = h - ch * (r + 0.05) - 3;
+        const s = size * (0.16 + ((c * 7 + r * 5) % 4) * 0.035);
+        green += (c + r) % 3
+          ? `<g transform="translate(${x} ${y}) scale(${s / 20})"><path d="M-22 0c-6-14 8-20 13-12 2-13 19-13 21 0 7-7 17 2 12 12Z" fill="#4fae4f"/><path d="M-9-12c2-13 19-13 21 0-5-5-14-5-21 0Z" fill="#74cc62"/></g>`
+          : `<g transform="translate(${x} ${y - 5}) scale(${s / 22})"><circle cx="-6" r="6" fill="#fff"/><circle cx="6" r="6" fill="#fff"/><circle cy="-6" r="6" fill="#fff"/><circle cy="6" r="6" fill="#fff"/><circle r="5" fill="#ffc93c"/></g>`;
+      }
+    box.innerHTML = `<svg class="path" viewBox="0 0 ${w} ${h}" aria-hidden="true">${green}<path d="${d}" stroke="#b98a4e" stroke-width="${size * 0.44}" transform="translate(0 ${size * 0.07})"/><path d="${d}" stroke="#f3d79a" stroke-width="${size * 0.42}"/><path d="${d}" stroke="#fff1c9" stroke-width="${size * 0.1}" stroke-dasharray="1 ${size * 0.27}"/></svg>`;
+    const next = days.find((q) => !done.includes(q.id));
+    days.forEach((q, i) => {
+      const isDone = done.includes(q.id);
+      const open = unlockAll || q.id === 1 || done.includes(q.id - 1) || isDone;
+      const b = el('button', 'dayBtn' + (isDone ? ' done' : '') + (open ? '' : ' locked') + (q === next ? ' next' : ''));
+      b.setAttribute('aria-label', t('ui.day', { n: q.id }));
+      b.style.cssText = `left:${at[i][0]}px;top:${at[i][1]}px;--s:${size}px;--i:${i}`;
+      b.append(isDone ? el('span', 'pic', q.sticker) : open ? el('span', 'num', q.id) : art('span', 'pic', icon('lock')), el('b', '', q.id));
+      if (isDone) b.append(art('i', 'won', icon('star')));
+      if (q === next) b.append(art('i', 'me', dinoFace(SKINS[saved.outfit.skin])));
+      b.onclick = () => (open ? onPick(q.id) : (audio.sfx.nope(), restart(b, 'no')));
+      box.appendChild(b);
+    });
   },
 
   // ------------------------------------------------------------ HUD
@@ -106,17 +279,21 @@ export const ui = {
     const hub = !day.steps.length;
     $('quest').hidden = hub;
     $('dayBadge').textContent = t('ui.day', { n: day.id });
-    $('muteBtn').textContent = audio.isMuted() ? '🔇' : '🔊';
+    this.showMute();
     $('steps').innerHTML = '';
     $('bagPanel').hidden = true;
-    $('bagBtn').hidden = hub;
+    $('bagBtn').hidden = hub || !!day.minigame;
+    $('goHome').hidden = !!day.hub;
+    $('hud').classList.toggle('mini', !!day.minigame);
     $('parentBtn').hidden = false;
   },
 
   setScore(n) {
     const sc = $('score');
     sc.hidden = n === null;
-    if (n !== null) sc.textContent = `⭐ ${n}`;
+    if (n === null) return;
+    sc.innerHTML = `${icon('star')}<b>${n}</b>`;
+    if (n) restart(sc, 'bump');
   },
 
   hideHud() {
@@ -166,31 +343,26 @@ export const ui = {
   },
 
   bumpBag() {
-    const b = $('bagBtn');
-    b.classList.remove('bump');
-    void b.offsetWidth;
-    b.classList.add('bump');
+    restart($('bagBtn'), 'bump');
   },
 
   // ------------------------------------------------------------ end of day
   showEnd(day, stars, hasNext, onNext, onHome, rewards = []) {
     this.hideHand();
+    this.hideFound();
     $('hud').hidden = true;
     $('tray').hidden = true;
     $('end').hidden = false;
     $('endSticker').textContent = day.sticker;
     $('endTitle').textContent = day.final ? t('ui.final') : t('ui.complete', { name: day.name });
-    $('endStars').textContent = '⭐'.repeat(Math.min(stars, 16));
+    $('endStars').innerHTML = Array.from({ length: day.minigame ? Math.min(stars, 16) : 16 }, (_, i) => `<i style="--i:${i}"${i < stars ? '' : ' class="dim"'}>${icon('star')}</i>`).join('');
     const box = $('endRewards');
     box.innerHTML = '';
     for (const r of rewards) {
       const card = el('div', 'rewardCard');
-      const sw = el('div', 'swatch big' + (r.type === 'hat' ? ' crownBtn' : ''));
-      if (r.type === 'skin') {
-        sw.style.background = skinBg(SKINS[r.index]);
-        sw.textContent = '🦖';
-      } else sw.textContent = HAT_ICONS[r.index];
-      card.append(sw, el('span', '', t(r.type === 'skin' ? 'ui.newSkin' : 'ui.newHat')));
+      const sw = r.type === 'skin' ? painted(art('div', 'swatch big', dinoFace(SKINS[r.index])), r.index) : el('div', 'swatch big', HAT_ICONS[r.index]);
+      // it comes wrapped, then the wrapping flies off
+      card.append(el('i', 'wrap', '🎁'), sw, el('span', '', t(r.type === 'skin' ? 'ui.newSkin' : 'ui.newHat')));
       box.appendChild(card);
     }
     $('nextBtn').hidden = !hasNext;
@@ -211,9 +383,8 @@ export const ui = {
       skinRow.innerHTML = '';
       SKINS.forEach((d, i) => {
         const open = unlocked.skin.includes(i);
-        const b = el('button', 'swatch' + (cur.skin === i ? ' on' : '') + (open ? '' : ' locked'));
-        if (open) b.style.background = skinBg(d);
-        b.textContent = open ? '🦖' : '🔒';
+        const b = art('button', 'swatch' + (cur.skin === i ? ' on' : '') + (open ? '' : ' locked'), open ? dinoFace(d) : icon('lock'));
+        if (open) painted(b, i);
         b.setAttribute('aria-label', t('aria.skin'));
         b.onclick = () => {
           if (!open) return onLocked && onLocked();
@@ -224,9 +395,9 @@ export const ui = {
         skinRow.appendChild(b);
       });
       hatRow.innerHTML = '';
-      HAT_ICONS.forEach((icon, i) => {
+      HAT_ICONS.forEach((hat, i) => {
         const open = unlocked.hat.includes(i);
-        const b = el('button', 'swatch crownBtn' + (cur.hat === i ? ' on' : '') + (open ? '' : ' locked'), open ? icon : '🔒');
+        const b = art('button', 'swatch' + (cur.hat === i ? ' on' : '') + (open ? '' : ' locked'), open ? hat : icon('lock'));
         b.setAttribute('aria-label', t('aria.hat'));
         b.onclick = () => {
           if (!open) return onLocked && onLocked();
@@ -238,6 +409,7 @@ export const ui = {
       });
     };
     render();
+    $('tabSkin').click();
     $('wardrobeDone').onclick = () => {
       $('wardrobe').hidden = true;
       $('hud').classList.remove('dim');
@@ -271,10 +443,7 @@ export const ui = {
   },
 
   pulseTray() {
-    const tray = $('tray');
-    tray.classList.remove('pulse');
-    void tray.offsetWidth;
-    tray.classList.add('pulse');
+    restart($('tray'), 'pulse');
   },
 
   // ------------------------------------------------------------ bubbles
@@ -294,6 +463,7 @@ export const ui = {
     grid.innerHTML = '';
     nameRow.innerHTML = '';
     nameRow.hidden = true;
+    grid.classList.remove('chosen');
     kinds.forEach((k) => {
       const b = el('button', 'petBtn', k.img ? '' : k.icon);
       if (k.img) {
@@ -309,6 +479,8 @@ export const ui = {
         b.classList.add('on');
         onHover && onHover('kind', k.id);
         nameRow.hidden = false;
+        grid.classList.add('chosen');
+        nameRow.scrollIntoView({ block: 'nearest', behavior: calm ? 'auto' : 'smooth' });
       };
       grid.appendChild(b);
     });
@@ -327,44 +499,73 @@ export const ui = {
   // ------------------------------------------------------------ sticker book
   showBook(saved, days, onClose, onOpenPhoto) {
     const body = $('bookBody');
-    body.innerHTML = '';
-    const section = (title) => {
+    const tabs = $('bookTabs');
+    body.innerHTML = tabs.innerHTML = '';
+    this.bookPage = this.bookPage || 0;
+    // a page with a picture tab; everything is there at once, only one page shows
+    const page = (pic, title) => {
+      const i = tabs.children.length;
       const s = el('section', 'bookSec');
       s.appendChild(el('h3', '', title));
       const g = el('div', 'bookGrid');
       s.appendChild(g);
+      s.hidden = i !== this.bookPage;
       body.appendChild(s);
+      const b = art('button', 'tab' + (i === this.bookPage ? ' on' : ''), icon(pic));
+      b.setAttribute('aria-label', title);
+      b.onclick = () => {
+        audio.sfx.tap();
+        this.bookPage = i;
+        [...tabs.children].forEach((x, k) => x.classList.toggle('on', k === i));
+        [...body.children].forEach((x, k) => (x.hidden = k !== i));
+        body.scrollTop = 0;
+      };
+      tabs.appendChild(b);
       return g;
     };
-    const stick = section(t('book.stickers'));
-    for (const d of days) {
+    const stick = page('star', t('book.stickers'));
+    days.forEach((d, i) => {
       const done = saved.stickers.includes(d.id);
-      stick.appendChild(el('div', 'sticker-slot' + (done ? ' got' : ''), done ? d.sticker : '❓'));
+      const s = el('div', 'sticker-slot' + (done ? ' got' : ''), done ? d.sticker : d.id);
+      s.style.setProperty('--tilt', `${((i * 37) % 13) - 6}deg`);
+      stick.appendChild(s);
+    });
+    const stats = el('div', 'stats');
+    for (const [pic, n] of [['🥚', saved.hatched], ['🦅', saved.best.ride], ['👣', saved.best.dance]]) {
+      const s = el('div', 'stat', pic);
+      s.appendChild(el('b', '', n));
+      stats.appendChild(s);
     }
-    const wear = section(t('book.outfits'));
+    stick.parentNode.appendChild(stats);
+
+    const mice = page('mouse', t('book.mice'));
+    mice.classList.add('mice');
+    for (const place of [...new Set(days.map((d) => d.area))]) {
+      const found = saved.mice.includes(place);
+      mice.appendChild(art('div', 'mousePic' + (found ? ' got' : ''), mousePicture(place, found)));
+    }
+
+    const wear = page('hat', t('book.outfits'));
     SKINS.forEach((d, i) => {
       const open = saved.unlocked.skin.includes(i);
-      const sw = el('div', 'swatch mini' + (open ? '' : ' locked'), open ? '🦖' : '🔒');
-      if (open) sw.style.background = skinBg(d);
-      wear.appendChild(sw);
+      const s = art('div', 'swatch mini' + (open ? '' : ' locked'), open ? dinoFace(d) : icon('lock'));
+      wear.appendChild(open ? painted(s, i) : s);
     });
-    HAT_ICONS.forEach((icon, i) => {
+    HAT_ICONS.forEach((hat, i) => {
       const open = saved.unlocked.hat.includes(i);
-      wear.appendChild(el('div', 'swatch mini crownBtn' + (open ? '' : ' locked'), open ? icon : '🔒'));
+      wear.appendChild(art('div', 'swatch mini' + (open ? '' : ' locked'), open ? hat : icon('lock')));
     });
-    const stats = section(t('book.stats'));
-    stats.appendChild(el('div', 'stat', `🥚 ${saved.hatched}`));
-    stats.appendChild(el('div', 'stat', `🦕 ⭐ ${saved.best.ride}`));
-    stats.appendChild(el('div', 'stat', `👣 ⭐ ${saved.best.dance}`));
-    const pics = section(t('book.photos'));
+
+    const pics = page('camera', t('book.photos'));
     if (!saved.photos.length) pics.appendChild(el('div', 'empty', t('book.noPhotos')));
     saved.photos.forEach((src, i) => {
-      const img = new Image();
-      img.src = src;
-      img.className = 'thumb';
-      img.alt = '';
-      img.onclick = () => onOpenPhoto(i);
-      pics.appendChild(img);
+      const b = new Image();
+      b.src = src;
+      b.className = 'thumb';
+      b.alt = '';
+      b.style.setProperty('--tilt', `${((i * 5) % 7) - 3}deg`);
+      b.onclick = () => onOpenPhoto(i);
+      pics.appendChild(b);
     });
     $('bookClose').onclick = () => {
       $('book').hidden = true;
@@ -390,8 +591,8 @@ export const ui = {
   showPhotoUi(backdrops, onBackdrop, onShoot, onClose) {
     const row = $('backdropRow');
     row.innerHTML = '';
-    backdrops.forEach((icon, i) => {
-      const b = el('button', 'swatch crownBtn' + (i === 0 ? ' on' : ''), icon);
+    backdrops.forEach((pic, i) => {
+      const b = el('button', 'swatch' + (i === 0 ? ' on' : ''), pic);
       b.onclick = () => {
         row.querySelectorAll('.swatch').forEach((x) => x.classList.remove('on'));
         b.classList.add('on');
@@ -413,10 +614,7 @@ export const ui = {
   },
 
   flash() {
-    const f = $('flash');
-    f.classList.remove('go');
-    void f.offsetWidth;
-    f.classList.add('go');
+    restart($('flash'), 'go');
   },
 
   toast(text) {

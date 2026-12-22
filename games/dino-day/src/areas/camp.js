@@ -2,8 +2,7 @@
 import * as THREE from 'three';
 import { mat, add, ball, CYL, CONE, BOX, SPHERE } from '../models.js';
 import { Dino } from '../dinos.js';
-import { makeFern, makePalm, makeConifer, makeRock, makeCampfire, makeLog, makeTent, makeGlow, bake } from '../scenery.js';
-import { Particles, textures } from '../fx.js';
+import { makeFern, makePalm, makeConifer, makeRock, makeCampfire, makeLog, makeTent, makeGlow, makeLantern, makeTelescope, bake } from '../scenery.js';
 import { rng, place, ground, circleClamp, scatter, boulderRing, tufts, stars } from './util.js';
 
 const R = 15;
@@ -16,10 +15,6 @@ export function buildCamp(game) {
 
   ground(g, 0x3d7a58, 0x55946a, R + 1);
   stars(g, 140);
-  const moon = new THREE.Mesh(SPHERE, new THREE.MeshBasicMaterial({ color: 0xfff8d8, fog: false }));
-  moon.scale.setScalar(4);
-  moon.position.set(-22, 28, -55);
-  g.add(moon);
   tufts(g, rand, 160, R + 3, 0x2f6a48);
 
   const decor = new THREE.Group();
@@ -27,7 +22,7 @@ export function buildCamp(game) {
   const far = (x, z) => z > 4 || Math.hypot(x, z) < R + 2;
   scatter(rand, 14, R + 2.5, R + 16, (x, z) => place(decor, makePalm(rand, 4 + rand() * 2), x, z, { rot: rand() * 6 }), far);
   scatter(rand, 20, R + 3, R + 20, (x, z) => place(decor, makeConifer(rand, 5 + rand() * 4, 0x1f7a52), x, z, { rot: rand() * 6 }), far);
-  scatter(rand, 16, 3, R, (x, z) => place(decor, makeFern(rand, 1 + rand() * 0.5), x, z, { rot: rand() * 6 }), (x, z) => z > 8 || Math.hypot(x, z + 3) < 4.5);
+  scatter(rand, 13, 7, R, (x, z) => place(decor, makeFern(rand, 1 + rand() * 0.5), x, z, { rot: rand() * 6 }), (x, z) => z > 8 || Math.hypot(x, z + 3) < 4.5);
   g.add(bake(decor));
 
   // tents
@@ -35,6 +30,25 @@ export function buildCamp(game) {
   place(g, makeTent(0x4a90e2), 9.5, -8.5, { rot: -0.5, scale: 1.2 });
   block(-9, -8, 2.2);
   block(9.5, -8.5, 2.2);
+
+  // lanterns on a string from tent to tent, and a telescope for the stars
+  const posts = [[-11.6, -11.5], [-4.2, -12.6], [4.2, -12.6], [11.8, -11.5]];
+  for (const [x, z] of posts) add(g, CYL, 0x7a5a48, [x, 2.2, z], [0.12, 4.4, 0.12]);
+  const lamps = [];
+  for (let i = 0; i < 3; i++) {
+    const a = new THREE.Vector3(posts[i][0], 4.2, posts[i][1]), b = new THREE.Vector3(posts[i + 1][0], 4.2, posts[i + 1][1]);
+    const line = Array.from({ length: 13 }, (_, k) => new THREE.Vector3().lerpVectors(a, b, k / 12).setY(4.2 - Math.sin((k / 12) * Math.PI) * 0.8));
+    g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(line), 16, 0.025, 4), mat(0x3a3048)));
+    for (const k of [3, 6, 9]) {
+      const l = makeLantern([0xffb347, 0xff8fa8, 0xffe07a][(i + k / 3) % 3]);
+      l.position.copy(line[k]);
+      l.scale.setScalar(1.15);
+      g.add(l);
+      lamps.push(l);
+    }
+  }
+  place(g, makeTelescope(), 13, -1.5, { rot: -2.4, scale: 1.3 });
+  block(13, -1.5, 0.8);
 
   // the fire pit
   const pitPos = new THREE.Vector3(0, 0, -3);
@@ -82,18 +96,11 @@ export function buildCamp(game) {
     return c;
   });
 
-  // fireflies + embers + the odd shooting star
-  const flies = new Particles(g, textures.glow, { max: 80, size: 0.45 });
-  let facc = 0;
+  // embers + the odd shooting star (the fireflies come with the mood)
   let nextStar = 4;
   const shoot = [];
   const update = (dt, t) => {
-    flies.update(dt);
-    facc += dt * 5;
-    while (facc >= 1) {
-      facc -= 1;
-      flies.emit((Math.random() - 0.5) * 30, 0.4 + Math.random() * 2.5, -12 + Math.random() * 22, 1, { speed: 0.25, up: 0.2, life: 4, colors: [0xe8ff7a, 0xffffaa], spread: 0.1 });
-    }
+    lamps.forEach((l, i) => (l.rotation.z = Math.sin(t * 1.2 + i) * 0.09));
     if (fireGlow.visible) {
       fireGlow.material.opacity = 0.7 + Math.sin(t * 9) * 0.15;
       const fl = fire.userData.flame;

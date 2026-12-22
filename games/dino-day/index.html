@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
-    <meta name="theme-color" content="#c8f0b0" />
+    <meta name="theme-color" content="#8fd3a0" />
     <link rel="manifest" href="manifest.webmanifest" />
     <link rel="apple-touch-icon" href="icons/icon-192.png" />
     <meta name="mobile-web-app-capable" content="yes" />
@@ -12,88 +12,112 @@
     <meta name="apple-mobile-web-app-title" content="Dinopäev" />
     <title>Dinopäev</title>
     <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🦖%3C/text%3E%3C/svg%3E" />
+    <style>
+      html { background: #8ed069; } /* until the stylesheet is here */
+    </style>
   </head>
   <body>
     <canvas id="c"></canvas>
     <div id="bubbles"></div>
 
     <div id="hud" hidden>
+      <div id="corner">
+        <button id="goHome" class="clay round leaf" data-i18n-aria="aria.home" aria-label="Koju orgu" data-icon="home"></button>
+        <button id="muteBtn" class="clay round sky" data-i18n-aria="aria.sound" aria-label="Heli"></button>
+      </div>
       <button id="quest" class="pill" data-i18n-aria="aria.quest" aria-label="Mida nüüd teha?">
         <span id="dayBadge" class="badge">Päev 1</span>
         <span id="steps"></span>
       </button>
-      <div id="score" hidden>⭐ 0</div>
-      <button id="muteBtn" class="round" data-i18n-aria="aria.sound" aria-label="Heli">🔊</button>
-      <button id="bagBtn" class="bag" data-i18n-aria="aria.bag" aria-label="Kott">🎒<span id="bagCount" hidden>0</span></button>
+      <div id="score" hidden></div>
+      <button id="bagBtn" class="clay bag" data-i18n-aria="aria.bag" aria-label="Kott"><span id="bagArt"></span><span id="bagCount" hidden>0</span></button>
       <div id="bagPanel" hidden><div id="bagItems"></div></div>
+      <div id="actions" hidden>
+        <button id="danceBtn" class="clay round grape" data-i18n-aria="aria.dance" aria-label="Tantsi" data-icon="dance"></button>
+        <button id="roarBtn" class="clay round coral" data-i18n-aria="aria.roar" aria-label="Möirga" data-icon="roar"></button>
+        <button id="jumpBtn" class="clay round leaf" data-i18n-aria="aria.jump" aria-label="Hopp" data-icon="jump"></button>
+      </div>
     </div>
 
     <div id="tray" hidden></div>
 
     <div id="wardrobe" hidden>
-      <div id="skinRow" class="wrow"></div>
-      <div class="wrow">
-        <span id="hatRow" class="wrow"></span>
-        <button id="wardrobeDone" class="swatch okBtn" data-i18n-aria="aria.done" aria-label="Valmis">✔</button>
+      <div class="tabs">
+        <button id="tabSkin" class="tab on" data-icon="paint" data-i18n-aria="aria.skin" aria-label="värv"></button>
+        <button id="tabHat" class="tab" data-icon="hat" data-i18n-aria="aria.hat" aria-label="müts"></button>
+        <button id="wardrobeDone" class="clay round leaf" data-icon="check" data-i18n-aria="aria.done" aria-label="Valmis"></button>
       </div>
+      <div id="skinRow" class="wrow"></div>
+      <div id="hatRow" class="wrow" hidden></div>
     </div>
 
     <div id="subtitle"></div>
 
     <div id="title" class="screen" hidden>
-      <a id="cornerBtn" href="../../" data-i18n-aria="aria.corner" aria-label="Tagasi lastenurka" hidden>🏠</a>
-      <div class="card">
-        <div class="crown">🦖</div>
-        <h1 data-i18n="ui.title">Dinopäev</h1>
-        <p class="sub" data-i18n="ui.tagline">Viis kuninglikku päeva</p>
-        <button id="playBtn" class="big" data-i18n="ui.play">▶ Mängi</button>
-        <div id="dayRow" class="dayRow"></div>
+      <a id="cornerBtn" class="clay round leaf" href="../../" data-i18n-aria="aria.corner" aria-label="Tagasi lastenurka" data-icon="home" hidden></a>
+      <div class="titleBox">
+        <div class="logo">
+          <h1 id="logo" data-i18n="ui.title">Dinopäev</h1>
+          <p class="sub" data-i18n="ui.tagline">Kuusteist dinoseiklust</p>
+        </div>
+        <div class="titleBtns">
+          <button id="playBtn" class="clay leaf" data-i18n-aria="ui.play" aria-label="Mängi" data-icon="play"></button>
+          <button id="mapBtn" class="clay round sun" data-i18n-aria="map.title" aria-label="Vali päev" data-icon="map"></button>
+        </div>
       </div>
     </div>
 
     <div id="end" class="screen" hidden>
+      <div class="rays"></div>
       <div class="card">
-        <div id="endSticker" class="sticker">🥚</div>
+        <div class="medal"><div id="endSticker" class="sticker">🥚</div></div>
         <h2 id="endTitle">Päev läbitud!</h2>
         <div id="endStars"></div>
         <div id="endRewards"></div>
         <div class="btns">
-          <button id="nextBtn" class="big" data-i18n="ui.next">▶ Järgmine päev</button>
-          <button id="homeBtn" class="big alt">🏠</button>
+          <button id="homeBtn" class="clay round sun" data-i18n-aria="aria.home" aria-label="Koju orgu" data-icon="home"></button>
+          <button id="nextBtn" class="clay big leaf" data-i18n="ui.next">▶ Järgmine päev</button>
         </div>
       </div>
     </div>
 
     <div id="loading" class="screen">
-      <div class="card">
-        <div class="crown">🦕</div>
+      <div class="loadBox">
+        <svg class="loadEgg" viewBox="0 0 100 100" aria-hidden="true">
+          <path d="M50 6c21 0 36 32 36 52S70 94 50 94 14 78 14 58 29 6 50 6Z" fill="#fff3d6" />
+          <circle cx="36" cy="40" r="9" fill="#7ccc62" /><circle cx="66" cy="50" r="11" fill="#7ccc62" /><circle cx="40" cy="76" r="8" fill="#7ccc62" /><circle cx="58" cy="25" r="6" fill="#7ccc62" />
+          <path id="crack" d="M16 60l11 6 9-9 10 11 10-10 9 9 10-8 11 5" fill="none" stroke="#a8793f" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" pathLength="1" />
+        </svg>
         <div class="bar"><i id="barFill"></i></div>
       </div>
     </div>
 
-    <button id="parentBtn" aria-label="Parent corner" hidden>⚙️</button>
+    <button id="parentBtn" class="clay" aria-label="Parent corner" data-icon="gear" hidden></button>
 
     <div id="map" class="screen" hidden>
-      <div class="card">
+      <div class="card mapCard">
         <h2 data-i18n="map.title">Vali päev</h2>
-        <div id="mapRow" class="dayRow"></div>
-        <button id="mapClose" class="big alt" aria-label="Close">✖</button>
+        <div id="mapRow"></div>
+        <button id="mapClose" class="clay round coral shut" data-icon="close" data-i18n-aria="aria.close" aria-label="Sulge"></button>
       </div>
     </div>
 
     <div id="petPick" class="screen" hidden>
       <div class="card">
         <h2 data-i18n="pet.pick">Vali endale sõber!</h2>
-        <div id="petGrid" class="petGrid"></div>
-        <div id="petNames" class="petNames" hidden></div>
+        <div class="scroll">
+          <div id="petGrid" class="petGrid"></div>
+          <div id="petNames" class="petNames" hidden></div>
+        </div>
       </div>
     </div>
 
     <div id="book" class="screen" hidden>
       <div class="card bookCard">
         <h2 data-i18n="book.title">Minu raamat</h2>
-        <div id="bookBody"></div>
-        <button id="bookClose" class="big alt" aria-label="Close">✖</button>
+        <div id="bookTabs" class="tabs"></div>
+        <div id="bookBody" class="scroll"></div>
+        <button id="bookClose" class="clay round coral shut" data-icon="close" data-i18n-aria="aria.close" aria-label="Sulge"></button>
       </div>
     </div>
 
@@ -101,38 +125,42 @@
       <div class="card">
         <img id="photoImg" alt="" />
         <div class="btns">
-          <button id="photoDelete" class="big alt" aria-label="Delete">🗑️</button>
-          <button id="photoClose" class="big" aria-label="Close">✔</button>
+          <button id="photoDelete" class="clay round coral" data-icon="trash" aria-label="Delete"></button>
+          <button id="photoClose" class="clay round leaf" data-icon="check" data-i18n-aria="aria.done" aria-label="Valmis"></button>
         </div>
       </div>
     </div>
 
     <div id="photoUi" hidden>
       <div id="backdropRow" class="wrow"></div>
-      <button id="shutter" aria-label="Photo">📸</button>
-      <button id="photoExit" class="round" aria-label="Close">✖</button>
+      <button id="shutter" class="clay round coral" data-icon="camera" aria-label="Photo"></button>
+      <button id="photoExit" class="clay round sun" data-icon="close" data-i18n-aria="aria.close" aria-label="Sulge"></button>
     </div>
     <div id="flash"></div>
     <div id="toast"></div>
-    <div id="hand" hidden>👆</div>
+    <div id="hand" data-icon="hand" hidden></div>
     <div id="stick" hidden><i id="stickKnob"></i></div>
     <div id="edgeArrow" hidden></div>
+    <div id="found" hidden></div>
+    <div id="flying"></div>
 
     <div id="parent" class="screen" hidden>
       <div class="card">
         <h2 data-i18n="parent.title">Vanema nurk</h2>
-        <div class="prow"><span data-i18n="parent.lang">Keel</span>
-          <button id="langEt" class="pill2">Eesti</button><button id="langEn" class="pill2">English</button></div>
-        <div class="prow"><span data-i18n="parent.controls">Liikumine</span>
-          <button id="ctlBoth" class="pill2" data-i18n="parent.ctlBoth">Mõlemad</button><button id="ctlTap" class="pill2" data-i18n="parent.ctlTap">Puudutus</button><button id="ctlStick" class="pill2" data-i18n="parent.ctlStick">Juhtkang</button></div>
-        <div class="prow"><span data-i18n="parent.volume">Helitugevus</span>
-          <input id="volRange" type="range" min="0" max="100" step="5" /></div>
-        <div class="prow">
-          <button id="parentHome" class="pill2" data-i18n="parent.home">Tagasi orgu</button>
-          <button id="parentTitle" class="pill2" data-i18n="parent.toTitle">Algusekraan</button>
+        <div class="scroll">
+          <div class="prow"><span data-i18n="parent.lang">Keel</span>
+            <div class="seg"><button id="langEt" class="pill2">Eesti</button><button id="langEn" class="pill2">English</button></div></div>
+          <div class="prow"><span data-i18n="parent.controls">Liikumine</span>
+            <div class="seg"><button id="ctlBoth" class="pill2" data-i18n="parent.ctlBoth">Mõlemad</button><button id="ctlTap" class="pill2" data-i18n="parent.ctlTap">Puudutus</button><button id="ctlStick" class="pill2" data-i18n="parent.ctlStick">Juhtkang</button></div></div>
+          <div class="prow"><span data-i18n="parent.volume">Helitugevus</span>
+            <input id="volRange" type="range" min="0" max="100" step="5" /></div>
+          <div class="prow go">
+            <button id="parentHome" class="pill2" data-i18n="parent.home">Tagasi orgu</button>
+            <button id="parentTitle" class="pill2" data-i18n="parent.toTitle">Algusekraan</button>
+            <button id="parentReset" class="pill2 danger"></button>
+          </div>
         </div>
-        <div class="prow"><button id="parentReset" class="pill2 danger"></button></div>
-        <button id="parentClose" class="big" aria-label="Close">✔</button>
+        <button id="parentClose" class="clay round leaf shut" data-icon="check" data-i18n-aria="aria.done" aria-label="Valmis"></button>
       </div>
     </div>
 

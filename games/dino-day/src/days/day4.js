@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, greet, ring } from './party.js';
 import { Dino } from '../dinos.js';
 import { makeLeafBundle, makeBerry, makeFish } from '../scenery.js';
 
@@ -58,10 +59,10 @@ export default {
           g.bubble.remove();
           g.bubble = null;
           sfx.chime();
-          c.gesture('gesture-positive');
+          greet(game, c);
           game.hearts.emit(c.root.position.x, 1.8, c.root.position.z, 8, { speed: 0.6, up: 1.4, life: 1.6, colors: [0xff5fae, 0xff8fc7] });
           say(t('d4.yes', { name: g.name }));
-          game.after(1.4, () => game.addFollower(c));
+          game.after(2.0, () => game.addFollower(c));
           game.addProgress('invite');
         },
       });
@@ -131,15 +132,14 @@ export default {
     if (g.served) return;
     const a = game.area;
     if (!this.selected) {
-      sfx.nope();
+      oops(game);
       say(t('d4.pickFirst'));
       game.ui.pulseTray();
       return;
     }
     const c = g.c;
     if (this.selected !== g.likes) {
-      sfx.nope();
-      c.gesture('gesture-negative');
+      oops(game, c);
       const want = TREATS.find((x) => x.id === g.likes);
       say(t('d4.no', { name: g.name, want: want.word }));
       return;
@@ -160,7 +160,7 @@ export default {
       game.hearts.emit(c.root.position.x, 2, c.root.position.z, 10, { speed: 0.8, up: 1.4, life: 1.8, colors: [0xff5fae, 0xff8fc7, 0xffffff] });
       say(t('d4.yum', { name: g.name }));
       c.gesture('gesture-positive');
-      game.after(1.0, () => c.play('idle'));
+      game.after(1.0, () => c.play('sit'));
     });
     game.addProgress('serve');
   },
@@ -174,7 +174,7 @@ export default {
       say(t('d4.cheer'));
       a.mama.play('roar');
       game.player.userData.cheering = true;
-      this.guests.forEach((g) => g.c.play('dance'));
+      ring(game, this.guests.map((g) => g.c), a.picnicPos, { r: 4.3, dur: 4.6, speed: 2.8 });
       game.confettiAt(a.picnicPos, 3.4);
       game.burst({ x: a.picnicPos.x, y: 1.2, z: a.picnicPos.z }, 50, 2.5, 1.5);
     });

@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, greet, ring } from './party.js';
 
 export default {
   id: 11,
@@ -66,9 +67,9 @@ export default {
           bubble.remove();
           c.dest = null;
           sfx.animal(c.name);
-          c.gesture('gesture-positive');
+          greet(game, c);
           game.hearts.emit(c.root.position.x, 2.6, c.root.position.z, 8, { speed: 0.6, up: 1.4, life: 1.6, colors: [0x6ad7ff, 0xff8fc7, 0xffffff] });
-          game.after(1.0, () => game.addFollower(c));
+          game.after(1.6, () => game.addFollower(c));
           say(t('d11.friend'));
           game.addProgress('friends');
         },
@@ -79,7 +80,7 @@ export default {
       pos: a.chestPos, hitRadius: 1.8, reach: 2.8, hitY: 1.0,
       run: () => {
         if (!game.step || game.step.id !== 'chest') {
-          sfx.nope();
+          oops(game);
           say(t('d11.locked'));
           return;
         }
@@ -119,10 +120,9 @@ export default {
     game.state = 'party';
     game.target = null;
     game.player.userData.cheering = true;
-    a.swimmers.forEach((s, i) => {
-      const c = s.c;
-      c.goTo(-4 + i * 4, -6, { speed: 3, onArrive: () => c.play('dance') });
-    });
+    // the big swimmers circle round her
+    const p = game.player.position;
+    ring(game, a.swimmers.map((s) => s.c), { x: p.x, z: p.z - 4.6 }, { r: 4.2, dur: 5.6, speed: 3.2 });
     game.confettiAt({ x: 0, z: -9 }, 4);
     game.after(7, () => {
       game.player.userData.cheering = false;

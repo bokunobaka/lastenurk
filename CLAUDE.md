@@ -54,6 +54,12 @@ See README.md for layout and commands.
 ## Games (`games/`)
 - Vite + three.js, `base: './'`, own offline service worker. Imported with history from the old
   `bokunobaka/princess-day` and `bokunobaka/dino-day` repos, which still publish their own Pages sites.
+- Dinopäev (`games/dino-day/`) was redone in Dec 2026 with Blender models shared with the 3D Rex books: `src/assets/cast.glb`
+  (book cast + raptor, para, spino, pachy, plesio, ichthyo, turtle from `books/rex3d/blender/friends.py`) and `world.glb` (props,
+  `gameprops.py`); rebuild with `npm run game:cast` / `game:world` in `books/rex3d/` after changing the book models too. Jump, roar,
+  toys and the hidden mouse are in `src/play.js`; light and sky in `src/world.js`. Spoken lines are recorded clips found by a hash
+  of the text: do not change them; new fun is wordless. `npm run playthrough` plays all 16 days by itself (run it after any change),
+  `npm run shots` = pictures and drawing cost (budget 350k triangles, 220 calls), `/gallery.html` = every dinosaur, skin and hat.
 - Known nit: Printsessi päev title says "Kümme kuninglikku päeva" but the game has 16 days.
 - Robot Piiks (`games/robot-piiks/`): 2D puzzle game (plain Vite, no three.js). Arrow cards -> robot drives to the battery.
   Art is hand-drawn SVG in `src/art.js`; levels in `src/levels.js` (map letters, slots = solver's minimum + `slack`).

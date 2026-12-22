@@ -1,10 +1,14 @@
 // Dino Valley: home base. Stations for the pet nest, egg nests, photo spot, pterodactyl perch, stomp pad,
 // fossil book, day map signpost and the colour-and-hat puddle mirror.
 import * as THREE from 'three';
-import { mat, add, ball, makeButterfly, CYL, BOX, CONE, SPHERE, GOLD } from '../models.js';
+import { add, makeButterfly, BOX, CYL } from '../models.js';
 import { Dino } from '../dinos.js';
-import { makeFern, makePalm, makeConifer, makeBigTree, makeBush, makeMushroom, makeRock, makeBoulder, makeVolcano, makeMountains, makeEgg, makeNest, makeFootprint, bake } from '../scenery.js';
-import { rng, place, ground, circleClamp, scatter, boulderRing, tufts, skyLife, volcanoSmoke } from './util.js';
+import {
+  makeFern, makePalm, makeConifer, makeBigTree, makeBush, makeMushroom, makeVolcano, makeMountains, makeEgg, makeNest, makeFootprint, bake,
+  makeCaveHome, makeDen, makePerch, makeLectern, makeSignPost, makeCamera, makePond, makePhotoFrame, makeDanceFloor, makeFlagPole, makeBanner,
+  makeLantern, makePinwheel, makeFlowerBush, makeGiantFlower, makeStalagmite, makePartyHat,
+} from '../scenery.js';
+import { rng, place, ground, circleClamp, scatter, boulderRing, tufts, skyLife, volcanoSmoke, makeWater } from './util.js';
 
 const R = 16.5;
 
@@ -17,80 +21,82 @@ export const EGG_LOOKS = {
   pachy: [0xfff0f4, 0xe880b0],
 };
 
+// the picture behind the photo place: 0 = a volcano at sunset, 1 = the jungle, 2 = a starry night
 function backdropTexture(kind) {
   const c = document.createElement('canvas');
-  c.width = 256;
-  c.height = 192;
+  c.width = 768;
+  c.height = 576;
   const g = c.getContext('2d');
+  const wash = (...stops) => {
+    const f = g.createLinearGradient(0, 0, 0, 576);
+    stops.forEach((x, i) => f.addColorStop(i / (stops.length - 1), x));
+    return f;
+  };
+  const blob = (x, y, rx, ry, color, turn = 0) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.ellipse(x, y, rx, ry, turn, 0, 7);
+    g.fill();
+  };
+  const hills = (y, h, color) => {
+    g.fillStyle = color;
+    g.beginPath();
+    g.moveTo(0, 576);
+    for (let x = 0; x <= 768; x += 16) g.lineTo(x, y - Math.sin(x * 0.012 + y) * h - Math.sin(x * 0.027) * h * 0.4);
+    g.lineTo(768, 576);
+    g.fill();
+  };
+  g.fillStyle = [wash('#ff8f6b', '#ffc27a', '#fff0c0'), wash('#8fdcff', '#d8f7ff', '#f2ffe0'), wash('#241f5e', '#4a3f9a', '#a06cc8')][kind] || '#8fdcff';
+  g.fillRect(0, 0, 768, 576);
   if (kind === 0) {
-    // an erupting volcano
-    const sky = g.createLinearGradient(0, 0, 0, 192);
-    sky.addColorStop(0, '#ffb26b');
-    sky.addColorStop(1, '#ffe9b8');
-    g.fillStyle = sky;
-    g.fillRect(0, 0, 256, 192);
-    g.fillStyle = '#7a5a52';
+    blob(620, 150, 62, 62, '#fff3c4');
+    hills(430, 24, '#e58a78');
+    g.fillStyle = wash('#c9697a', '#a85a78', '#7f4a70');
     g.beginPath();
-    g.moveTo(40, 192);
-    g.lineTo(104, 74);
-    g.lineTo(152, 74);
-    g.lineTo(216, 192);
+    g.moveTo(70, 576);
+    g.bezierCurveTo(250, 460, 280, 290, 316, 214);
+    g.quadraticCurveTo(384, 250, 452, 214);
+    g.bezierCurveTo(490, 290, 520, 460, 700, 576);
     g.fill();
-    g.fillStyle = '#ff5a1f';
-    g.beginPath();
-    g.ellipse(128, 74, 26, 8, 0, 0, 7);
-    g.fill();
-    for (let i = 0; i < 12; i++) {
-      g.fillStyle = i % 2 ? '#ff9a2e' : '#ff5a1f';
+    blob(384, 216, 69, 20, '#ff7a2e');
+    g.strokeStyle = '#ff8a35';
+    g.lineCap = 'round';
+    for (const [x, y, w] of [[350, 330, 30], [398, 400, 34], [434, 300, 24]]) {
+      g.lineWidth = w;
       g.beginPath();
-      g.arc(128 + Math.sin(i * 1.9) * 40, 50 - ((i * 13) % 40), 5 + (i % 3) * 2, 0, 7);
-      g.fill();
+      g.moveTo(384 + (x - 384) * 0.6, 222);
+      g.quadraticCurveTo(x, y - 60, x, y);
+      g.stroke();
     }
-    g.fillStyle = '#8fdc86';
-    g.fillRect(0, 170, 256, 22);
+    for (let i = 0; i < 16; i++) blob(384 + Math.sin(i * 1.9) * (40 + i * 7), 176 - ((i * 41) % 130), 11 + (i % 3) * 5, 11 + (i % 3) * 5, i % 2 ? '#ffd05a' : '#ff7a3a');
+    hills(520, 16, '#7fc86a');
   } else if (kind === 1) {
-    // jungle
-    g.fillStyle = '#bfeeff';
-    g.fillRect(0, 0, 256, 192);
-    g.fillStyle = '#8fdc86';
-    g.beginPath();
-    g.ellipse(128, 215, 200, 80, 0, 0, 7);
-    g.fill();
-    for (const [x, h] of [[40, 110], [90, 130], [190, 120], [230, 100]]) {
-      g.fillStyle = '#9b6b43';
-      g.fillRect(x - 5, 192 - h, 10, h);
-      g.fillStyle = '#3fa653';
-      for (let i = 0; i < 6; i++) {
-        g.beginPath();
-        g.ellipse(x + Math.cos(i) * 26, 192 - h + Math.sin(i) * 8, 30, 8, i, 0, 7);
-        g.fill();
-      }
-    }
-    g.fillStyle = '#ffe35a';
-    g.beginPath();
-    g.arc(128, 40, 22, 0, 7);
-    g.fill();
-  } else {
-    // night sky with stars and a moon
-    g.fillStyle = '#2b2a6b';
-    g.fillRect(0, 0, 256, 192);
-    g.fillStyle = '#fff6c4';
-    for (let i = 0; i < 40; i++) {
+    blob(600, 120, 60, 60, '#ffe98a');
+    hills(400, 30, '#a5e3a0');
+    hills(470, 24, '#7fd07c');
+    for (const [x, h, k] of [[110, 330, 1], [250, 400, 0.8], [560, 370, 0.9], [690, 310, 1.05]]) {
+      g.strokeStyle = '#a8704a';
+      g.lineWidth = 26 * k;
+      g.lineCap = 'round';
       g.beginPath();
-      g.arc((i * 71) % 256, (i * 37) % 170, 1 + (i % 3), 0, 7);
-      g.fill();
+      g.moveTo(x, 576);
+      g.quadraticCurveTo(x + 24, 576 - h / 2, x, 576 - h);
+      g.stroke();
+      for (let i = 0; i < 7; i++) {
+        const a = Math.PI + (i / 6) * Math.PI;
+        blob(x + Math.cos(a) * 66 * k, 576 - h + Math.sin(a) * 26 * k + 14, 72 * k, 19 * k, i % 2 ? '#4cb85a' : '#66cc66', Math.cos(a) * 0.55 * (Math.sin(a) < -0.5 ? 0.4 : 1));
+      }
+      blob(x - 12, 590 - h, 13, 13, '#8a5a3c');
+      blob(x + 14, 592 - h, 13, 13, '#9b6b43');
     }
-    g.beginPath();
-    g.arc(190, 50, 26, 0, 7);
-    g.fill();
-    g.fillStyle = '#2b2a6b';
-    g.beginPath();
-    g.arc(200, 44, 22, 0, 7);
-    g.fill();
-    g.fillStyle = '#1b1a47';
-    g.beginPath();
-    g.ellipse(60, 200, 90, 40, 0, 0, 7);
-    g.fill();
+    hills(540, 14, '#5fbb5a');
+  } else {
+    for (let i = 0; i < 70; i++) blob((i * 211) % 768, (i * 97) % 440, 1.5 + (i % 4), 1.5 + (i % 4), i % 5 ? '#fff6d8' : '#ffd6f0');
+    blob(590, 140, 70, 70, '#fff3c4');
+    blob(568, 122, 13, 13, '#f1dca4');
+    blob(612, 160, 18, 18, '#f1dca4');
+    hills(460, 26, '#4d4398');
+    hills(520, 18, '#383078');
   }
   const t = new THREE.CanvasTexture(c);
   t.colorSpace = THREE.SRGBColorSpace;
@@ -114,10 +120,15 @@ export function buildValley(game) {
     s.castShadow = false;
     s.receiveShadow = true;
   }
+  // trees inside the big building or behind the camera are grown (the dice!) but not planted
+  const plant = (tree, x, z) => {
+    const rot = rand() * 6;
+    if (!(Math.abs(x) < 12 && z < -15 && z > -33 || z > 13)) place(decor, tree, x, z, { rot });
+  };
   const far = (x, z) => z > 6 || Math.hypot(x, z) < R + 2;
-  scatter(rand, 14, R + 2.5, R + 18, (x, z) => place(decor, makePalm(rand, 4 + rand() * 2), x, z, { rot: rand() * 6 }), far);
-  scatter(rand, 14, R + 3, R + 22, (x, z) => place(decor, makeConifer(rand, 5 + rand() * 4), x, z, { rot: rand() * 6 }), far);
-  scatter(rand, 8, R + 2, R + 14, (x, z) => place(decor, makeBigTree(rand, 5 + rand() * 2), x, z, { rot: rand() * 6 }), far);
+  scatter(rand, 14, R + 2.5, R + 18, (x, z) => plant(makePalm(rand, 4 + rand() * 2), x, z), far);
+  scatter(rand, 14, R + 3, R + 22, (x, z) => plant(makeConifer(rand, 5 + rand() * 4), x, z), far);
+  scatter(rand, 8, R + 2, R + 14, (x, z) => plant(makeBigTree(rand, 5 + rand() * 2), x, z), far);
   const nearStation = (x, z) => [[-12, -3], [11.5, -3], [-6.3, -11], [7.5, -12.5], [-9, 6], [9, 6.5], [-4.5, 7], [4, 7.5], [0, -4.5], [0, 10]].some(([a, b]) => Math.hypot(x - a, z - b) < 3.6);
   scatter(rand, 30, 3, R + 1, (x, z) => place(decor, makeFern(rand, 1 + rand() * 0.5), x, z, { rot: rand() * 6 }), nearStation);
   scatter(rand, 10, 4, R, (x, z, i) => place(decor, makeMushroom([0xff6b6b, 0xffb347, 0xc9a6ff][i % 3], 1 + rand() * 0.5), x, z), nearStation);
@@ -125,7 +136,7 @@ export function buildValley(game) {
     place(decor, makeBush(i % 2 ? 0x5b6bff : 0xff4d6d, rand), x, z, { rot: rand() * 6, scale: 1.1 });
     block(x, z, 0.8);
   }, (x, z) => nearStation(x, z) || z > 5);
-  g.add(bake(decor));
+  g.add(bake(decor, { cast: 18.5 }));
 
   // far away: mountains, the big volcano and sky life
   g.add(makeMountains(rand, 10, 56));
@@ -133,45 +144,56 @@ export function buildValley(game) {
   const smokeUp = volcanoSmoke(g, -22, 27, -58);
   const sky = skyLife(game, g, rand, { flyers: 3 });
 
-  // the home cave: a big rock dome with a dark mouth
-  {
-    const cave = new THREE.Group();
-    const rockM = mat(0x9a8f88);
-    add(cave, SPHERE, rockM, [0, 3, 0], [9, 6.5, 6]);
-    add(cave, SPHERE, rockM, [-6.5, 2, 0.5], [4.5, 4, 4]);
-    add(cave, SPHERE, rockM, [6.5, 2.2, 0.5], [4.2, 4.4, 4]);
-    const mouth = add(cave, SPHERE, new THREE.MeshBasicMaterial({ color: 0x20141a }), [0, 1.6, 5.2], [2.4, 2.8, 1.2]);
-    mouth.castShadow = false;
-    for (const s of [-1, 1]) add(cave, CYL, 0x7a5230, [s * 3.4, 2, 5.6], [0.14, 4, 0.14]);
-    add(cave, BOX, 0xff9a4d, [0, 3.7, 5.8], [7, 0.8, 0.12]);
-    for (let i = 0; i < 6; i++) {
-      const f = add(cave, CONE, [0xff5fae, 0xffd23f, 0x6ad7ff][i % 3], [-3 + i * 1.2, 3.1, 5.9], [0.3, 0.7, 0.05]);
-      f.rotation.z = Math.PI;
-    }
-    place(g, cave, 0, -24, { scale: 1.5 });
+  // everything that stands still goes in here and is drawn together
+  const still = new THREE.Group();
+  const spot = (x, z) => {
+    const o = new THREE.Group();
+    o.position.set(x, 0, z);
+    g.add(o);
+    return o;
+  };
+
+  // home: Rex's big green cave with flags, lanterns and flowers round the door
+  place(still, makeCaveHome(1.5), 0, -24);
+  place(still, makeBanner([0xff5fae, 0xffd23f, 0x6ad7ff, 0x7be37a], 11, 9.4), 0, -16.9, { y: 6.6 });
+  for (const s of [-1, 1]) {
+    place(still, makeFlagPole(s < 0 ? 0xff7aa8 : 0x5ac8f5, 6.8), s * 4.8, -16.9, { rot: s < 0 ? Math.PI : 0 });
+    place(still, makeFlowerBush(s < 0 ? 0xffd75a : 0xff9fd0), s * 6.6, -16.8, { scale: 1.3 });
   }
+  const lamps = [-1, 1].map((s) => {
+    const l = makeLantern(0xffb347);
+    l.position.set(s * 2.9, 5.9, -16.7);
+    l.scale.setScalar(1.3);
+    g.add(l);
+    return l;
+  });
+  // two giant flowers nod where the lawn ends
+  const blooms = [[-14.6, 3.6, 0xff7aa8], [14.4, 1.8, 0xffb347]].map(([x, z, c]) => {
+    const f = makeGiantFlower(c, 1.1);
+    place(g, f, x, z);
+    return f.userData.bloom;
+  });
+  const wheels = [[6.8, 4.4, 0.9], [-7.2, 8.2, 0.8]].map(([x, z, s]) => {
+    const w = makePinwheel(s);
+    place(g, w, x, z, { rot: x < 0 ? 0.3 : -0.3 });
+    return w.userData.wheel;
+  });
 
   const stations = {};
 
-  // ---- geyser pond (centre)
-  {
-    const f = new THREE.Group();
-    add(f, CYL, 0x8e98a3, [0, 0.3, 0], [2.0, 0.6, 2.0]);
-    add(f, CYL, 0x6fd3ff, [0, 0.55, 0], [1.75, 0.1, 1.75]).castShadow = false;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      ball(f, 0x9aa3ad + (i % 3) * 0x080808, [Math.cos(a) * 2.0, 0.5, Math.sin(a) * 2.0], [0.34, 0.3, 0.34]);
-    }
-    place(g, f, 0, -4.5);
-    block(0, -4.5, 2.4);
-  }
+  // ---- geyser pool (centre)
+  const pool = makePond(2.1);
+  pool.userData.water.removeFromParent();
+  place(still, pool, 0, -4.5);
+  const water = makeWater({ r: 1.8, color: 0x5fcdf2, y: 0.2 });
+  water.position.z = -4.5;
+  g.add(water);
+  place(still, makeStalagmite(0xb7b2c4, 0.75, 0.42), 0, -4.5);
+  block(0, -4.5, 2.4);
 
   // ---- pterodactyl perch (west)
   {
-    const perch = new THREE.Group();
-    add(perch, new THREE.CylinderGeometry(1.1, 1.7, 3.4, 9), mat(0x9a8f88), [0, 1.7, 0]);
-    add(perch, new THREE.CylinderGeometry(1.7, 1.4, 0.5, 9), mat(0xaaa097), [0, 3.5, 0]);
-    place(g, perch, -12.2, -3);
+    place(still, makePerch(), -12.2, -3);
     block(-12.2, -3, 1.9);
     const bird = new Dino('ptero', 3.4);
     bird.root.position.set(-12.2, 3.7, -3);
@@ -182,25 +204,23 @@ export function buildValley(game) {
     stations.perch = { pos: new THREE.Vector3(-9.6, 0, -3), group: bird.root, bird };
   }
 
-  // ---- stomp pad (east)
+  // ---- the dance floor (east)
   {
     const d = new THREE.Group();
-    add(d, CYL, 0xbfae92, [0, 0.08, 0], [3.4, 0.16, 3.4]);
+    d.add(makeDanceFloor());
     [0x6fd06f, 0xffb347, 0xffe66b, 0xff7aa8, 0x6ad7ff, 0xb48cff].forEach((c, i) => {
       const a = (i / 6) * Math.PI * 2;
       const fp = makeFootprint(c, 1.1);
-      fp.position.set(Math.cos(a) * 2.0, 0.14, Math.sin(a) * 2.0);
+      fp.position.set(Math.cos(a) * 1.95, 0.12, Math.sin(a) * 1.95);
       fp.rotation.y = -a + Math.PI;
       fp.userData.mat.opacity = 0.9;
       d.add(fp);
     });
+    place(g, d, 11.5, -3);
     for (let i = 0; i < 4; i++) {
       const a = (i / 4) * Math.PI * 2 + Math.PI / 4;
-      add(d, CYL, 0x7a5230, [Math.cos(a) * 3.1, 1.2, Math.sin(a) * 3.1], [0.16, 2.4, 0.16]);
-      const fl = add(d, CONE, [0xff5fae, 0xffd23f, 0x6ad7ff, 0x7be37a][i], [Math.cos(a) * 3.1, 2.7, Math.sin(a) * 3.1], [0.4, 0.7, 0.05]);
-      fl.rotation.z = Math.PI / 2;
+      place(still, makeFlagPole([0xff5fae, 0xffd23f, 0x6ad7ff, 0x7be37a][i], 3.2), 11.5 + Math.cos(a) * 3.4, -3 + Math.sin(a) * 3.4);
     }
-    place(g, d, 11.5, -3);
     stations.dance = { pos: new THREE.Vector3(8.2, 0, -3), group: d };
   }
 
@@ -253,16 +273,9 @@ export function buildValley(game) {
   const panel = new THREE.Mesh(new THREE.PlaneGeometry(6, 4.5), panelMat);
   panel.position.set(0, 2.6, 0);
   booth.add(panel);
-  add(booth, CYL, 0x7a5230, [-3.1, 2.6, 0], [0.16, 4.7, 0.16]);
-  add(booth, CYL, 0x7a5230, [3.1, 2.6, 0], [0.16, 4.7, 0.16]);
-  add(booth, CYL, 0x7a5230, [0, 5.0, 0], [0.16, 6.5, 0.16]).rotation.z = Math.PI / 2;
-  add(booth, BOX, 0xe7d8b4, [0, 0.06, 2.2], [6, 0.12, 4.4]);
   place(g, booth, 7.5, -12.5);
-  const cam = new THREE.Group();
-  add(cam, CYL, 0x555555, [0, 0.7, 0], [0.05, 1.4, 0.05]);
-  add(cam, BOX, 0x2b2236, [0, 1.5, 0], [0.7, 0.5, 0.45]);
-  add(cam, SPHERE, 0x9bd1ff, [0, 1.5, 0.3], 0.18);
-  place(g, cam, 4.6, -8.2, { rot: -0.5 });
+  place(still, makePhotoFrame(), 7.5, -12.5);
+  place(still, makeCamera(), 4.6, -8.2, { rot: 0.5 + Math.PI });
   stations.booth = {
     pos: new THREE.Vector3(7.5, 0, -8.4),
     spot: new THREE.Vector3(4.6, 0, -8.2), // the camera on its tripod: tap it or walk up to it
@@ -270,68 +283,38 @@ export function buildValley(game) {
     standAt: new THREE.Vector3(7.5, 0, -10.3),
     camPos: new THREE.Vector3(7.5, 2.6, -4.9),
     camLook: new THREE.Vector3(7.5, 1.6, -10.3),
-    group: cam,
+    group: spot(4.6, -8.2),
     setBackdrop: (i) => {
       panelMat.map = backdropTexture(i);
       panelMat.needsUpdate = true;
     },
   };
 
-  // ---- fossil book on a stone lectern (south-west)
-  {
-    const l = new THREE.Group();
-    add(l, CYL, 0x9a8f88, [0, 0.7, 0], [0.4, 1.4, 0.4]);
-    const top = add(l, BOX, 0xaaa097, [0, 1.5, 0], [1.3, 0.14, 0.9]);
-    top.rotation.x = -0.35;
-    const book = add(l, BOX, 0x27ae60, [0, 1.62, 0.02], [1.0, 0.14, 0.7]);
-    book.rotation.x = -0.35;
-    add(l, BOX, 0xfff6dd, [0, 1.7, 0.02], [0.9, 0.05, 0.62]).rotation.x = -0.35;
-    place(l, makeBoneIcon(), 0, 0.02, { y: 1.78 });
-    place(g, l, -9, 6, { rot: 0.4 });
-    block(-9, 6, 0.8);
-    stations.book = { pos: new THREE.Vector3(-9, 0, 6), group: l };
-  }
+  // ---- fossil book on a stone desk (south-west)
+  place(still, makeLectern(), -9, 6, { rot: 0.4 });
+  block(-9, 6, 0.8);
+  stations.book = { pos: new THREE.Vector3(-9, 0, 6), group: spot(-9, 6) };
 
   // ---- day map signpost (south-east)
-  {
-    const s = new THREE.Group();
-    add(s, CYL, 0x9b6b43, [0, 1.6, 0], [0.14, 3.2, 0.14]);
-    [[2.7, 0.2, 0xff9a4d], [2.2, -0.15, 0x6ad7ff], [1.7, 0.1, 0xffd23f]].forEach(([y, r, c]) => {
-      const a = add(s, BOX, c, [0.5, y, 0], [1.0, 0.36, 0.08]);
-      a.rotation.y = r;
-      add(s, CONE, c, [1.1, y, 0], [0.22, 0.4, 0.08]).rotation.z = -Math.PI / 2;
-    });
-    place(g, s, 9, 6.5, { rot: -0.4 });
-    block(9, 6.5, 0.6);
-    stations.map = { pos: new THREE.Vector3(9, 0, 6.5), group: s };
-  }
+  place(still, makeSignPost(), 9, 6.5, { rot: -0.4, scale: 1.2 });
+  block(9, 6.5, 0.6);
+  stations.map = { pos: new THREE.Vector3(9, 0, 6.5), group: spot(9, 6.5) };
 
   // ---- pet corner: a snug little cave (south)
-  {
-    const k = new THREE.Group();
-    add(k, SPHERE, mat(0x9a8f88), [0, 0.8, 0], [1.5, 1.2, 1.3]);
-    add(k, SPHERE, new THREE.MeshBasicMaterial({ color: 0x20141a }), [0, 0.55, 1.05], [0.6, 0.6, 0.3]).castShadow = false;
-    add(k, CONE, 0x7bd96f, [0.9, 1.7, 0], [0.3, 0.6, 0.3]);
-    place(g, k, -4.5, 7);
-    block(-4.5, 7, 1.4);
-    stations.kennel = { pos: new THREE.Vector3(-4.5, 0, 7), group: k };
-  }
+  place(still, makeDen(), -4.5, 7, { rot: 0.15 });
+  block(-4.5, 7, 1.4);
+  stations.kennel = { pos: new THREE.Vector3(-4.5, 0, 7), group: spot(-4.5, 7) };
 
-  // ---- colour-and-hat puddle (south)
+  // ---- colour-and-hat puddle (south): a hat floats on it, as the sign
   {
-    const m = new THREE.Group();
-    const water = add(m, CYL, new THREE.MeshToonMaterial({ color: 0xaee8ff, emissive: 0x4aa8d8, emissiveIntensity: 0.4 }), [0, 0.06, 0], [1.2, 0.08, 1.2]);
-    water.castShadow = false;
-    for (let i = 0; i < 12; i++) {
-      const a = (i / 12) * Math.PI * 2;
-      ball(m, 0xb9b0a6, [Math.cos(a) * 1.25, 0.14, Math.sin(a) * 1.25], [0.28, 0.2, 0.28]);
-    }
-    // a hat floating on it, as the sign
-    const hat = add(m, CONE, 0xff5fae, [0, 0.35, 0], [0.22, 0.5, 0.22]);
+    const m = makePond(1.5, 0xa6ecff);
+    const hat = makePartyHat('hatPurple', 1.5);
+    m.add(hat);
     place(g, m, 4, 7.5);
     block(4, 7.5, 1.4);
-    stations.mirror = { pos: new THREE.Vector3(4, 0, 7.5), group: m, water, hat };
+    stations.mirror = { pos: new THREE.Vector3(4, 0, 7.5), group: m, water: m.userData.water, hat };
   }
+  g.add(bake(still));
 
   const flies = [0xff9a4d, 0xffd166, 0x9bd1ff, 0xc8a6ff].map((c, i) => {
     const b = makeButterfly(c);
@@ -351,12 +334,22 @@ export function buildValley(game) {
       b.mesh.userData.wings[0].rotation.z = flap;
       b.mesh.userData.wings[1].rotation.z = -flap;
     }
+    lamps.forEach((l, i) => {
+      l.rotation.z = Math.sin(t * 1.4 + i) * 0.07;
+      l.userData.glow.material.opacity = 0.75 + Math.sin(t * 3.1 + i * 2) * 0.12;
+    });
+    blooms.forEach((b, i) => {
+      b.rotation.z = Math.sin(t * 1.1 + i * 2) * 0.08;
+      b.scale.setScalar(1 + Math.sin(t * 1.7 + i) * 0.035);
+    });
+    wheels.forEach((w, i) => (w.rotation.z -= dt * (1.6 + Math.sin(t * 0.7 + i) * 0.8)));
     geyserClock -= dt;
     if (geyserClock <= 0) {
       geyserClock = 0.07;
       game.sparkles.emit(0, 1.4, -4.5, 2, { speed: 0.8, up: 4.2, life: 1.1, colors: [0x9be7ff, 0xffffff], gravity: 7, spread: 0.1 });
     }
-    stations.mirror.hat.position.y = 0.4 + Math.sin(t * 2) * 0.05;
+    stations.mirror.hat.position.y = 0.2 + Math.sin(t * 2) * 0.05;
+    stations.mirror.hat.rotation.z = Math.sin(t * 1.6) * 0.12;
     stations.mirror.hat.rotation.y = t;
     for (const p of plots) {
       if (p.egg) {
@@ -381,11 +374,4 @@ export function buildValley(game) {
     stations,
     setPlot,
   };
-}
-
-function makeBoneIcon() {
-  const r = new THREE.Group();
-  add(r, CYL, 0xfff6dd, [0, 0, 0], [0.05, 0.5, 0.05]).rotation.z = Math.PI / 2 - 0.4;
-  for (const s of [-1, 1]) for (const z of [-0.04, 0.04]) ball(r, 0xfff6dd, [s * 0.23, s * 0.1, z], 0.06);
-  return r;
 }

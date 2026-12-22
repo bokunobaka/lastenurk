@@ -1,8 +1,8 @@
 // Day 6: the fossil dig. Sandy badlands with red rock mesas, sandy mounds to dig, a find table and the display stand.
 import * as THREE from 'three';
 import { mat, add, ball, CYL, CONE, SPHERE, BOX } from '../models.js';
-import { makeRock, makePalm, makeBone, makeSkull, makeRibs, makeAmmonite, makeFootprint, makeGlow, bake } from '../scenery.js';
-import { rng, place, ground, circleClamp, scatter, boulderRing, tufts, skyLife } from './util.js';
+import { makeMesa, makeArch, makeSkeleton, makeRock, makePalm, makeBone, makeSkull, makeRibs, makeAmmonite, makeFootprint, makeGlow, bake } from '../scenery.js';
+import { rng, place, ground, circleClamp, scatter, boulderRing, tufts, skyLife, regrow } from './util.js';
 import { Particles, textures } from '../fx.js';
 
 const R = 15;
@@ -18,51 +18,9 @@ function makeMound() {
 }
 
 // the finished skeleton, in four pieces so they can fly in one by one. Faces +z, base on the ground.
-function makeSkeleton() {
-  const root = new THREE.Group();
-  const parts = [];
-  const part = (fn) => {
-    const g = new THREE.Group();
-    fn(g);
-    root.add(g);
-    parts.push(g);
-    return g;
-  };
-  // skull
-  part((g) => {
-    const s = makeSkull(IVORY);
-    s.scale.setScalar(1.9);
-    s.position.set(0, 2.2, 1.9);
-    g.add(s);
-  });
-  // ribs + spine
-  part((g) => {
-    const r = makeRibs(IVORY);
-    r.scale.set(1.5, 1.5, 1.2);
-    r.position.set(0, 1.3, 0.2);
-    g.add(r);
-    add(g, CYL, IVORY, [0, 2.2, 0.3], [0.11, 3.0, 0.11]).rotation.x = Math.PI / 2;
-    add(g, CYL, IVORY, [0, 2.25, 1.55], [0.09, 0.9, 0.09]).rotation.x = Math.PI / 2 - 0.5;
-  });
-  // tail
-  part((g) => {
-    for (let i = 0; i < 8; i++) {
-      const k = i / 7;
-      ball(g, IVORY, [0, 2.2 - k * 0.9, -1.4 - k * 3.4], 0.16 - k * 0.1);
-      if (i < 7) add(g, CYL, IVORY, [0, 2.2 - k * 0.9, -1.6 - k * 3.4], [0.06 - k * 0.03, 0.35, 0.06 - k * 0.03]).rotation.x = Math.PI / 2;
-    }
-  });
-  // legs and little arms
-  part((g) => {
-    for (const s of [-1, 1]) {
-      add(g, CYL, IVORY, [s * 0.75, 1.55, 0.2], [0.16, 1.1, 0.16]).rotation.x = 0.35;
-      add(g, CYL, IVORY, [s * 0.75, 0.6, 0.55], [0.12, 1.0, 0.12]).rotation.x = -0.3;
-      ball(g, IVORY, [s * 0.75, 2.05, 0.05], 0.22);
-      ball(g, IVORY, [s * 0.75, 0.1, 0.95], [0.18, 0.1, 0.34]);
-      add(g, CYL, IVORY, [s * 0.55, 1.75, 1.4], [0.06, 0.6, 0.06]).rotation.x = 0.8;
-    }
-  });
-  return { group: root, parts };
+function displaySkeleton() {
+  const group = makeSkeleton(IVORY);
+  return { group, parts: group.userData.parts };
 }
 
 export function buildDig(game) {
@@ -76,21 +34,17 @@ export function buildDig(game) {
 
   const decor = new THREE.Group();
   boulderRing(decor, rand, R + 0.5, 0xb9855a, 40);
-  // red-and-cream mesas on the horizon
-  for (let i = 0; i < 12; i++) {
-    const a = Math.PI + 0.15 + (i / 11) * (Math.PI - 0.3);
-    const r = 28 + rand() * 14;
-    const h = 5 + rand() * 9;
-    const w = 4 + rand() * 4;
-    const mesa = new THREE.Group();
-    add(mesa, new THREE.CylinderGeometry(w * 0.8, w, h, 8), 0xc9774a, [0, h / 2, 0]);
-    add(mesa, new THREE.CylinderGeometry(w * 0.82, w * 0.8, h * 0.18, 8), 0xe9b782, [0, h * 0.62, 0]);
-    add(mesa, new THREE.CylinderGeometry(w * 0.86, w * 0.82, h * 0.1, 8), 0xe8d3a2, [0, h * 0.35, 0]);
-    place(decor, mesa, Math.cos(a) * r, Math.sin(a) * r - 4);
-  }
-  scatter(rand, 18, R + 2, R + 22, (x, z) => place(decor, makeRock(0xb9855a, 1.5 + rand() * 2, rand), x, z), (x, z) => z > 4 || Math.hypot(x, z) < R + 2);
+  // the big stone gate, with table mountains behind it
+  place(decor, regrow(makeArch(0xe09a68, 2.7), 0xf0cf96), -1, -29, { rot: 0.12, y: -0.6 });
+  for (const [x, z, h, w] of [[-34, -34, 15, 7], [-22, -44, 11, 6], [-9, -52, 13, 5.5], [9, -50, 10, 7], [20, -40, 12, 5], [34, -36, 16, 7.5], [-38, -18, 9, 5], [38, -18, 9, 5.5], [15, -28, 5, 3.2]])
+    place(decor, makeMesa(h, w), x, z, { rot: rand() * 6, y: -1 });
+  // an old giant still lying in the sand
+  const giant = makeSkeleton(0xf6e6c4);
+  place(decor, giant, -14.5, -17.5, { rot: 0.95, scale: 2.1, y: -2.2 });
+  giant.rotation.z = 0.22;
+  scatter(rand, 18, R + 2, R + 22, (x, z) => place(decor, makeRock(0xb9855a, 1.5 + rand() * 2, rand), x, z), (x, z) => z > 4 || Math.hypot(x, z) < R + 2 || Math.hypot(x + 15, z + 17) < 8 || Math.abs(x + 1) < 9);
   scatter(rand, 10, 3, R, (x, z) => place(decor, makeRock(0xcaa377, 0.5 + rand() * 0.6, rand), x, z), (x, z) => z > 6 || Math.hypot(x, z + 9) < 4);
-  scatter(rand, 7, R + 2, R + 12, (x, z) => place(decor, makePalm(rand, 3.5 + rand() * 1.5), x, z), (x, z) => z > 4 || Math.hypot(x, z) < R + 2);
+  scatter(rand, 7, R + 2, R + 12, (x, z) => place(decor, makePalm(rand, 3.5 + rand() * 1.5), x, z), (x, z) => z > 4 || Math.abs(x + 1) < 10 || Math.hypot(x, z) < R + 2);
   // old footprints in the sand, and a half-buried ribcage
   scatter(rand, 8, 4, R - 2, (x, z) => {
     const f = makeFootprint(0xb98f52, 1.3);
@@ -128,7 +82,7 @@ export function buildDig(game) {
   }
   place(g, stand, 0, -2.4);
   const standPos = new THREE.Vector3(0, 0, -2.4);
-  const skel = makeSkeleton();
+  const skel = displaySkeleton();
   skel.group.position.set(0, 0.35, -2.4);
   skel.group.rotation.y = 0.5;
   skel.group.scale.setScalar(0.62);

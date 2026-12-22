@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, carry, putDown } from './party.js';
 import { add, SPHERE, CYL } from '../models.js';
 
 export default {
@@ -32,6 +33,7 @@ export default {
           sfx.pop();
           game.addToBag('wood');
           game.burst({ x: w.pos.x, y: 0.6, z: w.pos.z }, 10, 1, 0.3, [0xffe066, 0xffffff]);
+          carry(game, w.group, 0.6);
           game.pickUp(w.group, 1.0);
           say(t('nums')[Math.min(game.progress, 5)]);
           game.addProgress('wood');
@@ -46,7 +48,7 @@ export default {
       run: () => {
         if (this.lit) return;
         if ((game.bag.wood || 0) < 4 || !game.step || game.step.id !== 'fire') {
-          sfx.nope();
+          oops(game);
           say(t('d15.needWood'));
           return;
         }
@@ -54,6 +56,7 @@ export default {
         this.fireItem.enabled = false;
         game.setArrow(null);
         game.addToBag('wood', -4);
+        putDown(game);
         a.setFire(true);
         sfx.fire();
         sfx.fanfare();
@@ -68,7 +71,7 @@ export default {
         track: c.root, hitRadius: 1.3, reach: 2.6, hitY: 0.9,
         run: () => {
           if (!this.lit) {
-            sfx.nope();
+            oops(game);
             say(t('d15.needWood'));
             return;
           }
@@ -88,7 +91,7 @@ export default {
             c.gesture('gesture-positive');
             game.hearts.emit(c.root.position.x, 2.0, c.root.position.z, 8, { speed: 0.7, up: 1.4, life: 1.6, colors: [0xff5fae, 0xff8fc7, 0xffffff] });
             say(t('d15.yum'));
-            game.after(1.0, () => c.play('idle'));
+            game.after(1.0, () => c.play('sit'));
           });
           game.addProgress('marsh');
         },
@@ -105,8 +108,14 @@ export default {
     game.target = null;
     sfx.fanfare();
     say(t('d15.done'));
-    game.player.userData.cheering = true;
-    game.area.friends.forEach((c) => c.play('dance'));
+    // a song by the fire, then dancing
+    game.player.userData.play('sing');
+    game.area.friends.forEach((c) => c.play('sing'));
+    game.after(3.4, () => {
+      game.player.userData.play('idle');
+      game.player.userData.cheering = true;
+      game.area.friends.forEach((c) => c.play('dance'));
+    });
     for (let i = 0; i < 8; i++)
       game.after(0.4 + i * 0.6, () => {
         game.sparkles.emit((Math.random() - 0.5) * 16, 7 + Math.random() * 4, -8 + (Math.random() - 0.5) * 6, 36, {
