@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops } from './party.js';
 import { makeCoconut, makeWatermelon, makeJuice } from '../scenery.js';
 
 const DRINKS = [
@@ -94,6 +95,8 @@ export default {
     game.hop(p.position, spot, 0.9, 2.6, () => {
       water(spot.x, spot.z, 60);
       say(t('splashes')[round % 3]);
+      p.userData.play('swim');
+      game.after(2.1, () => p.userData.play('idle'));
       game.tween(1.9, (k) => (p.position.y = -0.55 + Math.sin(k * 10) * 0.06));
       const f = a.friends[round % a.friends.length];
       const home = f.root.position.clone();
@@ -106,7 +109,9 @@ export default {
           const into = new THREE.Vector3(spot.x + 2.0, -0.4, spot.z);
           game.hop(f.root.position, into, 0.8, 2.2, () => {
             water(into.x, into.z, 40);
+            f.play('swim');
             game.after(1.0, () => {
+              f.play('cheer');
               game.hop(f.root.position, side, 0.8, 2, () => {
                 f.root.position.y = 0;
                 f.play('idle');
@@ -159,15 +164,14 @@ export default {
   serve(game, g) {
     if (g.served) return;
     if (!this.selected) {
-      sfx.nope();
+      oops(game);
       say(t('d4.pickFirst'));
       game.ui.pulseTray();
       return;
     }
     const c = g.c;
     if (this.selected !== g.likes) {
-      sfx.nope();
-      c.gesture('gesture-negative');
+      oops(game, c);
       const want = DRINKS.find((x) => x.id === g.likes);
       say(t('d10.no', { name: g.name, want: want.word }));
       return;
@@ -210,6 +214,7 @@ export default {
         game.after(0.4 + i * 0.35, () => {
           f.play('dance');
           game.hop(f.root.position, into, 0.9, 3, () => {
+            f.play('swim');
             sfx.splash();
             game.sparkles.emit(into.x, 0.2, into.z, 50, { speed: 3.2, up: 4.2, life: 1.3, colors: [0x9be7ff, 0xffffff, 0x6ad7ff], gravity: 8, spread: 0.6 });
           });
@@ -218,6 +223,9 @@ export default {
       game.after(1.6, () => {
         const into = new THREE.Vector3(0, -0.55, a.POOL.z + 0.6);
         game.hop(p.position, into, 1.0, 3.2, () => {
+          p.userData.play('swim');
+          p.userData.cheering = false;
+          game.after(1.6, () => p.userData.gesture('laugh'));
           sfx.splash();
           game.sparkles.emit(into.x, 0.2, into.z, 70, { speed: 3.5, up: 4.5, life: 1.4, colors: [0x9be7ff, 0xffffff, 0x6ad7ff], gravity: 8, spread: 0.8 });
         });
@@ -225,6 +233,7 @@ export default {
     });
     game.after(8, () => {
       game.player.userData.cheering = false;
+      game.player.userData.play('idle');
       game.finishDay(t('d10.end'));
     });
   },

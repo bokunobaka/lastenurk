@@ -4,6 +4,8 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, ring } from './party.js';
+import { leaves } from '../fx.js';
 
 export default {
   id: 8,
@@ -46,7 +48,7 @@ export default {
       pos: a.gatePos, hitRadius: 3.0, reach: 3.2, hitY: 2.2,
       run: () => {
         if ((game.bag.amber || 0) < 3) {
-          sfx.nope();
+          oops(game);
           say(t('d8.gateNeeds'));
           return;
         }
@@ -80,6 +82,7 @@ export default {
       c.heading = Math.atan2(p.x - c.root.position.x, p.z - c.root.position.z);
       sfx.boing();
       game.hearts.emit(c.root.position.x, 2.2, c.root.position.z, 6, { speed: 0.6, up: 1.2, life: 1.5, colors: [0xffd23f, 0xff8fc7] });
+      game.player.userData.gesture('laugh', 1.2);
       this.bumps++;
       say(t('d8.bump' + ((this.bumps % 3) + 1)));
     };
@@ -113,7 +116,10 @@ export default {
     game.player.userData.cheering = true;
     game.confettiAt(a.safePos, 4);
     game.burst({ x: a.safePos.x, y: 1.2, z: a.safePos.z }, 50, 2.6, 0.6, [0xfff1a8, 0xffffff, 0x9dff8a]);
-    a.raptors.forEach((z) => z.c.play('dance'));
+    // tag is over: the raptors run round her in a ring
+    const p = game.player.position;
+    ring(game, a.raptors.map((z) => z.c), { x: p.x, z: p.z }, { r: 2.6, dur: 4.8, speed: 3.4 });
+    for (let i = 0; i < 4; i++) game.after(0.5 + i * 1.1, () => leaves(game, p.x, 5, p.z, { n: 14, spread: 4 }));
     game.after(7, () => {
       game.player.userData.cheering = false;
       game.finishDay(t('d8.end'));

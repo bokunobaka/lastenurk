@@ -1,4 +1,8 @@
 <!doctype html>
 <html><head><meta charset="utf-8"><title>Dino gallery (dev only)</title>
-<style>html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff}canvas{width:100%;height:100%;display:block}</style></head>
-<body><canvas id="c"></canvas><script type="module" src="/src/gallery.js"></script></body></html>
+<style>html,body{margin:0;height:100%;overflow:hidden;background:#bfe6ff}canvas{width:100%;height:100%;display:block}
+#bar{position:fixed;inset:auto 0 0 0;padding:6px;display:flex;flex-wrap:wrap;gap:4px;font:13px system-ui}
+#bar a{padding:5px 9px;border-radius:9px;background:#fffd;color:#234;text-decoration:none}#bar a.on{background:#ffcf3f}
+.tag{position:fixed;transform:translate(-50%,0);font:600 12px system-ui;color:#234;background:#fffb;border-radius:7px;padding:1px 6px;pointer-events:none}
+#pics{position:fixed;inset:10px auto auto 10px;display:flex;flex-wrap:wrap;gap:8px}#pics img{width:160px;border-radius:24px;background:#fff8}</style></head>
+<body><canvas id="c"></canvas><div id="pics"></div><div id="bar"></div><script type="module" src="/src/gallery.js"></script></body></html>

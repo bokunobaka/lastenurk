@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, ring, carry, putDown } from './party.js';
 import { Dino } from '../dinos.js';
 import { makeEgg } from '../scenery.js';
 import { makeFern, makeGlow } from '../scenery.js';
@@ -54,6 +55,7 @@ export default {
           sfx.pop();
           game.addToBag('egg');
           game.burst({ x, y: 0.6, z }, 14, 1, 0.4, [0xfff1a8, 0xffffff]);
+          carry(game, egg, 0.4);
           game.pickUp(egg, 1.0);
           glow.visible = false;
           if (game.step && game.step.id === 'eggs') say(NUMBER_WORDS[game.progress]);
@@ -72,7 +74,7 @@ export default {
         const id = game.step && game.step.id;
         if (id === 'nest') this.layEggs(game);
         else if (id === 'eggs') {
-          sfx.nope();
+          oops(game);
           say(t('d1.needEggs'));
         }
       },
@@ -111,6 +113,7 @@ export default {
     game.state = 'party';
     game.target = null;
     game.faceToward(a.nestPos);
+    game.after(0.4, () => putDown(game));
     this.nestEggs = this.eggs.map((e, i) => {
       const [shell, spot] = LOOKS[i];
       const ang = (i / 3) * Math.PI * 2 + 0.6;
@@ -192,7 +195,10 @@ export default {
     say(t('d1.done'));
     game.player.userData.cheering = true;
     a.mama.play('roar');
-    this.babies.forEach((b, i) => game.after(i * 0.25, () => b.play('dance')));
+    // the babies run round the nest while Mama cheers
+    ring(game, this.babies, a.nestPos, { r: 3.6, dur: 5, speed: 3 });
+    game.after(1.6, () => a.mama.play('dance'));
+    game.after(5, () => a.mama.play('idle'));
     game.confettiAt(a.nestPos, 5);
     game.burst({ x: a.nestPos.x, y: 1.5, z: a.nestPos.z }, 50, 2.5, 1.5);
     game.after(7, () => {

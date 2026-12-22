@@ -2,9 +2,8 @@
 import * as THREE from 'three';
 import { mat, add, ball, CYL, CONE, SPHERE } from '../models.js';
 import { Dino } from '../dinos.js';
-import { makeSnowTree, makeSnowflake, makeRock, makeGlow, makeMountains, bake } from '../scenery.js';
-import { Particles, textures } from '../fx.js';
-import { rng, place, ground, circleClamp, scatter } from './util.js';
+import { makeSnowTree, makeSnowflake, makeRock, makeGlow, makeMountains, makeLantern, bake } from '../scenery.js';
+import { rng, place, ground, circleClamp, scatter, stars, aurora, regrow } from './util.js';
 
 const R = 14.5;
 export const ICE_R = 10;
@@ -14,6 +13,10 @@ export function buildIce(game) {
   const rand = rng(171);
 
   ground(g, 0xdbe7f6, 0xf2f8ff, R + 2);
+
+  // the northern lights over the snowy peaks: the hero of this place
+  aurora(g);
+  stars(g, 130);
 
   // the ice
   const ice = new THREE.Mesh(
@@ -42,9 +45,18 @@ export function buildIce(game) {
     place(decor, makeRock(0xaab6c8, 0.7 + rand() * 0.6, rand), Math.cos(a) * (R + 0.4), Math.sin(a) * (R + 0.4));
   }
   g.add(bake(decor));
-  const mtn = makeMountains(rand, 9, 55);
-  mtn.children.forEach((m) => (m.material = mat(0xeaf3ff)));
+  const mtn = regrow(makeMountains(rand, 9, 55), 0xdfe8ff);
+  mtn.position.y = -11;
   g.add(mtn);
+
+  // lanterns round the lake
+  for (let i = 0; i < 8; i++) {
+    const a = Math.PI + ((i + 0.5) / 8) * Math.PI;
+    const x = Math.cos(a) * 13.2, z = Math.sin(a) * 13.2;
+    add(g, CYL, 0x7a5a4a, [x, 1.2, z], [0.08, 2.4, 0.08]);
+    add(g, CYL, 0x7a5a4a, [x - Math.cos(a) * 0.25, 2.3, z], [0.06, 0.8, 0.06]).rotation.z = Math.PI / 2;
+    place(g, makeLantern([0xffb347, 0xff8fc0, 0xffd75a][i % 3]), x - Math.sign(Math.cos(a)) * 0.55, z, { y: 2.26 });
+  }
 
   // snowflakes to gather
   const flakeSpots = [[-5, 3], [5.5, 2], [-2, -5.5], [3.5, -6.5], [0, 5.5]];
@@ -79,16 +91,7 @@ export function buildIce(game) {
     return c;
   });
 
-  const snow = new Particles(g, textures.snow, { max: 420, size: 0.26, additive: false });
-  let acc = 0;
   const update = (dt, t) => {
-    snow.update(dt);
-    acc += dt * 45;
-    const p = game.player.position;
-    while (acc >= 1) {
-      acc -= 1;
-      snow.emit(p.x + (Math.random() - 0.5) * 34, 14, p.z + (Math.random() - 0.5) * 28, 1, { speed: 0.5, up: -1.8, life: 8, spread: 0.1 });
-    }
     flakes.forEach((f, i) => {
       if (f.taken) return;
       f.group.position.y = 0.9 + Math.sin(t * 2 + i) * 0.15;

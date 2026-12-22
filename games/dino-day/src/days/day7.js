@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, fireworks, carry, putDown } from './party.js';
 import { makePresent } from '../scenery.js';
 
 export default {
@@ -57,6 +58,7 @@ export default {
           sfx.chime();
           game.addToBag('present');
           game.burst({ x: p.pos.x, y: 0.7, z: p.pos.z }, 16, 1.2, 0.6);
+          carry(game, p.group, 0.42);
           game.pickUp(p.group);
           say(t('d7.foundPresent'));
           game.addProgress('presents');
@@ -88,6 +90,7 @@ export default {
   onStep(game, id) {
     const a = game.area;
     if (id === 'candles') {
+      putDown(game);
       // the presents that were found are piled up next to the table
       const cols = [[0xff5fae, 0xffe066], [0x6ad7ff, 0xffffff], [0xb48cff, 0xffe066]];
       cols.forEach(([c, r], i) => {
@@ -117,7 +120,7 @@ export default {
     } else if (id === 'song') {
       this.sing(game);
     } else {
-      sfx.nope();
+      oops(game);
       say(t('d7.notYet'));
     }
   },
@@ -129,12 +132,13 @@ export default {
     game.setArrow(null);
     a.flames[3].visible = true;
     const dur = sfx.birthday() || 12;
-    a.guests.forEach((c, i) => game.after(i * 0.3, () => c.play('dance')));
+    a.guests.forEach((c, i) => game.after(i * 0.3, () => c.play('sing')));
     a.honoree.play('dance');
-    game.player.userData.cheering = true;
+    game.player.userData.play('sing');
     game.advanceStepSilent();
     game.after(dur + 0.4, () => {
       say(t('d7.wish'));
+      game.player.userData.play('idle');
       game.player.userData.cheering = false;
       a.honoree.play('idle');
     });
@@ -147,6 +151,8 @@ export default {
       game.confettiAt({ x: 0, z: -4.5 }, 5);
       game.burst({ x: 0, y: 2.5, z: -4.5 }, 40, 2.4, 1);
       a.honoree.play('roar');
+      a.guests.forEach((c) => c.play('dance'));
+      fireworks(game, { x: 0, z: -4.5 }, { n: 7 });
       game.player.userData.cheering = true;
     });
     game.after(dur + 8.5, () => {

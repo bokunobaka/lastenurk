@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, ring } from './party.js';
 import { makeSnowPile } from '../scenery.js';
 
 const ORDER = ['body', 'head', 'tail'];
@@ -67,7 +68,7 @@ export default {
         run: () => {
           if (b.taken) return;
           if (this.built < 3) {
-            sfx.nope();
+            oops(game);
             say(t('d9.needDino'));
             return;
           }
@@ -87,6 +88,7 @@ export default {
     });
 
     a.friends.forEach((c) => {
+      c.play('cold');
       const bubble = game.addBubble(c.root, '🥶', c.height + 0.6);
       c.bubble = bubble;
     });
@@ -128,7 +130,8 @@ export default {
               c.root.rotation.z = 0;
               c.bubble.remove();
               sfx.animal(c.name);
-              c.gesture('gesture-positive');
+              c.play('idle');
+              c.gesture('cheer');
               game.after(1.0, () => c.play('dance'));
               game.hearts.emit(c.root.position.x, 2, c.root.position.z, 10, { speed: 0.8, up: 1.4, life: 1.6, colors: [0xff5fae, 0xff8fc7, 0xffffff] });
               say(t('d9.thanks'));
@@ -148,6 +151,8 @@ export default {
     say(t('d9.done'));
     game.player.userData.cheering = true;
     game.confettiAt(a.sitePos, 5);
+    // nobody is cold any more: once round the snow dino, all together
+    ring(game, a.friends, a.sitePos, { r: 4, dur: 6, me: true });
     for (let i = 0; i < 6; i++)
       game.after(0.4 + i * 0.5, () => {
         game.sparkles.emit((Math.random() - 0.5) * 14, 6 + Math.random() * 4, -6 + (Math.random() - 0.5) * 6, 36, {

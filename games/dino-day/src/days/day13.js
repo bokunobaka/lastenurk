@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { fireworks, carry, putDown } from './party.js';
 
 export default {
   id: 13,
@@ -32,6 +33,7 @@ export default {
           if (f.kind === 'drum') sfx.drum(0);
           game.addToBag(f.kind === 'drum' ? 'drum' : f.kind === 'horn' ? 'horn' : 'star');
           game.burst({ x: f.pos.x, y: 0.8, z: f.pos.z }, 14, 1.1, 0.3, [0xffe066, 0xffffff]);
+          carry(game, f.group, 0.46);
           game.pickUp(f.group, 1.2);
           say(t('d13.found'));
           game.addProgress('items');
@@ -76,6 +78,7 @@ export default {
         game.step && game.step.id === 'beat' ? a.marks.filter((m) => m.material.opacity < 1).map((m) => ({ x: m.position.x, y: 0.5, z: m.position.z })) : [];
     }
     if (id === 'show') {
+      putDown(game);
       a.stageGlow.visible = true;
       this.stageItem.enabled = true;
       game.setArrow(a.stagePos, 3.6);
@@ -121,7 +124,10 @@ export default {
     sfx.fanfare();
     say(t('d13.done'));
     game.player.userData.cheering = true;
-    game.area.friends.forEach((c) => c.play('dance'));
+    // one more song, everybody sings
+    game.area.friends.forEach((c) => c.play('sing'));
+    game.after(3, () => game.area.friends.forEach((c) => c.play('dance')));
+    fireworks(game, { x: 0, z: game.area.stagePos.z + 3 }, { n: 6 });
     game.after(6, () => {
       game.player.userData.cheering = false;
       game.finishDay(t('d13.end'));
