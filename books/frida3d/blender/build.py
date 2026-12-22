@@ -11,7 +11,7 @@ import cast
 t = time.time()
 only = sys.argv[sys.argv.index("--") + 1:] if "--" in sys.argv else []
 SET = os.environ.get("SET", "frida")
-wanted = (lambda n: n in cast.WINTRY or n in cast.SHARED) if SET == "winter" else (lambda n: n not in cast.WINTRY)
+wanted = (lambda n: n in cast.WINTRY or n in cast.SHARED) if SET == "winter" else (lambda n: n not in cast.WINTRY | cast.TRIALS)
 out = os.path.join(HERE, "..", "out")
 os.makedirs(out, exist_ok=True)
 kit.clear()

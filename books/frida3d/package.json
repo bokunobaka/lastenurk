@@ -8,6 +8,7 @@
     "pack": "node pack.mjs",
     "models:winter": "SET=winter blender -b -P blender/build.py && node pack.mjs winter",
     "build": "npm run bundle -- src/main.js --outfile=../web/frida3d/frida3d.js && npm run bundle -- src/main-winter.js --outfile=../web/frida3d/frida-winter.js",
+    "heads": "SET=heads blender -b -P blender/build.py -- fridaA fridaB fridaC && node pack.mjs heads && node heads.mjs",
     "bundle": "esbuild --bundle --minify --format=iife --target=es2020 --legal-comments=none --loader:.glb=binary --loader:.png=dataurl"
   },
   "devDependencies": {

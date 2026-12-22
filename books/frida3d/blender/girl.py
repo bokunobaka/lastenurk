@@ -141,7 +141,7 @@ def leg_d(p):
     return out
 
 
-def body(t, tone, arms=True, legs=True, blush="#ff8d96", freckles=False, lips="#e8697f", hands=True):
+def head_skin(t, tone, blush, freckles):
     h = Skin(tone, k=0.05, vox=0.0058)
     h.add(head_d, "head").cut(eye_holes, 0.003)
     near = lambda c, r0, r1, k, sq=V(1, 1, 1): (lambda p: k * (1 - step(r0, r1, np.linalg.norm((p - c) * sq, axis=1))))
@@ -159,6 +159,10 @@ def body(t, tone, arms=True, legs=True, blush="#ff8d96", freckles=False, lips="#
             for s in S2:
                 q, n = onto(head_d, s * x, y)
                 t.ball(q, (0.0022, 0.0022, 0.0008), "#e6ab88", "head", R=face_to(n), seg=6)
+
+
+def body(t, tone, arms=True, legs=True, blush="#ff8d96", freckles=False, lips="#e8697f", hands=True):
+    head_skin(t, tone, blush, freckles)
     b = Skin(tone, k=0.05, vox=0.011, wsoft=0.018)
     for f, bone, k in torso_parts():
         if arms or bone[:3] not in ("arm", "for"):
@@ -602,5 +606,5 @@ def girl(name, *, tone="#ffd9c2", iris="#6b3f1d", brow="#5a3a26", hair, dress, s
         t.pieces = [(big(p), f, c, w, m, n, uv) for p, f, c, w, m, n, uv in t.pieces]
         b = {n: (up, tuple(big([q])[0])) for n, (up, q) in b.items()}
     rig = t.build(b)
-    rig["head"] = head
+    rig["head"], rig["drop"] = head, drop
     return rig

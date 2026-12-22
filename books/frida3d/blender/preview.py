@@ -24,12 +24,13 @@ def show(n, yaw):
     crown = None if n.endswith(("Pj", "Winter")) else cast.CROWNS.get(n)
     if crown:
         c = crown()
-        h = rig.get("head", 1); c.location = (0, 0.01, 1.03 + 0.592 * 0.77 * h); c.scale = (0.72 * h,) * 3; c.parent = rig
-    if os.environ.get("POSE") != "raw" and "lidL" in rig.pose.bones:
+        h = rig.get("head", 1); c.location = (0, 0.01, 1.03 - rig.get("drop", 0) + 0.592 * 0.77 * h); c.scale = (0.72 * h,) * 3; c.parent = rig
+    if os.environ.get("POSE") != "raw" and "mOpen" in rig.pose.bones:
         for b in rig.pose.bones:
             b.rotation_mode = "XYZ"
         for s in "LR":
-            rig.pose.bones["lid" + s].rotation_euler.x = math.radians(-64)
+            if "lidL" in rig.pose.bones:
+                rig.pose.bones["lid" + s].rotation_euler.x = math.radians(-64)
             rig.pose.bones["arm" + s].rotation_euler.z = math.radians(0)
         for m in os.environ.get("HIDE", "mOpen,mO,shutL,shutR").split(","):
             rig.pose.bones[m].scale = (0.001,) * 3

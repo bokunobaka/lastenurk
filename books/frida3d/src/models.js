@@ -98,8 +98,9 @@ function glitterFor(unit) {
 
 let resolve, reject;
 export const ready = new Promise((a, b) => { resolve = a; reject = b; });
-/** the models of a book (a packed .glb as bytes) */
+/** the models of a book (a packed .glb as bytes); gives back a promise */
 export function load(glb) {
+  let done;
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.parse(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), "", (gltf) => {
     gltf.scene.updateMatrixWorld(true);
@@ -117,8 +118,9 @@ export function load(glb) {
       });
       library.set(child.name, child);
     }
-    resolve();
+    resolve(); done();
   }, reject);
+  return new Promise((ok) => { done = ok; });
 }
 export const has = (name) => library.has(name);
 

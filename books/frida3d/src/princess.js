@@ -185,7 +185,7 @@ export class Princess {
     const [hy, hp] = this.turnHead;
     R("chest", 0, hy * 0.18 * awake);
     R("head", (hp * 0.75 + breath * 0.008 + 0.3 * now.down + 0.12 * now.sad + 0.14 * sin(t * 5) * now.nod) * awake, hy * 0.6 * awake, (sin(tt * 0.8) * 0.035 + sin(t * 4 + s) * 0.05 * now.laugh) * awake);
-    for (const n of ["eyeL", "eyeR"]) R(n, clamp(hp * 0.35 + 0.22 * now.down, -0.2, 0.24) * awake, clamp(hy * 0.35, -0.26, 0.26) * awake);
+    if (b.lidL) for (const n of ["eyeL", "eyeR"]) R(n, clamp(hp * 0.35 + 0.22 * now.down, -0.2, 0.24) * awake, clamp(hy * 0.35, -0.26, 0.26) * awake);
 
     // ---- mouth: a smile, or open, or an "o"
     const talk = (0.25 + abs(sin(t * 9 + s)) * 0.5 + abs(sin(t * 5.3 + s)) * 0.3) * now.talk;
@@ -204,10 +204,18 @@ export class Princess {
     const blink = t > this.nextBlink ? sin(clamp((t - this.nextBlink) / 0.17) * PI) : 0;
     const lid = clamp(max(blink, now.sleep, now.yawn * 0.8, now.sad * 0.25, now.laugh * 0.22, now.down * 0.3) - 0.06 * now.wow);
     R("lidL", OPEN * (1 - lid)); R("lidR", OPEN * (1 - lid));
+    const flat = !b.lidL; // eyes that are buttons lying on the face (blender/faces.py): no lids, they are squeezed flat
     for (const n of ["L", "R"]) { // the lashes come down with the lid; from halfway on they are the ones of the closed eye
       const shut = lid > 0.55;
       b[`lash${n}`]?.scale.setScalar(shut ? 0.001 : 1); b[`shut${n}`]?.scale.setScalar(shut ? 1 : 0.001);
-      if (b[`lash${n}`]) b[`lash${n}`].position.y -= 0.045 * max(0, lid);
+      if (b[`lash${n}`]) b[`lash${n}`].position.y -= (flat ? 0 : 0.045) * max(0, lid);
+      if (flat) {
+        const open_ = shut ? 0.001 : 1 - 0.85 * max(0, lid) + 0.08 * now.wow, e = b[`eye${n}`], w_ = b[`white${n}`];
+        e.scale.set(shut ? 0.001 : 1, open_, 1); w_?.scale.copy(e.scale);
+        if (!shut) b[`lash${n}`].scale.y = open_;
+        // she looks by moving them a little
+        { const far = w_ ? 0.003 : 0.006; e.position.x += clamp(hy * 0.012, -far, far); } e.position.y -= clamp(hp * 0.01, -0.004, 0.004);
+      }
     }
     for (const [n, k] of [["L", 1], ["R", -1]]) {
       if (!b[`brow${n}`]) continue;
