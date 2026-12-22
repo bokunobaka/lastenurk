@@ -1,0 +1,19 @@
+{
+  "name": "frida3d",
+  "private": true,
+  "type": "module",
+  "description": "3D pictures for Printsess Frida päev: Blender models + three.js stage",
+  "scripts": {
+    "models": "blender -b -P blender/build.py && node pack.mjs",
+    "pack": "node pack.mjs",
+    "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --loader:.glb=binary --outfile=../web/frida3d/frida3d.js --loader:.png=dataurl"
+  },
+  "devDependencies": {
+    "@gltf-transform/core": "^4.5.1",
+    "@gltf-transform/extensions": "^4.5.1",
+    "@gltf-transform/functions": "^4.5.1",
+    "esbuild": "^0.28.2",
+    "meshoptimizer": "^1.3.0",
+    "three": "^0.186.1"
+  }
+}

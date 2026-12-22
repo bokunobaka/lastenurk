@@ -6,8 +6,8 @@ An illustrated, animated picture book in Estonian for a 5-year-old: a whole day 
 
 Both come in two styles:
 - **v1:** a classic picture book (`web/index.html`, `npm run video`)
-- **v2:** a motion-graphics version (`web/v2.html`, `node tools/record-video.mjs --v2` → `out/printsess-frida-v2.mp4`). It adds:
-  - a camera pan or zoom on every page
+- **v2:** the published version (`web/v2.html`). Its pictures are live 3D scenes (source and Blender models: `frida3d/`), so `record-video.mjs --v2` no longer fits it. It adds:
+  - a 3D camera that moves by itself, and things to tap on every page
   - iris, star, wipe and push transitions
   - animated chapter cards (Hommik, Mängime!, Lõunaaeg, Võlulohe, Õhtu)
   - words that pop in, plus comic stickers for sound words
@@ -19,7 +19,7 @@ Both come in two styles:
 
 | Book | Open | Story text |
 |---|---|---|
-| **Printsess Frida päev** | `web/index.html` (v1), `web/v2.html` (motion graphics) | `web/story.js` |
+| **Printsess Frida päev** | `web/v2.html` (live 3D, source in `frida3d/`), `web/index.html` (v1, drawings) | `web/story.js` |
 | **Väikese Rexi päev** (dinosaurs) | `web/dino.html` (motion graphics) | `web/dino-story.js`, `web/dino-scenes.js` |
 | **Printsess Frida loomaaias** (the zoo) | `web/zoo.html` (motion graphics) | `web/zoo-story.js`, `web/zoo-scenes.js` |
 | **Printsess Frida rannas** (the beach) | `web/beach.html` | `web/beach-story.js`, `web/beach-scenes.js` |
@@ -43,7 +43,8 @@ The dinosaur book keeps its media and narration in `web/dino/media/` and `web/di
 | Path | What |
 |---|---|
 | `web/story.js` | The Estonian story text (one entry per page). **Edit text here.** |
-| `web/scenes.js` | Animated SVG drawings for every page, and the character colours |
+| `frida3d/` | The 3D pictures of v2: Blender scripts, `src/` (three.js), built into `web/frida3d/frida3d.js` |
+| `web/scenes.js` | Animated SVG drawings for every page of v1, and the character colours |
 | `web/motion.js`, `web/motion.css`, `web/v2.html` | v2 motion-graphics layer |
 | `web/media/` | Put AI art here as `pNN.png` / `pNN.jpg` / `pNN.mp4`. It replaces that page's drawing |
 | `web/audio/` | Narration as `pNN.wav` / `pNN.mp3` (Neurokõne or your own voice) |
