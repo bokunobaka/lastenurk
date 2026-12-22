@@ -12,7 +12,8 @@ See README.md for layout and commands.
 - Hand-built SVG scenes (1600×900 viewBox) animated with SMIL, plus a v2 motion layer
   (`motion.js`/`motion.css`: camera, transitions, chapter cards, kinetic text, stickers, particles).
 - Classic scripts with globals (`STORY`, `SCENES`, `SCENE_KIT`, `MOTION`, `EMBED`) so pages open from `file://`.
-- Frida book: `web/story.js` + `web/scenes.js`, entry `web/v2.html` (v1 classic: `web/index.html`).
+- Frida book: `web/story.js`, entry `web/v2.html` = live 3D (see "3D Frida book"); v1 classic `web/index.html` uses the drawings in `web/scenes.js`,
+  which also holds `SCENE_KIT` for all the other Frida books.
   Cast: Frida (pink/purple/yellow, crown with 3 jewels, long brown hair), Mia, Lenna, Eliise, Kertu, and the dragon.
 - Dino book: `web/dino-story.js` + `web/dino-scenes.js`, entry `web/dino.html`, assets in `web/dino/`.
   Cast: Rex (T-rex), Tipi (triceratops), Stella (stegosaurus), Anki (ankylosaurus), Pteri (pteranodon), Bruuno (brachiosaurus).
@@ -44,6 +45,17 @@ See README.md for layout and commands.
   All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
   (`TIMES=`); dev: `STAGE3D.skip(t)`, `?fast=3`. Pages have `camera: false`; a sticker's 5th value = seconds when it pops.
   `blender -b -P blender/preview.py -- <out dir> rex tipi` renders the cast with Cycles (`LOOK=x,y,z,tx,ty,tz` close-up; CUDA works here, OptiX does not).
+- 3D Frida book: `web/frida3d/frida3d.js` is a BUILT, committed file (14 MB, mostly models). Source in `books/frida3d/`, same pipeline as rex3d
+  but its own cast and materials. `blender/`: kit.py (class `Toy`: skirts, ruffles, lace, gems, beads, filigree, hair locks; global `LOD`), girl.py
+  (body, bones, shoes), frida.py / mia_lenna.py / eliise_kertu.py (hair, dress, shoes, crown, wand per princess), pyjamas.py, dragon.py (writes
+  `src/dragon-slide.json`), outdoors.py, rooms.py. Frida is built full and light (`fridaLo`), the friends only light; `pack.mjs` thins and packs to `models.glb`.
+  `src/`: pages.js (one function per page), places.js (where things are on the models, rooms, beds), princess.js (`arms("wave", "dress")`, amounts like
+  `sit`/`slide`/`run`/`laugh`), dragon.js (`ride(k)` = place on the slide down her back), models.js (glitter, gem, pearl, lace, stone shaders), stage.js.
+  After changing `src/`: `npm run build`; models: `npm run models && npm run build` (~5 min). `node shots.mjs [out] [pages]` = contact sheets.
+  `blender -b -P blender/build.py -- mia crownMia` builds only those; `blender/preview.py` renders with Cycles (`LOOK=`, `YAW=`, `LOD=`).
+  Heads: `head_d` in girl.py is the real face (eyelid openings `rim_up`/`rim_low`); hairdos are drawn round a bigger head and squeezed onto it by
+  `small()`, crowns by `CROWN` in princess.js. Each eye has a `lid` (built shut) and two sets of lashes, `lash` (open) and `shut`.
+  Do not add lights to single pages: another number of lights recompiles every shader (seconds of standstill).
 - Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
   voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.

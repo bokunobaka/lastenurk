@@ -6,7 +6,7 @@ Estonian picture books and games for ages 4–6, all in one place.
 
 | | What | Source | Live |
 |---|---|---|---|
-| 📖 | **Printsess Frida päev**: picture book, 24 pages, motion graphics, read-aloud | `books/` | [/books/printsess-frida/](https://bokunobaka.github.io/lastenurk/books/printsess-frida/) |
+| 📖 | **Printsess Frida päev**: a day with five princesses and a magic dragon in live 3D (Blender models, three.js), 24 pages; tap the princesses, crowns, plums and the dragon | `books/` | [/books/printsess-frida/](https://bokunobaka.github.io/lastenurk/books/printsess-frida/) |
 | 📖 | **Väikese Rexi päev**: dinosaur picture book, 24 pages | `books/` | [/books/rexi-paev/](https://bokunobaka.github.io/lastenurk/books/rexi-paev/) |
 | 🎂 | **Rexi sünnipäev**: Rex's birthday in live 3D (Blender models, three.js), 18 pages; tap to pop balloons, blow out candles, open presents | `books/` | [/books/rexi-sunnipaev/](https://bokunobaka.github.io/lastenurk/books/rexi-sunnipaev/) |
 | 🦷 | **Rexi uus hammas**: Rex's first wobbly tooth in live 3D, 19 pages; tap the tooth, meet the little mouse, watch the new tooth grow | `books/` | [/books/rexi-uus-hammas/](https://bokunobaka.github.io/lastenurk/books/rexi-uus-hammas/) |
