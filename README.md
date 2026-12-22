@@ -13,9 +13,9 @@ Estonian picture books and games for ages 4–6, all in one place.
 | 📖 | **Printsess Frida loomaaias**: Frida's family day at the zoo, 21 pages | `books/` | [/books/frida-loomaaias/](https://bokunobaka.github.io/lastenurk/books/frida-loomaaias/) |
 | 📖 | **Printsess Frida rannas**: a day at the beach, 16 pages | `books/` | [/books/frida-rannas/](https://bokunobaka.github.io/lastenurk/books/frida-rannas/) |
 | 📖 | **Printsess Frida lõbustuspargis**: a day at the funfair, 15 pages | `books/` | [/books/frida-lobustuspargis/](https://bokunobaka.github.io/lastenurk/books/frida-lobustuspargis/) |
-| 📖 | **Printsess Frida kelgutamas**: sledding in the snow, 14 pages | `books/` | [/books/frida-kelgutamas/](https://bokunobaka.github.io/lastenurk/books/frida-kelgutamas/) |
+| 📖 | **Printsess Frida kelgutamas**: sledding in the snow in live 3D, 14 pages; tap to throw snowballs | `books/` | [/books/frida-kelgutamas/](https://bokunobaka.github.io/lastenurk/books/frida-kelgutamas/) |
 | 📖 | **Printsess Frida arsti juures**: a gentle check-up at the doctor's, 15 pages | `books/` | [/books/frida-arsti-juures/](https://bokunobaka.github.io/lastenurk/books/frida-arsti-juures/) |
-| 📖 | **Printsess Frida ja päkapikud**: Christmas with the elves and jõuluvana, 18 pages | `books/` | [/books/frida-ja-pakapikud/](https://bokunobaka.github.io/lastenurk/books/frida-ja-pakapikud/) |
+| 📖 | **Printsess Frida ja päkapikud**: Christmas with the elves and jõuluvana in live 3D, 18 pages; tap the elves, the potato, the toy train and the tree | `books/` | [/books/frida-ja-pakapikud/](https://bokunobaka.github.io/lastenurk/books/frida-ja-pakapikud/) |
 | 📖 | **Printsess Frida ja logisev hammas**: Frida's first wobbly tooth, the old "hiir, hiir" rhyme and the tooth fairy, 17 pages | `books/` | [/books/frida-ja-logisev-hammas/](https://bokunobaka.github.io/lastenurk/books/frida-ja-logisev-hammas/) |
 | 🎮 | **Printsessi päev**: 3D game, 16 days (three.js + Vite) | `games/princess-day/` | [/games/princess-day/](https://bokunobaka.github.io/lastenurk/games/princess-day/) |
 | 🎮 | **Dinopäev**: 3D dinosaur game, 16 days (three.js + Vite) | `games/dino-day/` | [/games/dino-day/](https://bokunobaka.github.io/lastenurk/games/dino-day/) |

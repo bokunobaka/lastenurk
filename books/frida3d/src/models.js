@@ -3,19 +3,22 @@ import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
-import glb from "../models.glb";
 import lacePng from "../lace.png";
 
 const library = new Map();
 const { DoubleSide, FrontSide } = THREE;
 
-/** every shader can fade to stone, so the statue needs no shaders of its own (compiling them would stop the book for seconds) */
-const NOSTONE = { value: 0 };
+/** every shader can fade to stone or carry snow on top, so those need no shaders of their own (compiling them would stop the book for seconds) */
+const NOSTONE = { value: 0 }, NOSNOW = { value: 0 }, SNOW = { value: 1 };
 function stony(material, sh) {
   sh.uniforms.stone = material.userData.stone ?? NOSTONE;
-  sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float stone;").replace("#include <color_fragment>", `#include <color_fragment>
+  sh.uniforms.snow = material.userData.snow ?? NOSNOW;
+  sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nuniform float stone, snow;").replace("#include <color_fragment>", `#include <color_fragment>
     { float g_ = dot(diffuseColor.rgb, vec3(0.3, 0.5, 0.2)); diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.36, 0.365, 0.43) * (0.35 + g_ * 1.05), stone); }`)
-    .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - stone; roughnessFactor = mix(roughnessFactor, 0.95, stone);");
+    .replace("#include <metalnessmap_fragment>", "#include <metalnessmap_fragment>\nmetalnessFactor *= 1.0 - stone; roughnessFactor = mix(roughnessFactor, 0.95, stone);")
+    .replace("#include <normal_fragment_maps>", `#include <normal_fragment_maps>
+    { float up_ = inverseTransformDirection(normal, viewMatrix).y * snow, k_ = smoothstep(0.38, 0.62, up_);
+      diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.86, 0.92, 1.0), k_); roughnessFactor = mix(roughnessFactor, 0.95, k_); metalnessFactor *= 1.0 - k_; }`);
 }
 
 /** soft light along the edges (like cloth and skin have), plus extra shader lines */
@@ -71,10 +74,10 @@ const MATERIALS = {
 };
 const SHINY = { eye: 0.18, gloss: 0.9, metal: 1.25, gem: 1.5, pearl: 0.7, glitter: 0.8 }; // how strongly they mirror the surroundings
 let shineTex = null;
-const glitters = new Map();
+const glitters = new Map(), snowed = new Map(); // material -> the same with snow on it, kept for good
 export function setShine(k, tex) {
   if (tex) shineTex = tex;
-  for (const n in SHINY) for (const m of n === "glitter" ? [MATERIALS.glitter, ...glitters.values()] : [MATERIALS[n]]) {
+  for (const n in SHINY) for (const m of n === "glitter" ? [MATERIALS.glitter, ...glitters.values()] : [MATERIALS[n], ...(snowed.has(MATERIALS[n]) ? [snowed.get(MATERIALS[n])] : [])]) {
     if (tex) { m.envMap = tex; m.needsUpdate = true; }
     m.envMapIntensity = SHINY[n] * k;
   }
@@ -93,7 +96,10 @@ function glitterFor(unit) {
   return glitters.get(k);
 }
 
-export const ready = new Promise((resolve, reject) => {
+let resolve, reject;
+export const ready = new Promise((a, b) => { resolve = a; reject = b; });
+/** the models of a book (a packed .glb as bytes) */
+export function load(glb) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.parse(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), "", (gltf) => {
     gltf.scene.updateMatrixWorld(true);
@@ -113,7 +119,7 @@ export const ready = new Promise((resolve, reject) => {
     }
     resolve();
   }, reject);
-});
+}
 export const has = (name) => library.has(name);
 
 /** a prop in a fresh group (the packed mesh keeps its own scale inside) */
@@ -185,4 +191,19 @@ export function stoneable(obj, trash) {
     o.material = made.get(o.material);
   });
   return stone;
+}
+
+/** snow lies on everything of this that looks up */
+export function snowy(obj) {
+  obj.traverse((o) => {
+    if (!o.isMesh || !Object.values(MATERIALS).includes(o.material) || o.material === MATERIALS.glow) return;
+    if (!snowed.has(o.material)) {
+      const m = o.material.clone();
+      m.onBeforeCompile = o.material.onBeforeCompile; m.customProgramCacheKey = o.material.customProgramCacheKey;
+      m.userData.snow = SNOW;
+      snowed.set(o.material, m);
+    }
+    o.material = snowed.get(o.material);
+  });
+  return obj;
 }

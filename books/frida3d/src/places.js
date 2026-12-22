@@ -1,7 +1,8 @@
 // Where things are on the models (numbers told by the Blender files) and small sets that several pages share.
 import * as THREE from "three";
-import { prop, many, tint } from "./models.js";
+import { prop, many, tint, snowy } from "./models.js";
 import { smooth, lerp, clamp } from "./princess.js";
+import { groundMesh, LIGHT } from "./stage.js";
 
 const { sin, cos, PI } = Math;
 export const V = (x, y, z) => new THREE.Vector3(x, y, z);
@@ -9,7 +10,7 @@ export const FLAGS = [[0, 9.92, -1.75], [-3.5, 7.9, -0.98], [3.5, 7.9, -0.98], [
 export const SLIDE = [[-2.9, 3.6], [-2.45, 3.6], [-2.05, 3.42], [-1.2, 2.74], [-0.35, 2.12], [0.45, 1.72], [1.25, 1.16], [2.05, 0.64], [2.7, 0.42], [3.2, 0.36], [3.6, 0.35]];
 export const PLUMS = [[-3.0, 4.0, 0.3], [-2.45, 5.0, 0.6], [-1.5, 5.4, 0.8], [-0.6, 4.6, 1.0], [0.3, 5.3, 1.0], [1.2, 4.9, 0.9], [2.1, 5.2, 0.7], [2.9, 4.5, 0.4], [-3.2, 3.2, 0.0], [3.2, 3.7, 0.0], [0.0, 3.8, 0.8], [-0.5, 3.2, 0.4], [0.45, 3.1, 0.4], [-2.5, 4.35, 0.6], [2.4, 4.3, 0.6], [-0.4, 5.75, 0.6]];
 export const ALL = ["mia", "lenna", "frida", "eliise", "kertu"];
-export const COLOUR = { frida: "#ff9fd0", mia: "#9ed6ff", lenna: "#a8e8a2", eliise: "#cdb0ff", kertu: "#ffe27a" };
+export const COLOUR = { frida: "#ff9fd0", mia: "#9ed6ff", lenna: "#a8e8a2", eliise: "#cdb0ff", kertu: "#ffe27a", uku: "#8fc8ff" };
 const WINDOW = [2.5, 2.15, -2.6];
 
 /** go from a to b between two moments, facing the way; then turn to `after` */
@@ -26,16 +27,19 @@ export function walk(p, d, [x0, z0], [x1, z1], t0, t1, { after = null, run = 0, 
 }
 
 /** a room from the box "roomX": sky and treetops behind the window, curtains in a colour, a sunbeam */
-export function room(p, name, { curtain = "#ffb3d6", closed = false } = {}) {
+export function room(p, name, { curtain = "#ffb3d6", closed = false, snow = false } = {}) {
   const c = p.prop(name);
   c.traverse((o) => { o.castShadow = false; });
   p.shadowBox(5.6, 0, 0.6);
   if (curtain) { const k = p.prop(closed ? "curtainsClosed" : "curtains"); p.trash.push(...tint(k, curtain)); p.curtains = k; }
   const dark = /Night|Evening/.test(p.light);
   const [x, y] = WINDOW;
+  if (snow) winterView(p, dark);
   if (dark) {
     p.stars(80, [-4, 13, 0, 11, -17], 0.3);
-    p.moon(x + 1.5, y + 1.6, -10, 1.25);
+    if (snow) p.moon(x + 2.1, y + 1.75, -12, 0.7); else p.moon(x + 1.5, y + 1.6, -10, 1.25);
+  } else if (snow) {
+    if (!closed) p.sunSprite = p.puff(x + 3.4, y + 2.2, -20, 5, "#fff3c8", 0.7);
   } else {
     p.add(many("tree", [[1.5, -2.6, -12, 1.3], [4.4, -2.9, -13, 1.5, 2], [7.2, -2.4, -12, 1.2, 1]]));
     p.add(many("treePink", [[3, -2.7, -10.5, 1.1], [6, -2.9, -11, 1.2, 2]]));
@@ -53,6 +57,20 @@ export function room(p, name, { curtain = "#ffb3d6", closed = false } = {}) {
     }
   }
   return c;
+}
+
+/** what is behind the window in the winter books: white hills, spruces, houses with lights, falling snow. The ground is at y 0.2 */
+function winterView(p, dark) {
+  const g = groundMesh(LIGHT[dark ? "snowNight" : "snow"].ground);
+  p.trash.push(g.geometry, g.material);
+  g.position.set(0, 0.2, -20.6); g.receiveShadow = false;
+  p.add(g);
+  p.add(snowy(many("spruce", [[2.6, 0.1, -13, 0.85], [6.6, 0.1, -12, 1.0, 2], [9.6, 0.1, -14, 1.2, 1], [-0.6, 0.1, -14, 1.1, 3], [-4, 0.1, -13, 1.1, 4], [12, 0.1, -13, 1, 1]], { shadow: false })));
+  for (const [n, x, z, a] of [["houseMia", 4.4, -17, 0.1], ["houseLenna", 9.4, -19, -0.2], ["houseKertu", 0.4, -19, 0.2]]) {
+    snowy(p.prop(n, x, 0.15, z, 1.0, a)).traverse((o) => { o.castShadow = false; });
+    if (dark) p.puff(x, 1.1, z + 1.6, 2.6, "#ffcf80", 0.5, true);
+  }
+  p.snowfall(150, [-3, 13, 0.3, 5, -10, -3.2], 0.1);
 }
 
 /** flames for candles: list of [x, y, z] in the parent's coordinates */
@@ -89,7 +107,7 @@ export function bed(p, x, y, z, name, { s = 1, colour = COLOUR[name], girl = tru
   }
   let d = null;
   if (girl) {
-    d = p.girl(`${name}Pj`, { onTap: (q) => { sleepy(p, q); return false; } }).lie(0.52, 0.735, 0.02, 0.32).snap({ sleep });
+    d = p.girl(`${name}Pj`, { onTap: (q) => { sleepy(p, q); return false; } }).lie(name === "uku" ? 0.25 : 0.52, 0.735, 0.02, 0.32).snap({ sleep });
     d.arms(() => [0.2, 0.74, 0.2]).snap();
     g.add(d.group);
     p.tick((t) => { if (b) b.scale.y = 1 + 0.025 * sin((t + d.seed) * 1.5) * d.now.sleep; });

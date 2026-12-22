@@ -1,7 +1,7 @@
 // The 3D stage: one renderer shared by all pages. book.js calls STAGE3D.show(i, el) when a page opens.
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { prop, many, ready, setShine } from "./models.js";
+import { prop, many, ready, setShine, snowy } from "./models.js";
 import { Princess, lerp, smooth, clamp } from "./princess.js";
 import { sound } from "./sound.js";
 
@@ -23,9 +23,12 @@ export const LIGHT = {
   room: { sky: ["#8ecbf5", "#c9ebff", "#fff6e6"], fog: "#ffeef6", ground: ["#ffffff", "#ffffff"], sun: "#fff0d8", sunK: 1.75, dir: [-3.5, 7, 9], hemi: ["#fff0f7", "#e8c9b4", 1.12], env: 0.42, shine: 1 },
   roomEvening: { sky: ["#0e1240", "#2a2a70", "#4b3f8a"], fog: "#4b3f6a", ground: ["#ffffff", "#ffffff"], sun: "#ffd9a6", sunK: 1.7, dir: [-3, 7, 9], hemi: ["#ffe6d2", "#a07a80", 1.05], env: 0.3, shine: 0.85 },
   roomNap: { sky: ["#8ecbf5", "#ffe7b8", "#ffe7b8"], fog: "#d9b8d8", ground: ["#ffffff", "#ffffff"], sun: "#ffdcc0", sunK: 1.5, dir: [-3, 7, 9], hemi: ["#e6d4ff", "#a98aa8", 1.05], env: 0.3, shine: 0.7 },
+  snow: { sky: ["#5aaaf0", "#b2daff", "#ecf5ff"], fog: "#e2efff", ground: ["#e6effc", "#cfdff5"], sun: "#fff0d8", sunK: 1.95, dir: [-5, 8, 8], hemi: ["#dfecff", "#c6d5ee", 1.12], env: 0.34, shine: 1 },
+  snowDawn: { sky: ["#7f8fe0", "#ffc9d8", "#fff0dc"], fog: "#f6e2ee", ground: ["#ece8fa", "#d3d4f2"], sun: "#ffdcb8", sunK: 1.95, dir: [-6, 7, 8], hemi: ["#e8e2ff", "#d0cdec", 1.1], env: 0.34, shine: 1 },
+  snowNight: { sky: ["#0e1240", "#322e7a", "#7a5cac"], fog: "#4a4488", ground: ["#93a4e2", "#7384cc"], sun: "#cdd4ff", sunK: 1.55, dir: [4, 7, 9], hemi: ["#98a0ea", "#6872b4", 1.15], env: 0.22, shine: 0.7 },
   roomNight: { sky: ["#0a0d36", "#1f2160", "#3a3480"], fog: "#2c2a5c", ground: ["#ffffff", "#ffffff"], sun: "#a9b4ff", sunK: 1.25, dir: [3, 7, 8], hemi: ["#8f90ea", "#4f416e", 1.0], env: 0.2, shine: 0.5 },
 };
-const NIGHT = new Set(["night", "roomNight", "roomEvening"]);
+const NIGHT = new Set(["night", "roomNight", "roomEvening", "snowNight"]);
 
 export const hills = (x, z) => {
   const back = smooth(-12, -34, z), side = smooth(13, 32, Math.abs(x)) * smooth(6, -6, z);
@@ -33,21 +36,22 @@ export const hills = (x, z) => {
 };
 
 let groundGeo;
-function groundMesh([c1, c2]) {
+/** patches of two colours, the same at every place */
+const patch = (x, z) => clamp(0.5 + 0.35 * Math.sin(x * 0.55 + Math.sin(z * 0.4) * 1.5) + 0.3 * Math.sin(z * 0.7 + x * 0.13));
+export function groundColours(p, [c1, c2]) {
+  const col = new Float32Array(p.count * 3), a = new THREE.Color(c1), b = new THREE.Color(c2), c = new THREE.Color();
+  for (let i = 0; i < p.count; i++) c.copy(a).lerp(b, patch(p.getX(i), p.getZ(i))).toArray(col, i * 3);
+  return new THREE.BufferAttribute(col, 3);
+}
+export function groundMesh(colours) {
   if (!groundGeo) {
     groundGeo = new THREE.PlaneGeometry(130, 90, 130, 90).rotateX(-Math.PI / 2).translate(0, 0, -28);
     const p = groundGeo.attributes.position;
     for (let i = 0; i < p.count; i++) p.setY(i, hills(p.getX(i), p.getZ(i)));
     groundGeo.computeVertexNormals();
   }
-  const p = groundGeo.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color(c1), b = new THREE.Color(c2), c = new THREE.Color();
-  for (let i = 0; i < p.count; i++) {
-    const x = p.getX(i), z = p.getZ(i);
-    c.copy(a).lerp(b, clamp(0.5 + 0.35 * Math.sin(x * 0.55 + Math.sin(z * 0.4) * 1.5) + 0.3 * Math.sin(z * 0.7 + x * 0.13)));
-    c.toArray(col, i * 3);
-  }
   const g = groundGeo.clone();
-  g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  g.setAttribute("color", groundColours(g.attributes.position, colours));
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
   m.receiveShadow = true;
   return m;
@@ -239,14 +243,63 @@ export class Page {
     this.add(many("grass", put(230, -15, 15, -14, 5, 0.8, 1.6), { shadow: false }));
     for (const f of ["flowerPink", "flowerWhite", "flowerBlue", "flowerYellow"]) this.add(many(f, put(flowers / 4, -13, 13, -12, 3.6, 0.7, 1.15, (x, z) => Math.hypot(x / 1.5, z - 0.4) > 3.3), { shadow: false }));
     this.add(many("tulips", put(9, -11, 11, -7, 1.5, 0.8, 1.2, (x, z) => Math.hypot(x / 1.6, z - 0.4) > 3.6), { shadow: false }));
+    if (!night) this.sky(clouds, r);
+    return this;
+  }
+  /** a winter landscape: white hills, spruces with snow on them, houses, falling snow */
+  snowfield({ seed = 1, clear = 8, castle = null, houses = [], fall = 260, trees = 26, clouds = 6 } = {}) {
+    const r = rand(seed), g = groundMesh(this.L.ground);
+    this.trash.push(g.geometry, g.material);
+    this.add(g);
+    if (castle) snowy(this.castle(...castle));
+    const near = [castle && [castle[0], castle[2], 6.5 * (castle[3] ?? 1)], ...houses.map(([, x, z, s = 1.25]) => [x, z, 2.4 * s])].filter(Boolean);
+    for (const [n, x, z, s = 1.25, a = 0] of houses) {
+      snowy(this.prop(n, x, hills(x, z), z, s, a));
+      if (NIGHT.has(this.light)) this.puff(x, hills(x, z) + 1.1 * s, z + 1.6 * s, 3 * s, "#ffcf80", 0.4, true);
+    }
+    const put = (n, x0, x1, z0, z1, s0, s1, flat = 0.05) => {
+      const out = [];
+      for (let i = 0; i < n * 8 && out.length < n; i++) {
+        const x = lerp(x0, x1, r()), z = lerp(z0, z1, r());
+        if (Math.hypot(x / 1.35, z + 1) > clear && !near.some(([a, b, d]) => Math.abs(x - a) < d && z > b - d)) out.push([x, hills(x, z) - flat, z, lerp(s0, s1, r()), r() * 6.28]);
+      }
+      return out;
+    };
+    this.add(snowy(many("spruce", put(trees, -32, 32, -34, -8, 1.0, 1.9), { shadow: false })));
+    this.add(snowy(many("spruceTall", put(trees / 2, -30, 30, -34, -11, 0.9, 1.5), { shadow: false })));
+    this.add(many("drift", put(12, -18, 18, -14, -3, 0.8, 1.9, 0.12), { shadow: false }));
+    if (!NIGHT.has(this.light)) this.sky(clouds, r);
+    if (fall) this.snowfall(fall);
+    // the snow glitters here and there
+    const spots = Array.from({ length: 60 }, () => { const x = lerp(-9, 9, r()), z = lerp(-7, 5, r()); return [x, hills(x, z) + 0.05, z]; });
+    this.jewels(this.scene, 12, { points: spots, size: 0.2 });
+    return this;
+  }
+  /** snowflakes in a box [x0, x1, y0, y1, z0, z1] */
+  snowfall(n = 260, [x0, x1, y0, y1, z0, z1] = [-11, 11, 0, 9, -12, 6], size = 0.13) {
+    const r = rand(77), pos = new Float32Array(n * 3), f = Array.from({ length: n }, () => [r(), r(), r(), 0.5 + r() * 0.6, r() * 6.28]);
+    const g = new THREE.BufferGeometry().setAttribute("position", new THREE.BufferAttribute(pos, 3));
+    const m = new THREE.PointsMaterial({ size, map: softDot(), transparent: true, depthWrite: false, fog: false, color: "#ffffff" });
+    this.trash.push(g, m);
+    const o = this.add(new THREE.Points(g, m));
+    o.frustumCulled = false;
+    this.tick((t) => {
+      f.forEach(([a, b, c, v, w], i) => {
+        const y = (b * (y1 - y0) - t * v * 0.9) % (y1 - y0);
+        pos[i * 3] = lerp(x0, x1, a) + Math.sin(t * 0.8 + w) * 0.35; pos[i * 3 + 1] = (y < 0 ? y + y1 - y0 : y) + y0; pos[i * 3 + 2] = lerp(z0, z1, c);
+      });
+      g.attributes.position.needsUpdate = true;
+    });
+    return o;
+  }
+  sky(clouds, r) {
     this.clouds = [];
-    if (!night) for (let i = 0; i < clouds; i++) {
+    for (let i = 0; i < clouds; i++) {
       const c = this.prop("cloud", -30 + i * 10 + r() * 5, 10 + r() * 7, -42 - r() * 6, 3 + r() * 2.4);
-      c.traverse((o) => { o.castShadow = o.receiveShadow = false; if (o.isMesh) { o.material = o.material.clone(); o.material.fog = false; o.material.emissive = new THREE.Color(this.light === "day" ? "#ffffff" : "#ffd9ea"); o.material.emissiveIntensity = 0.3; this.trash.push(o.material); } });
+      c.traverse((o) => { o.castShadow = o.receiveShadow = false; if (o.isMesh) { o.material = o.material.clone(); o.material.fog = false; o.material.emissive = new THREE.Color(/^(day|snow)$/.test(this.light) ? "#ffffff" : "#ffd9ea"); o.material.emissiveIntensity = 0.3; this.trash.push(o.material); } });
       this.clouds.push(c);
     }
     this.tick((t, dt) => this.clouds.forEach((c, i) => { c.position.x += dt * (0.12 + 0.05 * (i % 3)); if (c.position.x > 40) c.position.x = -40; }));
-    return this;
   }
   castle(x, y, z, s = 1, turn = 0) {
     const c = this.prop("castle", x, y, z, s, turn);

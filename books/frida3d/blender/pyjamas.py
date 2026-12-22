@@ -8,7 +8,7 @@ COLOURS = {  # cloth, trim, pattern, slippers
 }
 
 
-def pj(cloth, trim, pattern):
+def pj(cloth, trim, pattern, kind="heart", bow=True):
     def pyjamas(t, b):
         top = Skin(cloth, k=0.05, vox=0.011, wsoft=0.018)
         for f, bone, k in torso_parts():
@@ -40,7 +40,7 @@ def pj(cloth, trim, pattern):
             for y, z in ((0.44, 1), (0.3, 1), (0.2, 1)):
                 x = s * (0.085 if y != 0.3 else 0.06)
                 q, nn = onto(leg.d, x, y)
-                t.puffy("heart", q + nn * 0.001, 0.0135, pattern, "leg" + n if y > 0.31 else "shin" + n, face_to(nn), 0.25, "satin", n=14)
+                t.puffy(kind, q + nn * 0.001, 0.0135, pattern, "leg" + n if y > 0.31 else "shin" + n, face_to(nn), 0.25, "satin")
         # hem, collar with lace, buttons, a pocket with a crown, hearts
         f = lambda p: g(p)
         t.tube(around(0.537, 0.001, 80, f), 0.0075, trim, "hips", seg=8, mat="satin", closed=True)
@@ -53,11 +53,12 @@ def pj(cloth, trim, pattern):
             q, R = on_body(0.0, y, 0.002, f)
             t.puffy("flower", q, 0.0135, trim, torso_w, R, 0.4, "gloss", n=20)
         q, R = on_body(0.0, 0.893, 0.012, f)
-        t.bow(q, 0.036, trim, "chest", R, tails=1.1, edge="#ffffff")
+        if bow:
+            t.bow(q, 0.036, trim, "chest", R, tails=1.1, edge="#ffffff")
         for y, us in ((0.82, (0.11, -0.11, 0.4, 0.6)), (0.745, (-0.12, 0.17, 0.33, 0.5, 0.67)), (0.66, (0.1, -0.1, 0.2, -0.2, 0.42, 0.58))):
             for k in us:
                 q, R = on_body(k % 1, y, 0.0, f)
-                t.puffy("heart", q, 0.0135, pattern, torso_w, R, 0.25, "satin", n=14)
+                t.puffy(kind, q, 0.0135, pattern, torso_w, R, 0.25, "satin")
         q, R = on_body(0.115, 0.755, 0.003, f)
         t.puffy(outline("square", 4)[:, :] * V(1, 1), q, 0.034, trim, torso_w, R, 0.16, "satin")
         t.puffy([(-1, -0.6), (1, -0.6), (1.1, 0.7), (0.5, 0), (0, 0.95), (-0.5, 0), (-1.1, 0.7)], q + R @ V(0, 0, 0.006), 0.017, GOLD, torso_w, R, 0.2, "metal")
