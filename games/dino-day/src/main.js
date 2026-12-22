@@ -3,8 +3,10 @@ import { Game } from './game.js';
 import { ui } from './ui.js';
 import { say } from './speech.js';
 import { lang } from './i18n.js';
+import { loadModels } from './assets.js';
 
 ui.init();
+await loadModels((k) => ui.setLoading(k * 0.95)); // the dinosaurs and the world, before anything is built
 const game = new Game(document.getElementById('c'));
 ui.onQuestTap = () => game.step && say(game.step.hint);
 game.start();
@@ -33,5 +35,8 @@ if (/\/games\/[^/]+\/(index\.html)?$/.test(location.pathname)) {
 
 // offline support: only in the built game (the dev server would cache stale code)
 if (import.meta.env.PROD && 'serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
+  // the models are awaited above, so the page has usually finished loading by now
+  const register = () => navigator.serviceWorker.register('./sw.js').catch(() => {});
+  if (document.readyState === 'complete') register();
+  else window.addEventListener('load', register);
 }

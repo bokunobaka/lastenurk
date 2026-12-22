@@ -33,5 +33,6 @@ export const sound = {
   tick: () => { tone({ f: 900, to: 700, d: 0.06, v: 0.14, type: "triangle" }); tone({ f: 760, to: 600, d: 0.06, v: 0.12, type: "triangle", at: 0.09 }); },
   squeak: () => { tone({ f: 1500, to: 2300, d: 0.09, v: 0.07 }); tone({ f: 1700, to: 2500, d: 0.08, v: 0.06, at: 0.12 }); },
   sneeze: () => { tone({ f: 300, to: 520, d: 0.3, v: 0.08, type: "triangle" }); noise({ d: 0.35, v: 0.35, f: 1500, q: 0.5, at: 0.32 }); },
+  splash: () => { noise({ d: 0.3, v: 0.4, f: 700, q: 0.5 }); tone({ f: 260, to: 90, d: 0.16, v: 0.18 }); },
   munch: () => [0, 0.14].forEach((at) => noise({ d: 0.08, v: 0.25, f: 2400, at })),
 };

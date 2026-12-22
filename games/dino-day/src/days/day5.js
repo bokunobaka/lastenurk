@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { greet, ring } from './party.js';
 import { Dino } from '../dinos.js';
 
 const FRIENDS = [
@@ -60,10 +61,10 @@ export default {
           item.enabled = false;
           bubble.remove();
           sfx.chime();
-          c.gesture('gesture-positive');
+          greet(game, c);
           say(f.hello);
           const ang = (i / FRIENDS.length) * Math.PI * 2 + 0.8;
-          game.after(1.2, () => c.goTo(a.center.x + Math.cos(ang) * 2.0 * 1.5, a.center.z + Math.sin(ang) * 1.6 * 1.5 - 3.6, {
+          game.after(2.0, () => c.goTo(a.center.x + Math.cos(ang) * 2.0 * 1.5, a.center.z + Math.sin(ang) * 1.6 * 1.5 - 3.6, {
             speed: 4,
             onArrive: () => {
               c.heading = Math.atan2(a.center.x - c.root.position.x, a.center.z - 3.6 - c.root.position.z);
@@ -116,7 +117,7 @@ export default {
     sfx.fanfare();
     say(t('d5.done'));
     game.walkTo(a.center.x, a.center.z + 3, 0.1, null, () => (game.player.userData.cheering = true));
-    this.friends.forEach((c) => c.play('dance'));
+    ring(game, this.friends, { x: a.center.x, z: a.center.z }, { r: 4.6, dur: 7.5, speed: 2.4 });
     game.confettiAt(a.center, 4.5);
     // the volcano erupts: lava fountains from three vents + fireworks overhead
     sfx.animal('rex');

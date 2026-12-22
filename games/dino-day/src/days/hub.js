@@ -5,6 +5,7 @@ import { say } from '../speech.js';
 import { t } from '../i18n.js';
 import { save } from '../save.js';
 import { EGG_LOOKS } from '../areas/valley.js';
+import { valleyFun } from '../play.js';
 
 const TYPES = Object.keys(EGG_LOOKS);
 
@@ -21,6 +22,7 @@ export default {
     const a = game.area;
     const S = a.stations;
     game.saved.plots.forEach((p, i) => a.setPlot(i, p));
+    valleyFun(game); // the slide, trampolines, ball meadow, medals and the friends who live here
 
     // `hitAt` puts the invisible tap area on the thing itself (not where we walk to), so it can't block taps on things behind it
     const station = (st, icon, yOff, hitR, reach, run, track = st.group, hitAt = null) => {

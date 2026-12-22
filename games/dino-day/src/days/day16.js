@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { greet, ring } from './party.js';
 
 export default {
   id: 16,
@@ -68,9 +69,9 @@ export default {
           item.enabled = false;
           bubble.remove();
           sfx.animal(c.name);
-          c.gesture('gesture-positive');
+          greet(game, c);
           game.hearts.emit(c.root.position.x, 2.0, c.root.position.z, 8, { speed: 0.6, up: 1.3, life: 1.5, colors: [0xff5fae, 0x9be7ff, 0xffffff] });
-          game.after(1.0, () => game.addFollower(c));
+          game.after(1.6, () => game.addFollower(c));
           this.joined.push(c);
           say(t('d16.friend'));
           game.addProgress('friends');
@@ -97,10 +98,7 @@ export default {
     say(t('d16.done'));
     game.player.userData.cheering = true;
     // everyone skates a ring around the star
-    this.joined.forEach((c, i) => {
-      const ang = (i / this.joined.length) * Math.PI * 2;
-      c.goTo(a.starPos.x + Math.cos(ang) * 3, a.starPos.z + Math.sin(ang) * 3, { speed: 4, onArrive: () => c.play('dance') });
-    });
+    ring(game, this.joined, a.starPos, { r: 3.2, dur: 6.4, speed: 3, me: true });
     game.confettiAt(a.starPos, 4.5);
     for (let i = 0; i < 8; i++)
       game.after(0.5 + i * 0.6, () => {

@@ -6,6 +6,8 @@
   "scripts": {
     "models": "blender -b -P blender/build.py && node pack.mjs",
     "pack": "node pack.mjs",
+    "game:cast": "blender -b -P blender/build_game_cast.py && node pack_game.mjs out/cast.glb ../../games/dino-day/src/assets/cast.glb --budget blender/cast_budget.json",
+    "game:world": "blender -b -P blender/build_game_world.py && node pack_world.mjs",
     "build": "esbuild src/main.js --bundle --minify --format=iife --target=es2020 --legal-comments=none --loader:.glb=binary --outfile=../web/rex3d/rex3d.js"
   },
   "devDependencies": {

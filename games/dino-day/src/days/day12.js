@@ -3,6 +3,8 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, visitors, carry, putDown } from './party.js';
+import { leaves } from '../fx.js';
 
 export default {
   id: 12,
@@ -32,6 +34,7 @@ export default {
           sfx.pop();
           game.addToBag('leaf');
           game.burst({ x: tr.pos.x, y: 2.8, z: tr.pos.z }, 16, 1.2, 0.2, [0xcfff9a, 0xffffff, 0x7bd96f]);
+          carry(game, tr.bundle, 0.46);
           game.tween(0.5, (k) => {
             tr.bundle.position.y = 2.6 - k * 1.6;
             tr.bundle.scale.setScalar(Math.max(0.01, 2.2 * (1 - k * k)));
@@ -86,7 +89,7 @@ export default {
       pos: a.coopPos, hitRadius: 2.0, reach: 3.0, hitY: 1.0,
       run: () => {
         if (!game.step || game.step.id !== 'pen') {
-          sfx.nope();
+          oops(game);
           say(t('d12.notYet'));
           return;
         }
@@ -123,6 +126,7 @@ export default {
     game.state = 'party';
     game.target = null;
     game.addToBag('leaf', -4);
+    putDown(game);
     say(t('d12.feed'));
     const h = a.big.root.position;
     for (let i = 0; i < 4; i++)
@@ -154,6 +158,11 @@ export default {
     game.player.userData.cheering = true;
     game.area.big.play('dance');
     game.confettiAt({ x: 0, z: -2 }, 4);
+    // out to the open grass, where two neighbours come to wave
+    const p = new THREE.Vector3(1, 0, -1.5);
+    game.walkTo(p.x, p.z, 0.1, null, () => (game.heading = 0));
+    visitors(game, [['tri', p.x - 2.8, p.z + 0.8], ['anky', p.x + 2.8, p.z + 0.8, 1.3]], p, { first: 'wave' });
+    for (let i = 0; i < 4; i++) game.after(0.8 + i * 1.2, () => leaves(game, p.x, 5, p.z, { n: 14, spread: 4 }));
     game.after(7, () => {
       game.player.userData.cheering = false;
       game.finishDay(t('d12.end'));

@@ -1,8 +1,7 @@
 // Day 7: the birthday clearing. Bunting between the palms, a big stone table with the cake, balloons, presents, guests.
 import * as THREE from 'three';
-import { mat, add, ball, CYL, CONE, BOX, SPHERE } from '../models.js';
 import { Dino } from '../dinos.js';
-import { makeFern, makePalm, makeConifer, makeRock, makeBalloon, makePresent, makeCake, makeBanner, makeGlow, makeBush, bake } from '../scenery.js';
+import { makeFern, makePalm, makeConifer, makeBalloon, makePresent, makeCake, makeBanner, makeGlow, makeTablecloth, makeFlagPole, makePartyHat, makeFlowerBush, bake } from '../scenery.js';
 import { rng, place, ground, circleClamp, scatter, boulderRing, tufts, skyLife } from './util.js';
 
 const R = 14.5;
@@ -19,14 +18,23 @@ export function buildParty(game) {
 
   const decor = new THREE.Group();
   boulderRing(decor, rand, R + 0.5, 0x9aa3ad, 42);
+  // every third tree is grown (the dice!) but not planted: this place has many guests to draw
+  let trees = 0;
+  const plant = (tree, x, z) => {
+    const rot = rand() * 6;
+    if (++trees % 3) place(decor, tree, x, z, { rot });
+  };
   const far = (x, z) => z > 4 || Math.hypot(x, z) < R + 2;
-  scatter(rand, 12, R + 2.5, R + 16, (x, z) => place(decor, makePalm(rand, 4 + rand() * 2), x, z, { rot: rand() * 6 }), far);
-  scatter(rand, 12, R + 3, R + 20, (x, z) => place(decor, makeConifer(rand, 5 + rand() * 4), x, z, { rot: rand() * 6 }), far);
+  scatter(rand, 12, R + 2.5, R + 16, (x, z) => plant(makePalm(rand, 4 + rand() * 2), x, z), far);
+  scatter(rand, 12, R + 3, R + 20, (x, z) => plant(makeConifer(rand, 5 + rand() * 4), x, z), far);
   scatter(rand, 20, 3, R, (x, z) => place(decor, makeFern(rand, 1 + rand() * 0.5), x, z, { rot: rand() * 6 }), (x, z) => Math.hypot(x, z + 4.5) < 5 || z > 7);
-  g.add(bake(decor));
+  for (const sx of [-1, 1]) {
+    place(decor, makeFlagPole(sx < 0 ? 0xff5fae : 0x6ad7ff, 6.6), sx * 9, -8.5, { rot: sx < 0 ? Math.PI : 0 });
+    place(decor, makeFlowerBush(sx < 0 ? 0xffd75a : 0xff9fd0), sx * 9.3, -9.6, { scale: 1.1 });
+  }
+  place(decor, makeTablecloth(), 0, -4.5);
 
-  // bunting strung across the back, and a pair of big posts
-  for (const sx of [-1, 1]) add(g, CYL, 0x7a5230, [sx * 9, 3.2, -8.5], [0.2, 6.4, 0.2]);
+  // bunting strung across the back, between two flag poles
   const bunt = makeBanner([0xff5fae, 0xffd23f, 0x6ad7ff, 0x7be37a], 14, 18);
   bunt.position.set(0, 6.1, -8.5);
   g.add(bunt);
@@ -36,14 +44,6 @@ export function buildParty(game) {
 
   // the party table with the cake
   const tablePos = new THREE.Vector3(0, 0, -4.5);
-  const table = new THREE.Group();
-  add(table, CYL, 0xaaa097, [0, 0.45, 0], [1.9, 0.9, 1.9]);
-  add(table, CYL, 0xff7aa8, [0, 0.92, 0], [2.4, 0.06, 2.4]);
-  for (let i = 0; i < 18; i++) {
-    const a = (i / 18) * Math.PI * 2;
-    ball(table, 0xffffff, [Math.cos(a) * 2.4, 0.9, Math.sin(a) * 2.4], 0.09);
-  }
-  place(g, table, tablePos.x, tablePos.z);
   block(tablePos.x, tablePos.z, 2.6);
   const cake = makeCake();
   cake.position.set(0, 0.95, -4.5);
@@ -63,11 +63,8 @@ export function buildParty(game) {
   g.add(honoree.root);
   game.addCritter(honoree);
   block(-6, -7, 2.0);
-  const hat = new THREE.Group();
-  add(hat, CONE, 0xff5fae, [0, 0.3, 0], [0.22, 0.6, 0.22]);
-  add(hat, CYL, 0xffe35a, [0, 0.05, 0], [0.23, 0.05, 0.23]);
-  ball(hat, 0xffffff, [0, 0.62, 0], 0.07);
-  hat.position.set(0, 0.28, 0.0);
+  const hat = makePartyHat('hatRed', 0.95);
+  hat.position.set(0, 0.28, 0);
   honoree.rig.head.add(hat);
 
   // guests
@@ -98,14 +95,15 @@ export function buildParty(game) {
     place(g, p, x, z, { rot: i });
     for (let k = 0; k < 3; k++) {
       const f = makeFern(rand, 0.7);
-      f.position.set(x + Math.cos(k * 2.1 + i) * 0.8, 0, z + Math.sin(k * 2.1 + i) * 0.8);
-      g.add(f);
+      place(decor, f, x + Math.cos(k * 2.1 + i) * 0.8, z + Math.sin(k * 2.1 + i) * 0.8);
     }
     const gl = makeGlow(0xfff1a8, 2.6);
     gl.position.set(x, 0.7, z);
     g.add(gl);
     return { group: p, glow: gl, pos: new THREE.Vector3(x, 0, z), taken: false };
   });
+
+  g.add(bake(decor, { cast: 15.8 }));
 
   const sky = skyLife(game, g, rand, { flyers: 2 });
   const update = (dt, t) => {
@@ -118,6 +116,8 @@ export function buildParty(game) {
     presents.forEach((p, i) => {
       if (!p.taken) p.glow.material.opacity = 0.7 + Math.sin(t * 4 + i) * 0.2;
     });
+    bunt.rotation.x = Math.sin(t * 1.3) * 0.12;
+    bunt2.rotation.x = Math.sin(t * 1.3 + 1) * 0.12;
     if (glow.visible) glow.material.opacity = 0.65 + Math.sin(t * 9) * 0.15;
     for (const f of flames) if (f.visible) {
       f.userData.flame[0].scale.y = 0.45 * (1 + Math.sin(t * 12 + f.position.x * 9) * 0.15);
