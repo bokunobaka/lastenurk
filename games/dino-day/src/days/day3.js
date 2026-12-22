@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, visitors, carry, putDown } from './party.js';
 import { makeLeafBundle, makeBerry, makeMushroom } from '../scenery.js';
 
 const SOUPS = [0xff8fb0, 0xffc857, 0x9be37a, 0xc9a6ff, 0x6ad7ff, 0xff9a4d];
@@ -46,6 +47,7 @@ export default {
             m.position.y = 0.55 + k * 1.2;
             m.scale.setScalar(Math.max(0.01, d.scale * (1 - k * k)));
           }, () => (m.visible = false));
+          carry(game, m, 0.42);
           this.found.push(d);
           say(t('d3.found', { x: t(d.name) }));
           game.addProgress('gather');
@@ -83,6 +85,7 @@ export default {
   // the ingredients tumble into the pot
   dropIn(game) {
     const a = game.area;
+    putDown(game);
     this.found.forEach((d, i) => {
       const m = d.make();
       m.scale.setScalar(d.scale * 0.8);
@@ -106,7 +109,7 @@ export default {
     const a = game.area;
     if (!game.step) return;
     if (game.step.id === 'gather') {
-      sfx.nope();
+      oops(game);
       say(t('d3.needFirst'));
       return;
     }
@@ -128,7 +131,7 @@ export default {
   cook(game) {
     const a = game.area;
     if (!game.step || game.step.id !== 'cook') {
-      sfx.nope();
+      oops(game);
       say(game.step && game.step.id === 'serve' ? t('d3.alreadyCooked') : t('d3.cookEarly'));
       return;
     }
@@ -197,7 +200,11 @@ export default {
     sfx.fanfare();
     say(t('d3.yummy'));
     game.confettiAt(a.island.pos, 3.5);
-    game.after(5.0, () => {
+    // the smell brings hungry friends
+    const { x, z } = a.island.pos;
+    visitors(game, [['tri', x - 3.4, z + 1.6], ['anky', x + 3.4, z + 1.6, 1.3], ['para', x + 2.2, z + 3.4, 1.9]], a.island.pos, { then: 'eat' });
+    game.after(4.6, () => game.hearts.emit(x, 2.4, z, 16, { speed: 1.6, up: 1.6, life: 1.8, colors: [0xff5fae, 0xff8fc7, 0xffffff] }));
+    game.after(6.4, () => {
       game.player.userData.cheering = false;
       game.finishDay(t('d3.end'));
     });

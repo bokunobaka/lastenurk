@@ -3,8 +3,8 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, visitors } from './party.js';
 import { makeBone, makeSkull, makeRibs } from '../scenery.js';
-import { Dino } from '../dinos.js';
 
 const DIRT = 0x9b7a50;
 const IVORY = 0xfff3d6;
@@ -72,7 +72,7 @@ export default {
       pos: a.standPos, hitRadius: 2.6, reach: 3.8, hitY: 0.6,
       run: () => {
         if (!game.step || game.step.id !== 'build') {
-          sfx.nope();
+          oops(game);
           say(t('d6.standEarly'));
           return;
         }
@@ -154,19 +154,10 @@ export default {
     game.target = null;
     game.player.userData.cheering = true;
     game.confettiAt(a.standPos, 5);
-    // little visitors come to see the skeleton
-    [['tri', -5, 2], ['steg', 5, 2], ['raptor', 0, 3.5]].forEach(([sp, x, z], i) => {
-      const c = new Dino(sp, 1.5);
-      c.root.position.set(x * 2.2, 0, 14);
-      c.heading = Math.PI;
-      a.group.add(c.root);
-      game.addCritter(c);
-      this.guests.push(c);
-      game.after(i * 0.4, () => c.goTo(x, z, { speed: 5, onArrive: () => {
-        c.heading = Math.atan2(a.standPos.x - c.root.position.x, a.standPos.z - c.root.position.z);
-        c.play('dance');
-      } }));
-    });
+    // she steps back to look at it from the front, little visitors come to see
+    game.after(0.8, () => game.walkTo(a.standPos.x + 2.6, a.standPos.z + 4.6, 0.1, null, () => game.faceToward(a.standPos)));
+    // they gather round the skeleton
+    this.guests = visitors(game, [['tri', -5, 2], ['steg', 5, 2], ['raptor', 0, 3.5]], a.standPos);
     game.after(8, () => {
       game.player.userData.cheering = false;
       game.finishDay(t('d6.end'));

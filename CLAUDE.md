@@ -15,8 +15,8 @@ See README.md for layout and commands.
 - Frida book: `web/story.js`, entry `web/v2.html` = live 3D (see "3D Frida book"); v1 classic `web/index.html` uses the drawings in `web/scenes.js`,
   which also holds `SCENE_KIT` for all the other Frida books.
   Cast: Frida (pink/purple/yellow, crown with 3 jewels, long brown hair), Mia, Lenna, Eliise, Kertu, and the dragon.
-- Dino book: `web/dino-story.js` + `web/dino-scenes.js`, entry `web/dino.html`, assets in `web/dino/`.
-  Cast: Rex (T-rex), Tipi (triceratops), Stella (stegosaurus), Anki (ankylosaurus), Pteri (pteranodon), Bruuno (brachiosaurus).
+- Dino book "Väikese Rexi päev": `web/dino.html` + `web/dino-story.js`, 3D since Dec 2026 (see the 3D Rex books below); the old SVG drawings are in
+  git history (`books/web/dino-scenes.js`). Cast: Rex (T-rex), Tipi (triceratops), Stella (stegosaurus), Anki (ankylosaurus), Pteri (pteranodon), Bruuno (brachiosaurus).
 - Zoo book: `web/zoo-story.js` + `web/zoo-scenes.js`, entry `web/zoo.html`, assets in `web/zoo/`.
   Frida with Ema (queen), Isa (king, beard) and little brother Uku (~3); drawn with `princess()`
   (`outfit: "prince"`, `shorts`, `beard`, `jewels` = big crown). Lion is look-only; goats, rabbits, pony, tortoise are petted.
@@ -32,16 +32,17 @@ See README.md for layout and commands.
 - Tooth book: `web/tooth.html`, `tooth-story.js`, `tooth-scenes.js`, assets `web/tooth/`, out name `frida-ja-logisev-hammas`.
   Hambahaldjas (tooth fairy), mouse, tiled stove, tooth box, coin, mirror and close-up bubbles live in `tooth-scenes.js`;
   `SCENE_KIT` faces gained mouths `grin`, `wobble`, `gap`, `newtooth` and a `cheek` arm pose.
-- 3D Rex books: "Rexi sünnipäev" (`web/party.html`, `party-story.js`, out name `rexi-sunnipaev`) and "Rexi uus hammas"
+- 3D Rex books: "Väikese Rexi päev" (`web/dino.html`, out name `rexi-paev`), "Rexi sünnipäev" (`web/party.html`, `party-story.js`, out name `rexi-sunnipaev`) and "Rexi uus hammas"
   (`web/newtooth.html`, `newtooth-story.js`, out name `rexi-uus-hammas`), style `stage3d.css`. The pictures are live three.js scenes.
-  Both books share one cast, one set of props and one script, `web/rex3d/rex3d.js`: a BUILT file that is committed (so `file://` and CI
-  need no build); `STORY.stage3d` says which book's pages it shows. Improving a model changes every Rex book, so check them all.
+  All three share one cast, one set of props and one script, `web/rex3d/rex3d.js`: a BUILT file that is committed (so `file://` and CI
+  need no build); `STORY.stage3d` says which pages it shows. Improving a model changes every Rex book, so check them all.
   Source in `books/rex3d/`: `blender/` (kit.py = soft shapes from distance functions, dinos.py = six dinosaurs and the mouse with bones,
   props.py), `models.glb` (packed), `src/` (stage.js = renderer, lights, taps, `Page` helpers; dino.js = animator, amounts like
   `sleep`/`dance`/`cheer`/`worry`/`wow` 0..1, Rex's front teeth `teeth`/`wobble` L and R; common.js = cave, walking; party.js and
-  newtooth.js = one function per page).
+  newtooth.js and day.js = one function per page; `STORY.stage3d` is party, newtooth or day).
+  common.js also has `feed()` (Rex eats what is tapped), `stick()` (fix a thing to a bone), `lake()`; day.js has the ride down Bruuno, `slide()`.
   After changing `src/`: `npm run build`; after changing models: `npm run models && npm run build` (needs Blender, ~30 s), in `books/rex3d/`.
-  All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
+  All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth|dino|party node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
   (`TIMES=`); dev: `STAGE3D.skip(t)`, `?fast=3`. Pages have `camera: false`; a sticker's 5th value = seconds when it pops.
   `blender -b -P blender/preview.py -- <out dir> rex tipi` renders the cast with Cycles (`LOOK=x,y,z,tx,ty,tz` close-up; CUDA works here, OptiX does not).
 - 3D Frida book: `web/frida3d/frida3d.js` is a BUILT, committed file (14 MB, mostly models). Source in `books/frida3d/`, same pipeline as rex3d
@@ -71,6 +72,12 @@ See README.md for layout and commands.
 ## Games (`games/`)
 - Vite + three.js, `base: './'`, own offline service worker. Imported with history from the old
   `bokunobaka/princess-day` and `bokunobaka/dino-day` repos, which still publish their own Pages sites.
+- Dinopäev (`games/dino-day/`) was redone in Dec 2026 with Blender models shared with the 3D Rex books: `src/assets/cast.glb`
+  (book cast + raptor, para, spino, pachy, plesio, ichthyo, turtle from `books/rex3d/blender/friends.py`) and `world.glb` (props,
+  `gameprops.py`); rebuild with `npm run game:cast` / `game:world` in `books/rex3d/` after changing the book models too. Jump, roar,
+  toys and the hidden mouse are in `src/play.js`; light and sky in `src/world.js`. Spoken lines are recorded clips found by a hash
+  of the text: do not change them; new fun is wordless. `npm run playthrough` plays all 16 days by itself (run it after any change),
+  `npm run shots` = pictures and drawing cost (budget 350k triangles, 220 calls), `/gallery.html` = every dinosaur, skin and hat.
 - Known nit: Printsessi päev title says "Kümme kuninglikku päeva" but the game has 16 days.
 - Robot Piiks (`games/robot-piiks/`): 2D puzzle game (plain Vite, no three.js). Arrow cards -> robot drives to the battery.
   Art is hand-drawn SVG in `src/art.js`; levels in `src/levels.js` (map letters, slots = solver's minimum + `slack`).

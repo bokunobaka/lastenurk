@@ -1,7 +1,7 @@
 // Day 3: the stone kitchen. A big stone table with the stew pot, a fire pit, and ingredient patches around.
 import * as THREE from 'three';
-import { mat, add, ball, CYL, CONE, SPHERE } from '../models.js';
-import { makeFern, makePalm, makeConifer, makeBush, makeMushroom, makeRock, makeStonePot, makeCampfire, makeBowl, makeGlow, makeLeafBundle, bake } from '../scenery.js';
+import { add, ball, CYL } from '../models.js';
+import { makeFern, makePalm, makeConifer, makeBush, makeStonePot, makeCampfire, makeBowl, makeGlow, makeTable, makeStump, makeOven, makeShelf, makeFlagPole, makeBanner, makeBasket, makeTreat, bake } from '../scenery.js';
 import { rng, place, ground, circleClamp, scatter, boulderRing, tufts, skyLife } from './util.js';
 
 const R = 14;
@@ -20,15 +20,32 @@ export function buildKitchen(game) {
   const far = (x, z) => z > 3 || Math.hypot(x, z) < R + 2;
   scatter(rand, 12, R + 2.5, R + 16, (x, z) => place(decor, makePalm(rand, 4 + rand() * 2), x, z, { rot: rand() * 6 }), far);
   scatter(rand, 12, R + 3, R + 20, (x, z) => place(decor, makeConifer(rand, 5 + rand() * 4), x, z, { rot: rand() * 6 }), far);
-  scatter(rand, 18, 3, R, (x, z) => place(decor, makeFern(rand, 1 + rand() * 0.5), x, z, { rot: rand() * 6 }), (x, z) => Math.hypot(x, z + 3) < 4.2 || Math.hypot(x - 6.5, z + 7) < 3 || z > 7 || Math.hypot(x + 8, z - 3) < 2.2 || Math.hypot(x - 9, z - 4) < 2.2 || Math.hypot(x + 4, z + 9) < 2.2);
-  g.add(bake(decor));
+  scatter(rand, 18, 3, R, (x, z) => {
+    const f = makeFern(rand, 1 + rand() * 0.5);
+    const rot = rand() * 6;
+    if (z > -9.5 || Math.abs(x) > 7.5) place(decor, f, x, z, { rot }); // the oven stands there
+  }, (x, z) => Math.hypot(x, z + 3) < 4.2 || Math.hypot(x - 6.5, z + 7) < 3 || z > 7 || Math.hypot(x + 8, z - 3) < 2.2 || Math.hypot(x - 9, z - 4) < 2.2 || Math.hypot(x + 4, z + 9) < 2.2);
+
+  // the big clay oven with its shelves
+  place(decor, makeOven(), 0.6, -12.6, { scale: 1.25 });
+  block(0.6, -12.6, 2.7);
+  place(decor, makeShelf(), -4.6, -12.7, { rot: 0.3, scale: 1.15 });
+  place(decor, makeShelf(), 5.4, -12.4, { rot: -0.35, scale: 1.15 });
+  block(-4.6, -12.7, 1.6);
+  block(5.4, -12.4, 1.6);
+  for (const sx of [-1, 1]) place(decor, makeFlagPole(sx < 0 ? 0xff9a4d : 0x7be37a, 6), sx * 7.6, -12.2, { rot: sx < 0 ? Math.PI : 0 });
+  place(decor, makeBanner([0xffd23f, 0xff8a5c, 0xffffff, 0x7be37a], 18, 15), 0.0, -12.2, { y: 5.9 });
+  // a basket of good things
+  place(decor, makeBasket(1.3), 3.7, -10.2, { rot: 0.4 });
+  [['carrot', -0.2, 0.05], ['broccoli', 0.2, -0.05], ['apple', 0, 0.22]].forEach(([n, x, z]) => place(decor, makeTreat(n), 3.7 + x, -10.2 + z, { y: 0.62 }));
+  block(3.7, -10.2, 0.8);
+  const hearth = makeGlow(0xff8a35, 4.6);
+  hearth.position.set(0.6, 1.5, -10.9);
+  g.add(hearth);
 
   // the stone table with the pot
   const island = { pos: new THREE.Vector3(0, 0, -3), top: 1.0 };
-  const table = new THREE.Group();
-  add(table, CYL, mat(0xaaa097), [0, 0.5, 0], [2.4, 1.0, 2.4]);
-  add(table, CYL, mat(0xc4baa9), [0, 1.0, 0], [2.5, 0.08, 2.5]);
-  place(g, table, 0, -3);
+  place(decor, makeTable(), 0, -3);
   block(0, -3, 2.45);
   const pot = makeStonePot();
   pot.position.set(0, island.top - 0.5, -3);
@@ -54,13 +71,13 @@ export function buildKitchen(game) {
   // ingredient patches
   const spots = { fern: new THREE.Vector3(-8, 0, 3), berry: new THREE.Vector3(9, 0, 4), mushroom: new THREE.Vector3(-4, 0, -9) };
   const stumpAt = (v) => {
-    const s = add(g, CYL, 0x9b6b43, [v.x, 0.25, v.z], [0.7, 0.5, 0.7]);
-    add(g, CYL, 0xd9b27a, [v.x, 0.51, v.z], [0.66, 0.02, 0.66]).castShadow = false;
+    place(decor, makeStump(), v.x, v.z);
     block(v.x, v.z, 0.7);
   };
   Object.values(spots).forEach(stumpAt);
-  place(g, makeBush(0x5b6bff, rand), 11.5, 6, { scale: 1.2 });
-  place(g, makeBush(0xff4d6d, rand), 7, 6.5, { scale: 1.1 });
+  place(decor, makeBush(0x5b6bff, rand), 11.5, 6, { scale: 1.2 });
+  place(decor, makeBush(0xff4d6d, rand), 7, 6.5, { scale: 1.1 });
+  g.add(bake(decor));
 
   // bowls (shown after cooking)
   const bowls = [];
@@ -78,8 +95,15 @@ export function buildKitchen(game) {
   }
 
   const sky = skyLife(game, g, rand, { flyers: 2 });
+  let puff = 0;
   const update = (dt, t) => {
     sky(dt, t);
+    hearth.material.opacity = 0.6 + Math.sin(t * 8) * 0.1 + Math.sin(t * 13) * 0.06;
+    puff -= dt;
+    if (puff <= 0) {
+      puff = 0.16;
+      game.sparkles.emit(1.4, 6, -13.1, 1, { speed: 0.25, up: 1.1, life: 1.8, colors: [0xffffff, 0xffe9d0], spread: 0.15 });
+    }
     if (fire.visible) {
       const fl = fire.userData.flame;
       fl[0].scale.y = 0.9 * (1 + Math.sin(t * 11) * 0.12);

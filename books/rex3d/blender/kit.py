@@ -1,4 +1,4 @@
-"""Toy-modelling kit for the 3D party book (runs inside Blender).
+"""Toy-modelling kit for the 3D Rex books (runs inside Blender).
 
 Shapes are signed distance functions, blended together softly and turned into meshes with OpenVDB, so everything
 looks like one family of rounded vinyl toys. Coordinates here are the book's (three.js) ones: x right, y up,
@@ -20,6 +20,38 @@ def hexc(h):
     h = h.lstrip("#")
     c = np.array([int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)], dtype=F)
     return np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4).astype(F)
+
+
+# ---------------------------------------------------------------- recolouring in the Dino day game (the books leave this off)
+# ZONES = {"#hex" or "paint:#hex": (channel, amount)}: which palette colour (0 main, 1 dark, 2 belly) a colour belongs to and
+# how strongly it follows it. While it is set, meshes also carry `_ZONE` = main, dark, belly, shade.
+ZONES = None
+DETAIL = 1.0  # < 1: balls, tubes and eyelids get fewer sides
+VOX = 1.0  # < 1: skins are sampled finer
+
+
+def zones(main, dark, belly, tints=None):
+    """palette and its related tints {"#hex": "main" | "dark" | "belly"} -> ZONES. A key like "tube:#hex" is only for that kind of piece."""
+    pal = {"main": (0, main), "dark": (1, dark), "belly": (2, belly)}
+    lum = lambda h: float(hexc(h) @ V(0.2126, 0.7152, 0.0722))
+    out = {h: (i, 1.0) for i, h in reversed(pal.values())}
+    for key, zone in (tints or {}).items():
+        i, ref = pal[zone]
+        a, b = lum(key.split(":")[-1]), lum(ref)
+        out[key] = (i, a / b if a < b else (1 - a) / max(1 - b, 1e-3))  # a darker shade, or the colour mixed with white
+    return out
+
+
+def zone(color, kind):
+    z = np.zeros(3, dtype=F)
+    hit = ZONES and (ZONES.get(f"{kind}:{color}") or ZONES.get(color))
+    if hit:
+        z[hit[0]] = hit[1]
+    return z
+
+
+def sides(n, least=6):
+    return n if DETAIL == 1 else max(least, round(n * DETAIL))
 
 
 def rot(rx=0, ry=0, rz=0):
@@ -130,8 +162,9 @@ class Skin:
     """A soft union of parts. Every part belongs to a bone; colours are painted afterwards by functions."""
 
     def __init__(self, color, k=0.12, vox=0.026, wsoft=0.05):
-        self.color, self.k, self.vox, self.wsoft = hexc(color), k, vox, wsoft
+        self.color, self.k, self.vox, self.wsoft = hexc(color), k, vox * VOX, wsoft
         self.parts, self.paints, self.cuts, self.wfix = [], [], [], []
+        self.zone, self.pzones = zone(color, "skin"), []
 
     def add(self, f, bone=None, k=None):
         self.parts.append((f, bone, self.k if k is None else k))
@@ -140,6 +173,7 @@ class Skin:
     def paint(self, color, mask):
         """mask(p) -> 0..1"""
         self.paints.append((hexc(color), mask))
+        self.pzones.append(zone(color, "paint"))
         return self
 
     def blob(self, color, f, soft=0.03):
@@ -169,6 +203,17 @@ class Skin:
                 m = (1 - step(0.0, 0.014, f(p)))[:, None]
                 c = c * (1 - m) + col * m
         return c
+
+    def zones(self, p):
+        """how much of each palette colour is left at p, through the same coats of paint as colors()"""
+        z = np.tile(self.zone, (len(p), 1))
+        for (_, mask), pz in zip(self.paints, self.pzones):
+            m = mask(p)[:, None]
+            z = z * (1 - m) + pz * m
+        for f, _, col in self.cuts:
+            if col is not None:
+                z = z * step(0.0, 0.014, f(p))[:, None]
+        return z
 
     def weights(self, p):
         bones = [b for b in dict.fromkeys(b for _, b, _ in self.parts) if b]
@@ -235,10 +280,16 @@ class Toy:
     """Collects pieces (vertices, faces, colour, bone weights, gloss) and makes one object out of them."""
 
     def __init__(self, name):
-        self.name, self.pieces = name, []
+        self.name, self.pieces, self.zones = name, [], []
 
-    def _put(self, pts, faces, col, w, gloss, n):
+    def _put(self, pts, faces, col, w, gloss, n, zone=None):
+        """zone: (N, 3) or (3,) palette amounts, or (N, 4) with the shade"""
         self.pieces.append((pts, faces, col, w, gloss, n))
+        z = np.zeros((len(pts), 4), dtype=F)
+        z[:, 3] = 1
+        if zone is not None:
+            z[:, :np.shape(zone)[-1]] = zone
+        self.zones.append(z)
 
     def skin(self, s, lo=None, hi=None, adapt=0.0, ao=True, size=4.0):
         if lo is None:
@@ -246,10 +297,13 @@ class Toy:
         pts, faces = mesh_sdf(s.d, lo, hi, s.vox, adapt)
         n = grad(s.d, pts)
         col = s.colors(pts)
+        shade = np.ones((len(pts), 1), dtype=F)
         if ao:
             a = s.occlusion(pts, n)[:, None]
-            col = col * (a + (1 - a) * np.array([0.42, 0.25, 0.3], dtype=F) * 0.6)
-        self._put(pts, faces, col, s.weights(pts), 0, n)
+            dim = a + (1 - a) * np.array([0.42, 0.25, 0.3], dtype=F) * 0.6
+            col = col * dim
+            shade = dim.mean(1, keepdims=True)
+        self._put(pts, faces, col, s.weights(pts), 0, n, np.hstack([s.zones(pts), shade]) if ZONES else None)
         return self
 
     def shape(self, f, color, bone=None, vox=0.02, gloss=0, adapt=0.3, lo=None, hi=None, size=4.0, paint=None, near=None):
@@ -260,17 +314,19 @@ class Toy:
         elif lo is None:
             lo, hi = bounds(f, size)
         pts, faces = mesh_sdf(f, lo, hi, vox, adapt)
-        col = np.tile(hexc(color), (len(pts), 1))
+        col, z = np.tile(hexc(color), (len(pts), 1)), np.tile(zone(color, "shape"), (len(pts), 1))
         for c2, mask in paint or []:
             m = mask(pts)[:, None]
             col = col * (1 - m) + hexc(c2) * m
-        self._put(pts, faces, col, {bone: np.ones(len(pts), dtype=F)} if bone else None, gloss, grad(f, pts))
+            z = z * (1 - m) + zone(c2, "paint") * m
+        self._put(pts, faces, col, {bone: np.ones(len(pts), dtype=F)} if bone else None, gloss, grad(f, pts), z)
         return self
 
     def ball(self, c, r, color, bone=None, gloss=0, R=None, seg=20):
         """ellipsoid as a plain UV sphere: light, for eyes, nails, spots, berries"""
         r = V(*(r if hasattr(r, "__len__") else (r, r, r)))
-        rings = max(6, seg // 2)
+        seg = sides(seg, 8)
+        rings = max(4 if DETAIL < 1 else 6, seg // 2)
         pts, faces = [(0, 1, 0)], []
         for i in range(1, rings):
             a = math.pi * i / rings
@@ -288,12 +344,13 @@ class Toy:
         if R is not None:
             p, n = p @ R.T, n @ R.T
         p = p + V(*c)
-        self._put(p.astype(F), faces, np.tile(hexc(color), (len(p), 1)), {bone: np.ones(len(p), dtype=F)} if bone else None, gloss, n)
+        self._put(p.astype(F), faces, np.tile(hexc(color), (len(p), 1)), {bone: np.ones(len(p), dtype=F)} if bone else None, gloss, n, zone(color, "ball"))
         return self
 
     def dome(self, c, r, color, bone, axis_deg, span=90, seg=22, rings=8):
         """eyelid: a spherical cap whose axis leans back from +z by axis_deg (90 = straight up)"""
         a = math.radians(axis_deg)
+        seg, rings = sides(seg), sides(rings, 5)
         R = rot(rx=90 - axis_deg)  # +y axis -> (0, sin a, cos a)
         pts, faces = [(0, 1, 0)], []
         for i in range(1, rings + 1):
@@ -306,12 +363,13 @@ class Toy:
                 faces.append((ix(i, j), ix(i, j + 1), ix(i + 1, j + 1), ix(i + 1, j)))
         u = np.array(pts, dtype=F) @ R.T
         p = u * r + V(*c)
-        self._put(p.astype(F), faces, np.tile(hexc(color), (len(p), 1)), {bone: np.ones(len(p), dtype=F)}, 0, u)
+        self._put(p.astype(F), faces, np.tile(hexc(color), (len(p), 1)), {bone: np.ones(len(p), dtype=F)}, 0, u, zone(color, "dome"))
         return self
 
     def tube(self, path, r, color, bone=None, seg=10, r1=None, gloss=0):
         """round tube along points"""
         P = np.array(path, dtype=F)
+        seg = sides(seg, min(seg, 5))
         r1 = r if r1 is None else r1
         pts, nor, faces = [], [], []
         T = np.gradient(P, axis=0)
@@ -332,7 +390,7 @@ class Toy:
         faces.append(tuple(range(seg))[::-1])
         faces.append(tuple(range(len(pts) - seg, len(pts))))
         pts = np.array(pts, dtype=F)
-        self._put(pts, faces, np.tile(hexc(color), (len(pts), 1)), {bone: np.ones(len(pts), dtype=F)} if bone else None, gloss, np.array(nor, dtype=F))
+        self._put(pts, faces, np.tile(hexc(color), (len(pts), 1)), {bone: np.ones(len(pts), dtype=F)} if bone else None, gloss, np.array(nor, dtype=F), zone(color, "tube"))
         return self
 
     def build(self, bones=None):
@@ -363,6 +421,9 @@ class Toy:
         me.polygons.foreach_set("use_smooth", [True] * len(me.polygons))
         col = me.color_attributes.new("Color", "FLOAT_COLOR", "POINT")
         col.data.foreach_set("color", np.concatenate([np.clip(C, 0, 1), np.ones((len(C), 1), dtype=F)], 1).ravel())
+        if ZONES:
+            me.attributes.new("_ZONE", "FLOAT_COLOR", "POINT").data.foreach_set("color", np.concatenate(self.zones).astype(F).ravel())
+            col = me.color_attributes["Color"]
         me.color_attributes.active_color = col
         me.update()
         me.normals_split_custom_set_from_vertices([tuple(map(float, v)) for v in Nb])

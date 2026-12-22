@@ -1,0 +1,16 @@
+{
+  "rex": {"main": "#6fcb5c", "dark": "#3f9a3f", "belly": "#fff0b0", "height": 2.278, "hat": [0.17, 0.73, 0.1, -0.3, 1]},
+  "tipi": {"main": "#6fbdf0", "dark": "#ff9fc8", "belly": "#dcf1ff", "height": 1.909, "hat": [0, 0.4, 0.2, 0, 0.85]},
+  "stella": {"main": "#b295f0", "dark": "#ff86b8", "belly": "#efe6ff", "height": 1.657, "hat": [0.1, 0.42, 0.14, -0.25, 0.9]},
+  "anki": {"main": "#ffae55", "dark": "#dd8a35", "belly": "#ffe6c4", "height": 1.096, "hat": [0, 0.4, 0.2, 0, 0.9]},
+  "pteri": {"main": "#ff93c1", "dark": "#ff5f9c", "belly": "#ffe6f1", "height": 1.561, "hat": [0.05, 0.45, 0.04, -0.15, 0.7]},
+  "bruuno": {"main": "#ffce5c", "dark": "#efa232", "belly": "#fff3cc", "height": 4.932, "hat": [0.3, 0.66, 0.16, -0.35, 1.5]},
+  "mouse": {"main": "#b59c8c", "dark": "#ffb3c1", "belly": "#f6e9dc", "height": 0.814, "hat": [0, 0.27, 0, 0, 0.4]},
+  "raptor": {"main": "#ff8264", "dark": "#5a4fa3", "belly": "#ffe8cc", "height": 2.36, "hat": [0.15, 0.58, 0.1, -0.3, 0.7]},
+  "para": {"main": "#ffd550", "dark": "#ec5c80", "belly": "#fff6d2", "height": 2.579, "hat": [0.16, 0.62, 0.14, -0.35, 0.8]},
+  "spino": {"main": "#45c2b8", "dark": "#ff8458", "belly": "#dcf8ee", "height": 2.625, "hat": [0.17, 0.6, 0.1, -0.3, 0.8]},
+  "pachy": {"main": "#ea86cb", "dark": "#ffcb52", "belly": "#ffe9f6", "height": 2.283, "hat": [0, 0.98, -0.12, 0, 0.8]},
+  "plesio": {"main": "#58d3d6", "dark": "#2b93bd", "belly": "#e4fbf4", "height": 2.05, "hat": [0, 0.45, 0.06, 0, 0.7]},
+  "ichthyo": {"main": "#5b98f2", "dark": "#ffd04a", "belly": "#eef6ff", "height": 1.391, "hat": [0, 0.4, 0.12, 0, 0.85]},
+  "turtle": {"main": "#93d47c", "dark": "#c98a4f", "belly": "#fbf5cf", "height": 1.11, "hat": [0, 0.42, 0.04, 0, 0.75]}
+}

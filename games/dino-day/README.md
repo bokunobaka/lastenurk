@@ -11,7 +11,7 @@ quests are shown as pictures, friends speak their lines, and nothing can be lost
 **Play it:** https://bokunobaka.github.io/dino-day/ (published by GitHub Pages; every push to `main`
 rebuilds and redeploys it via `.github/workflows/pages.yml`, about a minute).
 
-Everything is drawn in code (no model or image downloads), so it loads instantly.
+The dinosaurs and the scenery are Blender models shared with the 3D Rex books (`../../books/rex3d/blender`), about 2 MB in all.
 Progress (finished days, colours and hats, eggs, pet, sound setting) is kept in localStorage.
 
 ## How to move
@@ -80,14 +80,32 @@ Days unlock in order; finished days can be replayed from the title screen or the
 Dev shortcuts: `?day=3` starts a day directly (`101` pterodactyl flight, `102` stomp party), `?unlock` unlocks all days,
 `?area=jungle` previews a place. `/gallery.html` (dev server only) shows every dinosaur and hat.
 
+Robot checks (they start their own server and use the Playwright in `../../books/`; output goes to `out/`):
+`npm run playthrough` plays all 16 days, both mini-games and every valley station and exits with 1 when something is broken
+or cannot be reached (`-- --days 3,8` some days, `--real 3` with real mouse taps, `--headed`). `npm run shots` takes screenshots
+of every place, day and panel in three screen sizes with contact sheets, and prints triangles, draw calls and frame time per
+place (`-- --areas valley --days 1 --out before`).
+
 ## Code map
 
 - `src/game.js` core: input (tap + joystick), camera, areas, quest progress, followers, wardrobe
-- `src/dinos.js` the procedural dinosaurs: 13 species, one shared animator, the player with colours and hats
-- `src/days/` one file per day (steps + behaviour); add a day by adding a file and listing it in `index.js`
-- `src/areas/` the places: meadow, valley, cave, kitchen, volcano, dig site, jungle, sea floor...
-- `src/scenery.js` plants, rocks, eggs, nests, food, instruments... and `bake()` which merges static scenery into a few draw calls
-- `src/ui.js` HUD, title, wardrobe, tray; `src/audio.js` synthesized sounds, dino calls and music (no audio files)
+- `src/assets.js` loads `src/assets/cast.glb` (dinosaurs with bones, palettes in `cast.json`) and `world.glb` (166 props)
+- `src/dinos.js` the `Dino` friends and the player, `animator.js` poses and moods, `skins.js` 14 patterned colours, `hats.js` 12 hats
+- `src/world.js` renderer, light moods, sky and picture quality that follows the device's speed (`?quality=0..5` fixes it)
+- `src/play.js` jump / roar / dance, toys sprinkled in every place, the hidden mouse, Bruuno's slide and the valley's neighbours
+- `src/days/` one file per day (steps + behaviour), `party.js` shared finales; add a day by adding a file and listing it in `index.js`
+- `src/areas/` the places; `util.js` has the ground, water, weather and butterflies
+- `src/scenery.js` a `make...()` for every plant, rock, food, toy... and `bake()` which merges static scenery into a few draw calls
+- `src/fx.js` particles; `src/ui.js`, `icons.js` HUD, title, wardrobe, tray; `src/audio.js` synthesized sounds, dino calls and music
+
+`gallery.html` (dev server) shows every dinosaur, skin and hat: `?show=species|babies|skins|hats&mode=dance`.
+
+## Models
+
+In `books/rex3d/` (needs Blender): `npm run game:cast` after changing `blender/dinos.py` or `friends.py` (the seven dinosaurs
+only the game has), `npm run game:world` after changing `blender/props.py` or `gameprops.py`. Each writes its file into
+`src/assets/`. Recolouring uses the vertex attribute `_ZONE` (how much main, accent and belly colour a vertex has).
+Tablet budget per place, with shadows: 350,000 triangles and 220 draw calls (`npm run shots` prints it).
 
 ## Testing on a GPU (WSL2 + NVIDIA)
 

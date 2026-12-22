@@ -901,7 +901,7 @@ function dreamBed(bubbles, blanket = "#8fe3d8", extra = "") {
 }
 
 globalThis.SCENES = SCENES;
-// Drawing kit for other books (dino-scenes.js, zoo-scenes.js)
+// Drawing kit for other books (zoo-scenes.js, tooth-scenes.js ...)
 globalThis.SCENE_KIT = {
   wrap, sky, outdoor, room, sun, cloud, flower, bush, grass, sparkle, bob, hop, windowFrame,
   curtains, teddy, nightSky, dragon, DRAGON_RIDE, HEAD_TOP, NECK_PIVOT,

@@ -14,6 +14,7 @@ const defaults = () => ({
   hatched: 0,
   photos: [],            // small jpeg data urls, newest first
   best: { ride: 0, dance: 0 },
+  mice: [],              // places where the hidden mouse was found
   tutorial: false,
   controls: 'both',      // both | tap | stick
 });
@@ -26,6 +27,7 @@ export function load() {
     d.outfit = { ...defaults().outfit, ...(raw.outfit || {}) };
     d.unlocked = { skin: [...(raw.unlocked?.skin || d.unlocked.skin)], hat: [...(raw.unlocked?.hat || d.unlocked.hat)] };
     d.best = { ...defaults().best, ...(raw.best || {}) };
+    if (!Array.isArray(d.mice)) d.mice = [];
     if (!Array.isArray(d.plots) || d.plots.length !== 3) d.plots = [null, null, null];
   } catch {
     /* broken save: start fresh */

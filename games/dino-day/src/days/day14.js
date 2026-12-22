@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, visitors, fireworks, carry, putDown } from './party.js';
 
 export default {
   id: 14,
@@ -33,6 +34,7 @@ export default {
           sfx.pop();
           game.addToBag('ball');
           game.burst({ x: b.pos.x, y: 0.7, z: b.pos.z }, 12, 1, 0.3, [0xffffff, 0xffe066, 0xff8fc7]);
+          carry(game, b.group, 0.38);
           game.pickUp(b.group, 1.2);
           say(t('nums')[Math.min(game.progress, 5)]);
           game.addProgress('balls');
@@ -64,11 +66,12 @@ export default {
     const a = game.area;
     if (this.walking || this.walked) return;
     if (!game.step || game.step.id !== 'log') {
-      sfx.nope();
+      oops(game);
       say(t('d14.logEarly'));
       return;
     }
     this.walking = true;
+    putDown(game);
     game.setArrow(null);
     game.state = 'party';
     game.target = null;
@@ -138,7 +141,16 @@ export default {
     sfx.fanfare();
     say(t('d14.done'));
     game.player.userData.cheering = true;
-    game.area.tri.play('dance');
+    const { tri } = game.area;
+    tri.play('dance');
+    game.after(1.6, () => tri.gesture('spin'));
+    game.after(3.4, () => {
+      tri.gesture('flip');
+      game.player.userData.gesture('flip');
+    });
+    const p = game.player.position;
+    visitors(game, [['raptor', p.x - 2.8, p.z + 1.2, 1.6], ['para', p.x + 2.8, p.z + 1.2, 1.9]], tri.root.position);
+    fireworks(game, { x: p.x, z: p.z }, { n: 6 });
     game.confettiAt({ x: 0, z: -2 }, 5);
     game.after(7, () => {
       game.player.userData.cheering = false;

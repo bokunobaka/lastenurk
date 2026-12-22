@@ -2,9 +2,8 @@
 import * as THREE from 'three';
 import { mat, add, ball, CYL, CONE, BOX, SPHERE } from '../models.js';
 import { Dino } from '../dinos.js';
-import { makeSnowTree, makeSnowPile, makeSnowDino, makePresent, makeRock, makeGlow, makeMountains, bake } from '../scenery.js';
-import { Particles, textures } from '../fx.js';
-import { rng, place, ground, circleClamp, scatter, boulderRing } from './util.js';
+import { makeSnowTree, makeSnowPile, makeSnowDino, makePresent, makeRock, makeGlow, makeMountains, makeIgloo, makeLantern, bake } from '../scenery.js';
+import { rng, place, ground, circleClamp, scatter, boulderRing, height, regrow } from './util.js';
 
 const R = 15;
 
@@ -18,8 +17,8 @@ export function buildSnow(game) {
 
   const decor = new THREE.Group();
   boulderRing(decor, rand, R + 0.5, 0xb8c4d6, 44);
-  const far = (x, z) => z > 4 || Math.hypot(x, z) < R + 2;
-  scatter(rand, 34, R + 2, R + 20, (x, z) => place(decor, makeSnowTree(rand, 5 + rand() * 4), x, z, { rot: rand() * 6 }), far);
+  const far = (x, z) => z > 4 || Math.hypot(x, z) < R + 2 || Math.hypot(x + 10, z + 20) < 8.5;
+  scatter(rand, 32, R + 2, R + 20, (x, z) => place(decor, makeSnowTree(rand, 5 + rand() * 4), x, z, { rot: rand() * 6 }), far);
   scatter(rand, 8, 4, R - 1, (x, z) => {
     place(decor, makeSnowTree(rand, 4 + rand() * 2), x, z, { rot: rand() * 6 });
     block(x, z, 0.5);
@@ -28,9 +27,23 @@ export function buildSnow(game) {
   g.add(bake(decor));
 
   // white mountains far away
-  const mtn = makeMountains(rand, 9, 55);
-  mtn.children.forEach((m) => (m.material = mat(0xeaf3ff)));
+  const mtn = regrow(makeMountains(rand, 9, 55), 0xe4efff);
+  mtn.position.y = -6;
   g.add(mtn);
+
+  // a snow house with a warm light in the door, and a little one beside it
+  place(g, makeIgloo(2.5), -8.5, -20.5, { rot: 0.4 });
+  place(g, makeIgloo(1.6), -16.5, -19, { rot: 0.7 });
+  for (const [x, z, s] of [[-6.6, -15.9, 5], [-14.6, -15.8, 3.4]]) {
+    const gl = makeGlow(0xff8a2a, s * 0.8);
+    gl.position.set(x, height(x, z) + 1, z);
+    g.add(gl);
+  }
+  for (const [x, z] of [[-3.6, -16.6], [-11.6, -16.4]]) {
+    add(g, CYL, 0x8a5a3a, [x, 1.3, z], [0.09, 2.6, 0.09]);
+    add(g, CYL, 0x8a5a3a, [x + 0.3, 2.5, z], [0.07, 0.9, 0.07]).rotation.z = Math.PI / 2;
+    place(g, makeLantern(), x + 0.6, z, { y: 2.45 });
+  }
 
   // the building site for the snow dino
   const sitePos = new THREE.Vector3(0, 0, -5.5);
@@ -92,16 +105,7 @@ export function buildSnow(game) {
     presents.push({ group: p, pos: new THREE.Vector3(-2 + i * 2, 0, -2.2), given: false });
   }
 
-  const snow = new Particles(g, textures.snow, { max: 420, size: 0.26, additive: false });
-  let acc = 0;
   const update = (dt, t) => {
-    snow.update(dt);
-    acc += dt * 40;
-    const p = game.player.position;
-    while (acc >= 1) {
-      acc -= 1;
-      snow.emit(p.x + (Math.random() - 0.5) * 34, 14, p.z + (Math.random() - 0.5) * 28, 1, { speed: 0.5, up: -1.8, life: 8, spread: 0.1 });
-    }
     friends.forEach((c, i) => {
       if (c.mode !== 'dance') c.root.rotation.z = Math.sin(t * 28 + i) * 0.03 * (c.shiver ? 1 : 0);
     });

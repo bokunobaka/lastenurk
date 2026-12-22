@@ -2,7 +2,7 @@
 import * as THREE from 'three';
 import { mat, add, ball, CYL, CONE, SPHERE } from '../models.js';
 import { Dino } from '../dinos.js';
-import { makeCoral, makeSeaweed, makeShell, makeChest, makeRock, makeAmmonite, makeGlow, bake } from '../scenery.js';
+import { makeCoral, makeSeaweed, makeShell, makeChest, makeRock, makeAmmonite, makeGlow, makeArch, makeAnemone, makeStarfish, bake } from '../scenery.js';
 import { Particles, textures } from '../fx.js';
 import { rng, place, ground, circleClamp, scatter } from './util.js';
 
@@ -26,6 +26,17 @@ export function buildSeaFloor(game) {
     block(x, z, 0.5);
   }, (x, z) => z > 6 || Math.hypot(x, z + 8) < 3.5);
   scatter(rand, 10, 3, R, (x, z) => place(decor, makeAmmonite(), x, z, { y: 0.1, rot: rand() * 6 }), (x, z) => z > 7);
+  // the gate of an old sunken city behind the treasure, overgrown with coral
+  place(decor, makeArch(0x7fa0b4, 2.1), 0, -18.4);
+  for (const [x, z, h] of [[-10.5, -17.5, 5.6], [10.8, -17.2, 3.6], [-14.5, -13.8, 2.6], [14.6, -13.4, 5]]) {
+    add(decor, CYL, 0x9fb8c4, [x, h / 2, z], [0.75, h, 0.75]);
+    add(decor, CYL, 0xb4cad2, [x, 0.25, z], [1.15, 0.5, 1.15]);
+    add(decor, CYL, 0xb4cad2, [x, h, z], [1.1, 0.45, 1.1]);
+  }
+  [[-6.6, -16.4], [6.7, -16.2], [-5.2, -18], [5.4, -17.8]].forEach(([x, z], i) => place(decor, makeCoral(coralCols[i], rand), x, z, { scale: 2.3, rot: i }));
+  const chestWay = (x, z) => z > 7 || Math.hypot(x, z + 9) < 3.6 || [[-8, 3.5], [9, 0.5], [-3.5, -7]].some(([a, b]) => Math.hypot(x - a, z - b) < 2);
+  scatter(rand, 11, 5, R + 1, (x, z, i) => place(decor, makeAnemone([0xff8fc7, 0xffa94d, 0x9be37a, 0xb48cff][i % 4], [0xc9a6ff, 0xff7aa8, 0x5fb8c8][i % 3], 1.3 + rand() * 0.7), x, z, { rot: rand() * 6 }), chestWay);
+  scatter(rand, 9, 4, R - 1, (x, z, i) => place(decor, makeStarfish([0xff8a5c, 0xff6f94, 0xffc14d][i % 3], 1 + rand() * 0.5), x, z, { rot: rand() * 6 }), chestWay);
   g.add(bake(decor));
 
   // swaying seaweed
@@ -68,36 +79,18 @@ export function buildSeaFloor(game) {
   chestGlow.visible = false;
   g.add(chestGlow);
 
-  // light rays from the surface + rising bubbles
-  const rays = [];
-  for (let i = 0; i < 7; i++) {
-    const r = new THREE.Mesh(
-      new THREE.PlaneGeometry(2.4 + rand() * 2, 40),
-      new THREE.MeshBasicMaterial({ color: 0xbfffff, transparent: true, opacity: 0.1, depthWrite: false, blending: THREE.AdditiveBlending, side: THREE.DoubleSide, fog: false })
-    );
-    r.position.set(-18 + i * 6 + rand() * 3, 14, -18 - rand() * 14);
-    r.rotation.set(0, rand(), 0.25);
-    g.add(r);
-    rays.push(r);
-  }
-  const bubbles = new Particles(g, textures.glow, { max: 160, size: 0.5 });
-  let acc = 0;
+  // bubbles from the little diver (the light beams and the other bubbles come with the mood)
+  const bubbles = new Particles(g, textures.bubble, { max: 20, size: 0.3, additive: false });
   let trail = 0;
 
   const update = (dt, t) => {
     bubbles.update(dt);
-    acc += dt * 8;
-    while (acc >= 1) {
-      acc -= 1;
-      bubbles.emit((Math.random() - 0.5) * 36, 0.2, -16 + Math.random() * 28, 1, { speed: 0.1, up: 1.4, life: 5, colors: [0xffffff, 0xcfffff], spread: 0.2 });
-    }
     trail -= dt;
     const p = game.player.position;
     if (trail <= 0) {
       trail = 0.5;
       bubbles.emit(p.x, 1.6, p.z, 1, { speed: 0.2, up: 1.2, life: 3, colors: [0xffffff], spread: 0.3 });
     }
-    rays.forEach((r, i) => (r.material.opacity = 0.08 + Math.sin(t * 0.8 + i) * 0.04));
     weeds.forEach(({ w, ph }) => w.userData.segs.forEach((s, i) => (s.rotation.z = Math.sin(t * 1.4 + ph + i * 0.5) * 0.14)));
     shells.forEach((s, i) => {
       if (!s.opened) s.glow.material.opacity = 0.5 + Math.sin(t * 3 + i) * 0.2;

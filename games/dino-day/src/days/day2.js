@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import { sfx } from '../audio.js';
 import { say } from '../speech.js';
 import { t } from '../i18n.js';
+import { oops, greet, ring } from './party.js';
 
 export default {
   id: 2,
@@ -44,8 +45,8 @@ export default {
           sfx.boing();
           c.root.position.y = 0;
           c.play('idle');
-          c.gesture('gesture-positive');
-          game.after(1.2, () => c.play('dance'));
+          c.gesture('stretch', 1.1);
+          game.after(1.0, () => greet(game, c));
           game.hearts.emit(c.root.position.x, 1.6, c.root.position.z, 8, { speed: 0.6, up: 1.4, life: 1.6, colors: [0xff5fae, 0xff8fc7] });
           say(t('d2.greet.' + c.name));
           game.after(1.8, () => {
@@ -63,7 +64,7 @@ export default {
       run: () => {
         if (!game.step || game.step.id !== 'door') {
           say(t('d2.notYet'));
-          sfx.nope();
+          oops(game);
           return;
         }
         this.parade(game);
@@ -84,13 +85,15 @@ export default {
     game.fadeTo(() => {
       const friends = game.followers.slice();
       game.loadArea('meadow', { keep: friends, followers: true });
-      friends.forEach((c, i) => c.root.position.set(-1.5 + i * 1.5, 0, 9));
+      friends.forEach((c, i) => c.root.position.set(-2 + i * 2, 0, 8));
       game.player.userData.cheering = true;
       say(t('d2.parade'));
       sfx.fanfare();
       game.after(0.8, () => {
         game.confettiAt({ x: 0, z: 5 }, 4);
-        friends.forEach((c) => c.play('dance'));
+        // the parade goes round the sunny meadow, she walks along
+        ring(game, friends, { x: 0, z: 4 }, { r: 3.2, dur: 5.2, me: true, mode: 'marching' });
+        for (let i = 0; i < 10; i++) game.after(i * 0.5, () => sfx.scale(i % 8));
       });
       game.after(6.5, () => {
         game.player.userData.cheering = false;

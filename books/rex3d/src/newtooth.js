@@ -4,7 +4,7 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 import { Page, rand } from "./stage.js";
 import { smooth, lerp, clamp } from "./dino.js";
 import { sound } from "./sound.js";
-import { V, walk, cheerAll, cave } from "./common.js";
+import { V, walk, cheerAll, cave, brushing, shine, lamp } from "./common.js";
 
 const { sin, cos, PI, max, floor } = Math;
 const UP = V(0, 1, 0);
@@ -14,28 +14,6 @@ function looseTooth(p, rex, amount = 0.25) {
   const st = { base: amount, kick: 0 };
   p.tick((t, dt) => { st.kick = max(0, st.kick - dt * 0.9); rex.wobble.L = st.base + st.kick; });
   p.spot(rex.b.toothL, 0, -0.04, 0.03, 0.13, () => { st.kick = 1; sound.tick(); p.hearts(rex.b.toothL.getWorldPosition(V(0, 0, 0)).add(V(0, -0.45, 0)), "!", 1); });
-  return st;
-}
-
-/** the toothbrush goes to and fro between Rex's hand and his teeth (amount 0..1) */
-function brushing(p, rex) {
-  const brush = p.prop("toothbrush", 0, 0, 0, 0.92), st = { on: 1, brush };
-  const foam = [0, 1, 2, 3, 4, 5].map((i) => p.puff(0, 0, 0, 0.1, "#ffffff", 0.95));
-  const tip = V(0, 0, 0), hand = V(0, 0, 0), X = V(0, 0, 0), Y = V(0, 0, 0), Z = V(0, 0, 0), m = new THREE.Matrix4();
-  p.tick((t) => {
-    const k = st.on;
-    rex.want.open = 0.3 * k;
-    rex.b.handR.getWorldPosition(hand);
-    rex.b.head.localToWorld(tip.set(lerp(-0.56, sin(t * 7) * 0.15, k), lerp(0.0, 0.03, k), lerp(0.66, 0.86, k)));
-    Y.copy(tip).sub(hand).normalize(); // the handle points at the hand
-    Z.set(-sin(rex.group.rotation.y), 0, -cos(rex.group.rotation.y)); // the bristles look at the teeth
-    X.crossVectors(Y, Z).normalize(); Z.crossVectors(X, Y);
-    brush.quaternion.setFromRotationMatrix(m.makeBasis(X, Y, Z));
-    brush.position.copy(tip);
-    foam.forEach((f, i) => { const a = (t * 0.8 + i / 6) % 1; f.position.copy(tip).add(X.set(sin(i * 2.4) * 0.16, -0.04 - a * 0.16, 0.06)); f.scale.setScalar((0.08 + 0.1 * sin(a * PI)) * (0.3 + k)); f.material.opacity = 0.95 * k * (1 - a * a); });
-  });
-  const old = rex.extra;
-  rex.extra = (R, d, t) => { old?.(R, d, t); R("armR", -0.75 * st.on, 0, 0.25 * st.on + sin(t * 7) * 0.14 * st.on); R("armL", -0.2 * st.on); };
   return st;
 }
 
@@ -74,19 +52,8 @@ function thought(p, x, y, z, from) {
   return g;
 }
 
-/** sparkle around something small and precious */
-function shine(p, obj, dy = 0.2, size = 1.4, color = "#fff3b0", k = 1) {
-  const g = p.puff(0, 0, 0, size, color, 0.4, true);
-  g.material.depthTest = false; // the ground must not cut it in half
-  const v = V(0, 0, 0);
-  p.tick((t) => { obj.getWorldPosition(v); g.position.copy(v); g.position.y += dy; g.material.opacity = obj.visible ? (0.15 + sin(t * 2.2) * 0.07) * k : 0; });
-  return g;
-}
-
 /** the reader's own face-to-face with Rex's mouth */
 const closeUp = (p, y = 1.5) => p.cam([0.9, y + 0.35, 5.4, 0, y + 0.12, 0.4], [0.32, y + 0.1, 3.75, 0, y + 0.06, 0.4], 4.5, 32);
-
-const lamp = (p, x, y, z, k = 5) => { const l = new THREE.PointLight("#ffcf8a", k, 7, 1.6); l.position.set(x, y, z); p.add(l); return l; };
 
 export const newtooth = {
   // ------------------------------------------------------------------ 0

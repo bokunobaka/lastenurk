@@ -66,7 +66,7 @@ function tone(freq, delay, dur, { type = 'sine', vol = 0.2, glideTo = 0 } = {}) 
   osc.stop(t + dur + 0.05);
 }
 
-function noise(dur, vol, freq) {
+function noise(dur, vol, freq, delay = 0, type = 'lowpass') {
   if (!ctx || muted) return;
   const len = Math.floor(ctx.sampleRate * dur);
   const buf = ctx.createBuffer(1, len, ctx.sampleRate);
@@ -75,17 +75,115 @@ function noise(dur, vol, freq) {
   const src = ctx.createBufferSource();
   src.buffer = buf;
   const filter = ctx.createBiquadFilter();
-  filter.type = 'lowpass';
+  filter.type = type;
   filter.frequency.value = freq;
   const gain = ctx.createGain();
   gain.gain.value = vol;
   src.connect(filter);
   filter.connect(gain);
   gain.connect(master);
-  src.start();
+  src.start(ctx.currentTime + delay);
 }
 
+// a little roar: a voice that swells, wobbles and falls, through a soft filter. size 1 = a small child, 2 = a big one
+function roar(size = 1, delay = 0, vol = 0.2) {
+  if (!ctx || muted) return;
+  const t = ctx.currentTime + delay;
+  const dur = 0.55 + size * 0.2;
+  const f = 330 / size;
+  const out = ctx.createGain();
+  out.gain.setValueAtTime(0.0001, t);
+  out.gain.exponentialRampToValueAtTime(vol, t + 0.09);
+  out.gain.setValueAtTime(vol, t + dur * 0.45);
+  out.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+  const filter = ctx.createBiquadFilter();
+  filter.type = 'lowpass';
+  filter.Q.value = 3;
+  filter.frequency.setValueAtTime(500, t);
+  filter.frequency.linearRampToValueAtTime(1500, t + dur * 0.35); // the mouth opens...
+  filter.frequency.linearRampToValueAtTime(420, t + dur); // ...and closes
+  const wobble = ctx.createOscillator();
+  const depth = ctx.createGain();
+  wobble.frequency.value = 24;
+  depth.gain.value = f * 0.09;
+  wobble.connect(depth);
+  for (const [k, type, v] of [[1, 'sawtooth', 0.6], [1.5, 'triangle', 0.5], [0.5, 'sine', 0.5]]) {
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = type;
+    osc.frequency.setValueAtTime(f * k * 0.8, t);
+    osc.frequency.linearRampToValueAtTime(f * k * 1.35, t + dur * 0.3);
+    osc.frequency.exponentialRampToValueAtTime(f * k * 0.6, t + dur);
+    depth.connect(osc.frequency);
+    g.gain.value = v;
+    osc.connect(g);
+    g.connect(filter);
+    osc.start(t);
+    osc.stop(t + dur + 0.05);
+  }
+  wobble.start(t);
+  wobble.stop(t + dur + 0.05);
+  filter.connect(out);
+  out.connect(master);
+  noise(dur * 0.7, vol * 0.25, 1100, delay + 0.05);
+}
+
+// a friendly five-note scale over two octaves: any order sounds nice
+const PENTA = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.66, 1318.51, 1567.98, 1760];
+
 export const sfx = {
+  // ---- just for fun (play.js)
+  roar,
+  scale(i, vol = 0.16) {
+    const f = PENTA[Math.min(i, PENTA.length - 1)];
+    tone(f, 0, 0.8, { type: 'triangle', vol });
+    tone(f * 2, 0, 0.45, { vol: vol * 0.3 });
+  },
+  jump(k = 0) {
+    tone(250 * 1.12 ** k, 0, 0.2, { type: 'triangle', vol: 0.15, glideTo: 560 * 1.12 ** k });
+  },
+  land(k = 0.5) {
+    tone(130, 0, 0.13, { vol: 0.1 + 0.16 * k, glideTo: 55 });
+    noise(0.12, 0.05 + 0.08 * k, 600);
+  },
+  spring(k = 0) {
+    const f = 210 * 1.19 ** k;
+    tone(f, 0, 0.32, { type: 'triangle', vol: 0.22, glideTo: f * 2.6 });
+    tone(f * 1.5, 0.05, 0.3, { vol: 0.08, glideTo: f * 3.4 });
+  },
+  step() {
+    noise(0.05, 0.035, 420);
+  },
+  rustle(vol = 0.12) {
+    for (let i = 0; i < 4; i++) noise(0.09, vol * (0.6 + Math.random() * 0.4), 2600 + Math.random() * 1600, i * 0.07, 'bandpass');
+  },
+  squeak() {
+    tone(1500, 0, 0.09, { vol: 0.08, glideTo: 2300 });
+    tone(1700, 0.12, 0.08, { vol: 0.07, glideTo: 2500 });
+  },
+  bubble(k = 0) {
+    tone(620 * 1.1 ** k, 0, 0.07, { vol: 0.14, glideTo: 1500 * 1.1 ** k });
+  },
+  munch() {
+    for (const at of [0, 0.13, 0.26]) noise(0.07, 0.16, 2200, at, 'bandpass');
+  },
+  puddle(k = 0.5) {
+    noise(0.28, 0.1 + 0.16 * k, 800);
+    tone(420, 0, 0.12, { vol: 0.08, glideTo: 900 });
+    tone(520, 0.08, 0.1, { vol: 0.05, glideTo: 1100 });
+  },
+  flutter() {
+    for (let i = 0; i < 6; i++) noise(0.05, 0.07, 1500, i * 0.07, 'bandpass');
+    for (let i = 0; i < 3; i++) tone(2300 + i * 260, 0.05 + i * 0.11, 0.08, { vol: 0.03, glideTo: 3000 });
+  },
+  slide(dur = 1.8) {
+    tone(1250, 0, dur, { vol: 0.07, glideTo: 260 });
+    noise(dur, 0.09, 1500, 0, 'bandpass');
+  },
+  snore() {
+    tone(95, 0, 0.9, { type: 'triangle', vol: 0.07, glideTo: 120 });
+    noise(0.8, 0.03, 420);
+  },
   pop() {
     tone(520, 0, 0.12, { type: 'triangle', vol: 0.25, glideTo: 900 });
   },

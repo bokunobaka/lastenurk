@@ -5,8 +5,10 @@ import { AREAS, AREA_SOUND } from './areas/index.js';
 import { makeDinoKid, Dino, thumbnail } from './dinos.js';
 import { PET_KINDS, PET_NAMES } from './pet.js';
 import { Particles, textures } from './fx.js';
+import { World } from './world.js';
 import { DAYS, MINIGAMES } from './days/index.js';
 import HUB from './days/hub.js';
+import { Play } from './play.js';
 import * as audio from './audio.js';
 import { say } from './speech.js';
 const $ = (id) => document.getElementById(id);
@@ -20,8 +22,6 @@ import { REWARDS, START_OF_DAY, MINIGAME_REWARDS, grant } from './rewards.js';
 const albumStickers = (done, quiet = false) =>
   globalThis.LastenurkStickers.progress('dino-day', { done }, { quiet, lang, muted: audio.isMuted(), delay: 1800 });
 
-// default daylight; an area can supply its own `light` (night scenes are dimmer and bluer)
-const DAY_LIGHT = { hemi: 0.9, hemiColor: 0xffffff, hemiGround: 0xbfe8a8, sun: 1.5, sunColor: 0xfff3d6 };
 // species names the call synth knows
 const CALLS = new Set(['rex', 'tri', 'steg', 'bronto', 'raptor', 'anky', 'para', 'spino', 'pachy', 'ptero', 'plesio', 'ichthyo', 'turtle']);
 const SPEED = 4.2;
@@ -56,28 +56,14 @@ export class Game {
     this.camZoom = 1;
     this.camZoomTarget = 1;
 
-    const renderer = (this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true }));
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFShadowMap;
+    // the renderer, the light and the sky (world.js); an area's mood decides how it all looks
+    const world = (this.world = new World(canvas));
+    this.renderer = world.renderer;
+    const scene = (this.scene = world.scene);
+    this.hemi = world.hemi;
+    this.sun = world.sun;
+    this.camera = new THREE.PerspectiveCamera(42, 1, 0.2, 260);
 
-    const scene = (this.scene = new THREE.Scene());
-    scene.background = new THREE.Color(0xbfe6ff);
-    this.camera = new THREE.PerspectiveCamera(42, 1, 0.1, 250);
-
-    const hemi = (this.hemi = new THREE.HemisphereLight(0xffffff, 0xbfe8a8, 0.9));
-    scene.add(hemi);
-    const sun = (this.sun = new THREE.DirectionalLight(0xfff3d6, 1.5));
-    sun.castShadow = true;
-    sun.shadow.mapSize.set(2048, 2048);
-    const sc = sun.shadow.camera;
-    sc.left = sc.bottom = -17;
-    sc.right = sc.top = 17;
-    sc.near = 1;
-    sc.far = 70;
-    sun.shadow.bias = -0.0004;
-    sun.shadow.normalBias = 0.03;
-    scene.add(sun, sun.target);
 
     // the little dino (lives across areas)
     this.player = makeDinoKid(this.saved.outfit);
@@ -113,9 +99,13 @@ export class Game {
 
     this.camAngle = 0;
     this.camPos = new THREE.Vector3();
+    this.camLook = new THREE.Vector3();
+    this.camLead = new THREE.Vector3(); // the camera looks a little to where the player is going
     this.raycaster = new THREE.Raycaster();
     this.groundPlane = new THREE.Plane(UP.clone(), 0);
     this.hitMat = new THREE.MeshBasicMaterial({ visible: false });
+
+    this.toys = new Play(this); // jumping, roaring, toys to poke (play.js)
 
     Dino.callHook = (n) => {
       const now = performance.now();
@@ -322,10 +312,11 @@ export class Game {
     this.setArrow(null);
     this.target = null;
 
+    this.toys.leave(name);
     this.area = AREAS[name](this);
     this.scene.add(this.area.group);
     // free the GPU buffers of the place we left (shared shapes simply upload again when next used)
-    if (old) old.traverse((o) => o.geometry && o.geometry.dispose());
+    if (old) this.world.leave(old);
     for (const c of keep) {
       this.area.group.add(c.root);
       this.critters.push(c);
@@ -333,14 +324,7 @@ export class Game {
     if (followers) this.followers = keep.slice();
     this.attachPetLater = true;
 
-    this.scene.background = new THREE.Color(this.area.bg);
-    this.scene.fog = this.area.fog ? new THREE.Fog(this.area.fog.color, this.area.fog.near, this.area.fog.far) : null;
-    const L = { ...DAY_LIGHT, ...(this.area.light || {}) };
-    this.hemi.intensity = L.hemi;
-    this.hemi.color.set(L.hemiColor);
-    this.hemi.groundColor.set(L.hemiGround);
-    this.sun.intensity = L.sun;
-    this.sun.color.set(L.sunColor);
+    this.world.enter(this.area); // sky, light, fog, things in the air
     this.player.position.copy(this.area.spawn);
     this.heading = this.area.heading;
     this.player.rotation.y = this.heading;
@@ -348,6 +332,7 @@ export class Game {
     this.camOverride = null;
     this.vel.set(0, 0, 0);
     this.attachPet();
+    this.toys.enter(name);
     audio.setScene(AREA_SOUND[name] || {});
   }
 
@@ -508,7 +493,8 @@ export class Game {
   addToBag(kind, n = 1) {
     this.bag[kind] = (this.bag[kind] || 0) + n;
     ui.setBag(this.bag);
-    ui.bumpBag();
+    if (n > 0) this.toys.picked(kind);
+    else ui.bumpBag();
   }
 
   // Count progress toward a step. Progress made "early" (before its step starts) is remembered.
@@ -641,6 +627,13 @@ export class Game {
     this.state = 'wardrobe';
     this.target = null;
     this.heading = 0; // face the camera
+    if (this.pet) {
+      // the pet watches from the side, never in front of the hero
+      const p = this.player.position;
+      this.pet.dest = null;
+      this.pet.root.position.set(p.x + 1.7, this.pet.root.position.y, p.z - 0.2);
+      this.pet.heading = 0;
+    }
     this.camZoomTarget = 0.55;
     ui.showWardrobe(
       this.saved.outfit,
@@ -692,11 +685,15 @@ export class Game {
     const v = new THREE.Vector3();
     const w = this.canvas.clientWidth;
     const h = this.canvas.clientHeight;
+    const small = this.day && this.day.hub && Math.min(w, h) < 640;
+    const me = this.player.position;
     for (const b of this.bubbles) {
       const p = b.track.position;
       v.set(p.x, p.y + b.yOff, p.z).project(this.camera);
       b.el.style.display = v.z < 1 ? '' : 'none';
-      b.el.style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px)`;
+      // at home there are many signs: the ones far away are smaller
+      const s = small ? Math.max(0.78, Math.min(1.1, 1.35 - Math.hypot(p.x - me.x, p.z - me.z) * 0.05)) : 1;
+      b.el.style.transform = `translate(-50%, -100%) translate(${((v.x + 1) / 2) * w}px, ${((1 - v.y) / 2) * h}px) scale(${s.toFixed(3)})`;
     }
   }
 
@@ -836,12 +833,40 @@ export class Game {
       const dist = Math.hypot(item.pos.x - this.player.position.x, item.pos.z - this.player.position.z);
       if (dist <= item.reach) this.arrive(item);
       else this.walkTo(item.pos.x, item.pos.z, item.reach - 0.1, item);
+    } else if (this.toys.poke(onGround ? point : null) && this.saved.controls === 'stick') {
+      audio.sfx.tap();
     } else if (onGround && this.saved.controls !== 'stick') {
-      this.area.clamp(point);
+      this.freeGround(point);
       audio.sfx.tap();
       this.showMarker(point);
       this.walkTo(point.x, point.z, 0.05, null);
     }
+  }
+
+  // a tap inside a rock or a tree means the ground beside it, on the side where she stands
+  freeGround(point) {
+    const p = this.player.position;
+    for (let round = 0; round < 3; round++) {
+      let hit = false;
+      for (const c of this.area.colliders) {
+        const hw = (c.hw || c.r) + PLAYER_R + 0.05;
+        const hd = (c.hw ? c.hd : c.r) + PLAYER_R + 0.05;
+        const dx = point.x - c.x;
+        const dz = point.z - c.z;
+        if (c.hw ? Math.abs(dx) >= hw || Math.abs(dz) >= hd : Math.hypot(dx, dz) >= hw) continue;
+        hit = true;
+        let ex = p.x - c.x;
+        let ez = p.z - c.z;
+        const k = c.hw ? 1 / Math.max(Math.abs(ex) / hw, Math.abs(ez) / hd, 1e-3) : hw / Math.max(Math.hypot(ex, ez), 1e-3);
+        ex *= Math.min(k, 1e3);
+        ez *= Math.min(k, 1e3);
+        point.x = c.x + ex;
+        point.z = c.z + ez;
+      }
+      this.area.clamp(point);
+      if (!hit) break;
+    }
+    return point;
   }
 
   walkTo(x, z, stop, item, onArrive) {
@@ -850,6 +875,8 @@ export class Game {
     this.targetItem = item;
     this.onArrive = onArrive || null;
     this.stuck = 0;
+    this.closest = Infinity;
+    this.lost = 0;
   }
 
   arrive(item) {
@@ -942,19 +969,22 @@ export class Game {
   onResize() {
     const w = window.innerWidth;
     const h = window.innerHeight;
-    this.renderer.setSize(w, h, false);
+    this.world.resize(w, h);
     this.camera.aspect = w / h;
     this.camera.updateProjectionMatrix();
   }
 
   cameraOffset() {
     const aspect = this.camera.aspect;
+    const { up, back } = this.world.cam;
     const k = (aspect < 1 ? 1 / Math.pow(aspect, 0.55) : 1) * (this.area ? this.area.camScale : 1) * this.camZoom;
-    return new THREE.Vector3(0, 8.5 * k, 12 * k);
+    return new THREE.Vector3(0, up * k, back * k);
   }
 
   snapCamera() {
     this.camZoom = this.camZoomTarget;
+    this.camLead.set(0, 0, 0);
+    this.camSnap = true;
     this.updateCamera(1);
     this.camPos.copy(this.camera.position);
   }
@@ -962,6 +992,8 @@ export class Game {
   updateCamera(dt) {
     this.camZoom += (this.camZoomTarget - this.camZoom) * Math.min(1, dt * 4);
     const title = this.state === 'title';
+    const p = this.player.position;
+    const cam = this.world.cam;
     let off;
     let lookY;
     let ahead;
@@ -970,27 +1002,34 @@ export class Game {
       off = new THREE.Vector3(0, 2.2, 7.5).applyAxisAngle(UP, this.camAngle);
       lookY = 2.7;
       // on a wide screen the little dino stands to the left of the title card
-      ahead = new THREE.Vector3(this.camera.aspect > 1.3 ? 3.6 : 0, 0, 0).applyAxisAngle(UP, this.camAngle);
+      ahead = new THREE.Vector3(this.camera.aspect > 1.3 ? 1.6 * this.camera.aspect : 0, 0, 0).applyAxisAngle(UP, this.camAngle);
     } else {
       this.camAngle = THREE.MathUtils.euclideanModulo(this.camAngle + Math.PI, Math.PI * 2) - Math.PI;
       this.camAngle *= Math.max(0, 1 - dt * 2.2);
       off = this.cameraOffset().applyAxisAngle(UP, this.camAngle);
       // zoomed in (wardrobe): aim below her so she sits in the top half, above the panel
       const z = THREE.MathUtils.clamp((1 - this.camZoom) / 0.5, 0, 1);
-      lookY = 1.2 - z * 1.8;
-      ahead = new THREE.Vector3(0, 0, -2.5 * (1 - z)).applyAxisAngle(UP, this.camAngle);
+      lookY = cam.lookY * (1 - z) - 0.6 * z + (p.y > 3 ? p.y : 0); // a jump does not shake the camera, a flight is followed
+      ahead = new THREE.Vector3(0, 0, -cam.ahead * (1 - z)).applyAxisAngle(UP, this.camAngle);
     }
+    // lean gently towards where she walks
+    const lead = !title && this.walk > 0.2 && this.camZoomTarget === 1 ? this.walk : 0;
+    this.camLead.x += (Math.sin(this.heading) * 1.7 * lead - this.camLead.x) * (1 - Math.exp(-dt * 1.4));
+    this.camLead.z += (Math.cos(this.heading) * 1.1 * lead - this.camLead.z) * (1 - Math.exp(-dt * 1.4));
+    const look = new THREE.Vector3(p.x + ahead.x + this.camLead.x, lookY, p.z + ahead.z + this.camLead.z);
     if (this.camOverride) {
       this.camPos.lerp(this.camOverride.pos, 1 - Math.exp(-dt * 3));
-      this.camera.position.copy(this.camPos);
-      this.camera.lookAt(this.camOverride.look);
-      return;
+      if (this.camSnap) this.camLook.copy(this.camOverride.look);
+      else this.camLook.lerp(this.camOverride.look, 1 - Math.exp(-dt * 6));
+    } else {
+      this.camPos.lerp(p.clone().add(off).addScaledVector(this.camLead, 0.6), 1 - Math.exp(-dt * 4));
+      if (this.camSnap || title) this.camLook.copy(look);
+      else this.camLook.lerp(look, 1 - Math.exp(-dt * 7));
     }
-    const desired = this.player.position.clone().add(off);
-    this.camPos.lerp(desired, 1 - Math.exp(-dt * 4));
+    this.camSnap = false;
     this.camera.position.copy(this.camPos);
-    const look = this.player.position;
-    this.camera.lookAt(look.x + ahead.x, lookY, look.z + ahead.z);
+    this.camera.lookAt(this.camLook);
+    this.world.follow(this.camera);
   }
 
   resolveCollisions() {
@@ -1017,6 +1056,14 @@ export class Game {
       }
     }
     this.area.clamp(p);
+  }
+
+  noCloser(d, dt) {
+    if (d < this.closest - 0.15) {
+      this.closest = d;
+      this.lost = 0;
+    } else this.lost += dt;
+    return this.lost > 1.8;
   }
 
   updatePlayer(dt) {
@@ -1057,6 +1104,12 @@ export class Game {
       const d = Math.hypot(dx, dz);
       if (d <= (slip ? Math.max(this.stop, 0.45) : this.stop)) {
         this.arrive(this.targetItem);
+      } else if (this.noCloser(d, dt)) {
+        // walking and walking without getting any closer: that will do
+        const item = this.targetItem;
+        this.target = null;
+        if (!item) this.arrive(null);
+        else if (d < item.reach + 1.5) this.arrive(item);
       } else if (slip) {
         // on ice: speed builds up and fades slowly, so she glides
         this.vel.lerp(new THREE.Vector3((dx / d) * SPEED, 0, (dz / d) * SPEED), 1 - Math.exp(-dt * 2.2));
@@ -1092,7 +1145,7 @@ export class Game {
           const item = this.targetItem;
           const near = item && Math.hypot(item.pos.x - p.x, item.pos.z - p.z) < item.reach + 1.5;
           this.target = null;
-          if (near) this.arrive(item);
+          if (near || !item) this.arrive(item);
         }
       }
     }
@@ -1228,6 +1281,7 @@ export class Game {
       if (this.ptr && !this.ptr.mini) this.ptr = null;
     }
     if (this.ptr && this.ptr.mini && this.state !== 'minigame') this.ptr = null;
+    this.toys.update(dt);
     this.updatePlayer(dt);
     this.updateFollowers();
     this.updatePet();
@@ -1246,14 +1300,13 @@ export class Game {
       }
     }
 
-    const p = this.player.position;
-    this.sun.position.set(p.x + 10, 20, p.z + 8);
-    this.sun.target.position.set(p.x, 0, p.z);
-
+    this.world.update(this, dt);
     this.updateCamera(dt);
     this.updateBubbles();
     this.updateEdgeArrow();
+    this.toys.pose(dt);
     this.renderer.render(this.scene, this.camera);
+    this.toys.unpose();
   }
 
   start() {
