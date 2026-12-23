@@ -20,7 +20,40 @@ export function mat(color, extra = {}) {
   return m;
 }
 
-export const SPHERE = new THREE.SphereGeometry(1, 24, 16);
+// The ball that nearly everything is made of, hundreds in a garden: three finenesses in one, and the size on the screen picks one.
+const ROUND = [[24, 16, Infinity], [16, 10, 30], [10, 7, 11]]; // [round, up and down, up to this radius in pixels]
+export const SPHERE = (() => {
+  const parts = ROUND.map(([a, b]) => new THREE.SphereGeometry(1, a, b));
+  const out = new THREE.BufferGeometry(), index = [];
+  let first = 0;
+  out.userData.parts = parts.map((g, i) => {
+    const start = index.length;
+    for (const k of g.index.array) index.push(k + first);
+    first += g.attributes.position.count;
+    return { start, count: g.index.count, most: ROUND[i][2] };
+  });
+  for (const [name, n] of [['position', 3], ['normal', 3], ['uv', 2]]) {
+    out.setAttribute(name, new THREE.Float32BufferAttribute(parts.flatMap((g) => [...g.attributes[name].array]), n));
+  }
+  out.setIndex(index);
+  out.setDrawRange(0, parts[0].index.count);
+  return out;
+})();
+const spot = new THREE.Vector3(), eye = new THREE.Vector3(), screen = new THREE.Vector2();
+function pickRound(mesh, renderer, camera) {
+  const far = Math.max(0.1, spot.setFromMatrixPosition(mesh.matrixWorld).distanceTo(eye.setFromMatrixPosition(camera.matrixWorld)));
+  const px = (mesh.matrixWorld.getMaxScaleOnAxis() / far) * (renderer.getSize(screen).y / 2) / Math.tan((camera.fov * Math.PI) / 360);
+  const { parts } = SPHERE.userData;
+  let i = parts.length - 1;
+  while (i > 0 && px > parts[i].most) i--;
+  SPHERE.setDrawRange(parts[i].start, parts[i].count);
+}
+THREE.Mesh.prototype.onBeforeRender = function (renderer, scene, camera, geometry) {
+  if (geometry === SPHERE) pickRound(this, renderer, camera);
+};
+THREE.Mesh.prototype.onBeforeShadow = function (renderer, object, camera, shadowCamera, geometry) {
+  if (geometry === SPHERE) pickRound(this, renderer, camera);
+};
 export const CYL = new THREE.CylinderGeometry(1, 1, 1, 24);
 const CONE = new THREE.ConeGeometry(1, 1, 16);
 const BOX = new THREE.BoxGeometry(1, 1, 1);

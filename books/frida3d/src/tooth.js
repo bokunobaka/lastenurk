@@ -33,7 +33,7 @@ function piece(name, x, y, head) {
       if (!m.isMesh) return;
       const a = m.geometry.attributes, n = a.position.count, pos = new Float32Array(n * 3), v = V(0, 0, 0), geo = new THREE.BufferGeometry();
       for (let i = 0; i < n; i++) { v.fromBufferAttribute(a.position, i).applyMatrix4(m.matrixWorld); onto(v.x + x, v.y + y, v.z, v).sub(o).toArray(pos, i * 3); }
-      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", a.color); geo.setIndex(m.geometry.index);
+      geo.setAttribute("position", new THREE.BufferAttribute(pos, 3)); geo.setAttribute("color", a.color); geo.setIndex(m.geometry.index); geo.setDrawRange(0, m.geometry.userData.lods?.[0].count ?? Infinity);
       const nor = new Float32Array(n * 3), nm = new THREE.Matrix3().getNormalMatrix(m.matrixWorld);
       for (let i = 0; i < n; i++) { v.fromBufferAttribute(a.normal, i).applyMatrix3(nm); const X = pos[i * 3] + o.x - ax, Y = pos[i * 3 + 1] + o.y - ay; v.x += v.z * 2 * head.bend * X; v.y -= v.z * (head.lean - 2 * head.chin * Y); v.normalize().toArray(nor, i * 3); }
       geo.setAttribute("normal", new THREE.BufferAttribute(nor, 3));

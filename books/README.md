@@ -51,7 +51,7 @@ The dinosaur book keeps its media and narration in `web/dino/media/` and `web/di
 | `story/lugu.md` | Story with English translation |
 | `art/characters.md` | Character bible plus character-sheet prompts |
 | `art/scenes.md` | Image and motion prompts for every page |
-| `tools/` | Narration, video and screenshot scripts |
+| `tools/` | Narration, video and screenshot scripts; `cost3d.mjs` measures what the 3D pages cost to draw, `slim.mjs` and `lod.js` keep the models light |
 
 Page numbers: `p00` = cover … `p23` = "Lõpp" (see `story/lugu.md`).
 

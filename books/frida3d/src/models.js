@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { gatherLods } from "../../tools/lod.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import lacePng from "../lace.png";
 
@@ -104,11 +105,13 @@ function loadOne(glb) {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   return new Promise((done, failed) => loader.parse(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), "", (gltf) => {
     gltf.scene.updateMatrixWorld(true);
+    gatherLods(gltf.scene);
     const v = new THREE.Vector3();
     for (const child of [...gltf.scene.children]) {
       child.traverse((o) => {
         if (o.isBone) o.name = o.userData.name ?? o.name; // the loader numbers repeated names: every rig has a "head"
         if (!o.isMesh) return;
+        Object.assign(o.userData, { model: child.name, unit: o.getWorldScale(new THREE.Vector3()).x }); // for tools/cost3d.mjs
         const name = o.material.name;
         o.material = MATERIALS[name] ?? MATERIALS.skin;
         if (name === "glitter") o.material = glitterFor(o.isSkinnedMesh ? v.setFromMatrixScale(o.skeleton.boneInverses[0]).x : o.getWorldScale(v).x);
@@ -172,6 +175,7 @@ export function many(name, list, { shadow = true } = {}) {
     });
     im.castShadow = shadow && o.castShadow;
     im.receiveShadow = true;
+    im.userData = { ...o.userData };
     out.add(im);
   });
   return out;
