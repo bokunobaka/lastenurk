@@ -129,7 +129,7 @@ export function beach(p, { z0 = -3, seed = 1, clouds = 6, boat = [7, -21], light
   Object.assign(U.uFront, { value: -99 }); U.uFlood.value = 0; U.uCrest.value = 0; U.uCrestZ.value = -30; U.uWetZ.value = -99; U.uNight.value = look === "night" ? 1 : 0;
   U.uShallow.value.set(L.sea[0]); U.uMid.value.set(L.sea[1]); U.uDeep.value.set(L.sea[2]); U.uSky.value.set(L.sky); U.uFoam.value.set(L.foam); U.uGlow.value.set(L.glow); U.uGlowX.value.set(...L.path);
   // sand: closely woven near the reader
-  sandGeo ??= warp(new THREE.PlaneGeometry(2, 2, 150, 130).rotateX(-PI / 2), (x) => x * (14 + 34 * x * x), (z) => (z < 0 ? -z * z * 40 + z * 8 : z * 13));
+  sandGeo ??= warp(new THREE.PlaneGeometry(2, 2, 110, 96).rotateX(-PI / 2), (x) => x * (14 + 34 * x * x), (z) => (z < 0 ? -z * z * 40 + z * 8 : z * 13));
   const g = sandGeo.clone(), q = g.attributes.position, col = new Float32Array(q.count * 3), a = new THREE.Color(L.sand[0]), b = new THREE.Color(L.sand[1]), c = new THREE.Color();
   for (let i = 0; i < q.count; i++) { const x = q.getX(i), z = q.getZ(i); q.setY(i, sandY(x, z)); c.copy(a).lerp(b, clamp(0.45 + 0.35 * sin(x * 0.6 + sin(z * 0.5) * 1.5) + 0.25 * sin(z * 0.9 + x * 0.2))).toArray(col, i * 3); }
   g.setAttribute("color", new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();

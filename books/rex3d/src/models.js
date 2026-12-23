@@ -2,6 +2,7 @@
 import * as THREE from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { gatherLods } from "../../tools/lod.js";
 import { clone as cloneSkinned } from "three/addons/utils/SkeletonUtils.js";
 import glb from "../models.glb"; // the whole cast and all the props, shared by every Rex book
 
@@ -29,10 +30,12 @@ export const ready = new Promise((resolve, reject) => {
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
   loader.parse(glb.buffer.slice(glb.byteOffset, glb.byteOffset + glb.byteLength), "", (gltf) => {
     gltf.scene.updateMatrixWorld(true);
+    gatherLods(gltf.scene);
     for (const child of [...gltf.scene.children]) {
       child.traverse((o) => {
         if (o.isBone) o.name = o.userData.name ?? o.name; // the loader numbers repeated names: every rig has a "head"
         if (!o.isMesh) return;
+        Object.assign(o.userData, { model: child.name, unit: o.getWorldScale(new THREE.Vector3()).x }); // for tools/cost3d.mjs
         o.material = MATERIALS[o.material.name] ?? MATERIALS.skin;
         o.castShadow = o.material !== MATERIALS.glow;
         o.receiveShadow = o.castShadow;
@@ -75,6 +78,7 @@ export function many(name, list, { shadow = true } = {}) {
     });
     im.castShadow = shadow;
     im.receiveShadow = true;
+    im.userData = { ...o.userData };
     out.add(im);
   });
   return out;

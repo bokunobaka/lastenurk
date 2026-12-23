@@ -1239,7 +1239,10 @@ export class Game {
 
   start() {
     const timer = new THREE.Timer();
+    let last = 0;
     this.renderer.setAnimationLoop((ts) => {
+      if (ts - last < 1000 / 60 - 3) return; // new tablets ask for 120 pictures a second: 60 are enough and save the battery
+      last = ts;
       timer.update(ts);
       this.update(timer.getDelta());
     });

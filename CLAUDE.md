@@ -41,7 +41,7 @@ See README.md for layout and commands.
   All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth|dino|party node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
   (`TIMES=`); dev: `STAGE3D.skip(t)`, `?fast=3`. Pages have `camera: false`; a sticker's 5th value = seconds when it pops.
   `blender -b -P blender/preview.py -- <out dir> rex tipi` renders the cast with Cycles (`LOOK=x,y,z,tx,ty,tz` close-up; CUDA works here, OptiX does not).
-- 3D Frida book: `web/frida3d/frida3d.js` is a BUILT, committed file (14 MB, mostly models). Source in `books/frida3d/`, same pipeline as rex3d
+- 3D Frida book: `web/frida3d/frida3d.js` is a BUILT, committed file (15 MB, mostly models). Source in `books/frida3d/`, same pipeline as rex3d
   but its own cast and materials. `blender/`: kit.py (class `Toy`: skirts, ruffles, lace, gems, beads, filigree, hair locks; global `LOD`), girl.py
   (body, bones, shoes), frida.py / mia_lenna.py / eliise_kertu.py (hair, dress, shoes, crown, wand per princess), pyjamas.py, dragon.py (writes
   `src/dragon-slide.json`), outdoors.py, rooms.py. Frida is built full and light (`fridaLo`), the friends only light; `pack.mjs` thins and packs to `models.glb`.
@@ -53,7 +53,7 @@ See README.md for layout and commands.
   go back to it). Eyes are flat buttons, no lids: `sleepy()` in places.js / the `shut` lashes close them. Hairdos are drawn round a bigger head and
   squeezed onto it by `small()`, crowns by `CROWN` in princess.js. Things near the face (hands, food, glasses, stickers) must be checked close up.
   Do not add lights to single pages: another number of lights recompiles every shader (seconds of standstill).
-- Winter books in 3D: both use `web/frida3d/frida-winter.js` (BUILT, committed, 14 MB) from `books/frida3d/`, `STORY.stage3d` = `elves` or `sledding` picks the pages
+- Winter books in 3D: both use `web/frida3d/frida-winter.js` (BUILT, committed, 17 MB) from `books/frida3d/`, `STORY.stage3d` = `elves` or `sledding` picks the pages
   (`src/elves.js`, `src/sledding.js`; shared sets in `src/wintersets.js`: window sill, tree, snowman, rope, tracks, snowballs). They share `stage.js`, `princess.js`,
   `places.js`, `models.js` with the day book, so check that one too after changes there (`node shots.mjs`; these: `BOOK=elves|winter node shots.mjs`).
   Models: `blender/family.py` (Ema, Isa, Uku, their pyjamas/winter clothes, `fridaWinter`) and `blender/xmas.py` (three päkapikud, jõuluvana, all props), packed with
@@ -61,10 +61,17 @@ See README.md for layout and commands.
   Everybody is modelled as tall as Frida; `SIZE` and `HEAD` in princess.js make them bigger or smaller. `Page.snowfield()` = white hills, `snowy(obj)` = snow on
   everything that looks up (a uniform in every shader, no new shaders), `room(p, name, { snow: true })` = winter behind the window.
 - Outing books in 3D (zoo, beach, funfair, doctor, tooth): each has its own `src/<book>.js` + `src/main-<book>.js` -> `web/frida3d/frida-<book>.js` (BUILT, committed,
-  10-17 MB) and its own `blender/<book>.py` -> `models-<book>.glb`. They also load `models-outing.glb` (family, Frida full and light, home, garden, picnic: list
+  12-20 MB) and its own `blender/<book>.py` -> `models-<book>.glb`. They also load `models-outing.glb` (family, Frida full and light, home, garden, picnic: list
   `OUTING` in `cast.py` + `blender/outing.py`) and, for zoo, funfair and tooth, `models-friends.glb`. Zoo animals move with `src/animals.js`, the sea and sand are `src/seaside.js`.
   `npm run models:set <outing|friends|book>` then `npm run build:one <book>`; `npm run build` builds all seven bundles. `BOOK=<book> node shots.mjs`.
-  Aim for under ~1M triangles a page with shadows: `lo: true` gives the light Frida and is right for nearly every page.
+  `lo: true` gives the light Frida and is right for nearly every page.
+- Drawing cost of the 3D books (they drained the iPad's battery, thinned Dec 2026): aim for ~400k triangles a page with shadows, 620k at most.
+  `node tools/cost3d.mjs [book ...]` in `books/` lists triangles, draw calls and the heaviest models per page. Both `pack.mjs` thin with
+  `tools/slim.mjs`: each model by how near it is ever seen (`seen.json`, pixels per metre), with stricter rules for faces and thin details, and add
+  lighter versions of it that `tools/lod.js` picks by size on the screen (as `drawRange`: baking or merging a model's geometry must take only its
+  first range, see `tooth.js`). After a new page, or a camera that goes nearer to something: `SEEN=frida3d/seen.json node tools/cost3d.mjs <its book>`
+  (`rex3d/` for Rex), then `npm run pack [set]` and build. A model missing there counts as seen at 400 px/m. Too coarse: `SPECIAL` in `slim.mjs`.
+  `stage.js` draws at most 60 pictures a second, 30 when nobody has touched the page for 6 s and the camera rests (`CALM`), shadows at most 30.
 - Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
   voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.
@@ -80,6 +87,8 @@ See README.md for layout and commands.
   toys and the hidden mouse are in `src/play.js`; light and sky in `src/world.js`. Spoken lines are recorded clips found by a hash
   of the text: do not change them; new fun is wordless. `npm run playthrough` plays all 16 days by itself (run it after any change),
   `npm run shots` = pictures and drawing cost (budget 350k triangles, 220 calls), `/gallery.html` = every dinosaur, skin and hat.
+- Printsessi päev: nearly everything is the shared `SPHERE` (`src/models.js`), which has three finenesses picked by size on the screen.
+  Both 3D games draw at most 60 pictures a second.
 - Known nit: Printsessi päev title says "Kümme kuninglikku päeva" but the game has 16 days.
 - Robot Piiks (`games/robot-piiks/`): 2D puzzle game (plain Vite, no three.js). Arrow cards -> robot drives to the battery.
   Art is hand-drawn SVG in `src/art.js`; levels in `src/levels.js` (map letters, slots = solver's minimum + `slack`).

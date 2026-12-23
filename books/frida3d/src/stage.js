@@ -481,6 +481,7 @@ export function createStage(PAGES) {
   function init() {
     renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
     renderer.shadowMap.enabled = true;
+    renderer.shadowMap.autoUpdate = false; // draw() says when
     renderer.shadowMap.type = THREE.PCFShadowMap;
     renderer.toneMapping = THREE.NeutralToneMapping;
     renderer.toneMappingExposure = 1.02;
@@ -534,7 +535,7 @@ export function createStage(PAGES) {
   }
 
   const look = new THREE.Vector3();
-  function draw(dt) {
+  function draw(dt, shadows = true) {
     const c = page.camera, k = c.to ? smooth(0, 1, clamp(page.t / c.dur)) : 0;
     let v = (i) => lerp(c.from[i], (c.to ?? c.from)[i], k);
     if (c.stops) {
@@ -552,20 +553,30 @@ export function createStage(PAGES) {
     look.set(v(3), v(4), v(5));
     cam.lookAt(look);
     fit();
+    renderer.shadowMap.needsUpdate = shadows;
     renderer.render(page.scene, cam);
   }
 
+  // Battery: never more than 60 pictures a second (new tablets ask for 120), and 30 once nobody has touched the page for a while and the
+  // camera has come to rest. A touch or a new page brings the 60 back at once.
+  const CALM = 6;
+  let awake = 0;
+  const calm = (now) => now - awake > CALM * 1000 && page.t > (page.camera.stops?.at(-1)[0] ?? (page.camera.to ? page.camera.dur : 0));
+  for (const e of ["pointerdown", "pointermove", "keydown"]) addEventListener(e, () => { awake = performance.now(); }, { passive: true });
+
   function loop(now) {
     requestAnimationFrame(loop);
+    if (!page || !holder?.isConnected || document.hidden) return;
+    const rest = calm(now);
+    if (now - last < (rest ? 1000 / 30 : 1000 / 60) - 3) return;
     const dt = Math.min(0.05, (now - last) / 1000);
     const real = now - last;
     last = now;
-    if (!page || !holder?.isConnected || document.hidden) return;
     if (wait > 0) { wait -= dt * speed; page.update(0.00001); } else page.update(dt * speed);
-    draw(dt);
+    draw(dt, rest || frames % 2 === 0); // at 60 pictures a second the shadows follow in every other one
     // a slow tablet gets a smaller picture instead of a jerky one
     frames++;
-    if (frames > 20) slow = slow * 0.95 + (real > 40 ? 0.05 : 0);
+    if (frames > 20 && !rest) slow = slow * 0.95 + (real > 40 ? 0.05 : 0);
     if (slow > 0.5 && ratio > 0.7) { ratio *= 0.8; slow = 0; frames = 0; if (ratio < 1) renderer.shadowMap.type = THREE.BasicShadowMap; }
   }
 
@@ -585,6 +596,7 @@ export function createStage(PAGES) {
     }
     holder = box;
     frames = 0;
+    awake = performance.now();
     page = PAGES[box.dataset.scene]();
     page.scene.environment = renderer.envTex;
     wait = delay;
