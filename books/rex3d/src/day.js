@@ -3,7 +3,7 @@ import * as THREE from "three";
 import { Page, rand } from "./stage.js";
 import { smooth, lerp, clamp } from "./dino.js";
 import { sound } from "./sound.js";
-import { V, walk, cheerAll, cave, brushing, shine, lamp, stick, between, feed, lake } from "./common.js";
+import { V, walk, cheerAll, cave, brushing, shine, lamp, stick, between, feed, lake, snore, home } from "./common.js";
 
 const { sin, cos, PI, max, floor, abs } = Math;
 
@@ -17,9 +17,6 @@ function mushroom(p, x, y, z, s = 0.9) {
   return m;
 }
 
-/** sleepy letters rising from whoever sleeps */
-const snore = (p, list, every = 1.5) => { let k = 0; p.tick((t) => { if (t > (k + 1) * every) { const d = list[k++ % list.length]; if (d.now.sleep > 0.6) p.hearts(d.headPos().add(V(0.2, 0.1, 0)), "z", 1); } }); };
-
 /** brown drops flying up from a puddle */
 function splash(p, x, z, n = 16, color = "#7d4f30") {
   p.dropGeo ??= new THREE.SphereGeometry(1, 10, 8);
@@ -30,19 +27,6 @@ function splash(p, x, z, n = 16, color = "#7d4f30") {
     m.scale.setScalar(0.04 + Math.random() * 0.07); m.position.set(x + cos(a) * 0.4, 0.1, z + sin(a) * 0.3);
     p.bits.push({ m, v: V(cos(a) * s, 2.6 + Math.random() * 2.4, sin(a) * s), spin: [0, 0], life: 1.5, air: 0.4 });
   }
-}
-
-/** the home of one of the friends, with a little flag on top */
-function home(p, x, z, s, flag, turn = 0) {
-  const g = p.prop("den", x, -0.03, z, s, turn);
-  if (flag) {
-    const geo = new THREE.CylinderGeometry(0.04, 0.05, 1.3, 10), mat = new THREE.MeshStandardMaterial({ color: "#fff3d6" });
-    p.trash.push(geo, mat);
-    const pole = p.add(new THREE.Mesh(geo, mat)); pole.position.set(x, 3.05 * s + 0.6, z - 0.5 * s); pole.castShadow = true;
-    const f = p.prop(flag, x + 0.04, 3.05 * s + 1.05, z - 0.5 * s, 1.7); f.rotation.z = PI / 2;
-    p.tick((t) => { f.rotation.y = sin(t * 2.4 + x) * 0.35; });
-  }
-  return g;
 }
 
 const BIG = 1.5; // Bruuno by the lake is really big

@@ -1,4 +1,4 @@
-// One animator for the whole cast (six dinosaurs and a mouse). Every joint starts unrotated (kit.py builds the bones that way), so a pose is
+// One animator for the whole cast (eight dinosaurs and a mouse). Every joint starts unrotated (kit.py builds the bones that way), so a pose is
 // just "add this much x / y / z turn to that joint": breathing + blinking always, then whatever the page asks for.
 import * as THREE from "three";
 import { rig, prop } from "./models.js";
@@ -9,9 +9,9 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
 
 // top of the head seen from the head joint: where a party hat sits [x, y, z, lean, size]
-const HAT = { rex: [0.17, 0.73, 0.1, -0.3, 1], tipi: [0, 0.4, 0.2, 0, 0.85], stella: [0.1, 0.42, 0.14, -0.25, 0.9], anki: [0, 0.4, 0.2, 0, 0.9], pteri: [0.05, 0.45, 0.04, -0.15, 0.7], bruuno: [0.3, 0.66, 0.16, -0.35, 1.5], mouse: [0, 0.27, 0, 0, 0.4] };
-const KIND = { rex: "two", mouse: "two", pteri: "wing", bruuno: "long" };
-const HEAD_Y = { rex: 1.8, tipi: 1.1, stella: 1.1, anki: 0.85, pteri: 1.1, bruuno: 4.5, mouse: 0.55 };
+const HAT = { rex: [0.17, 0.73, 0.1, -0.3, 1], tipi: [0, 0.4, 0.2, 0, 0.85], stella: [0.1, 0.42, 0.14, -0.25, 0.9], anki: [0, 0.4, 0.2, 0, 0.9], pteri: [0.05, 0.45, 0.04, -0.15, 0.7], bruuno: [0.3, 0.66, 0.16, -0.35, 1.5], mouse: [0, 0.27, 0, 0, 0.4], para: [0.16, 0.62, 0.14, -0.35, 0.8], piu: [0.16, 0.5, 0.14, -0.3, 0.8] };
+const KIND = { rex: "two", mouse: "two", para: "two", piu: "two", pteri: "wing", bruuno: "long" };
+const HEAD_Y = { rex: 1.8, tipi: 1.1, stella: 1.1, anki: 0.85, pteri: 1.1, bruuno: 4.5, mouse: 0.55, para: 1.9, piu: 1.9 };
 const v = new THREE.Vector3(), w = new THREE.Vector3();
 
 export class Dino {
@@ -227,6 +227,7 @@ export class Dino {
       R("legL", 0.3 * k); R("legR", -0.3 * k);
     }
     body.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+    if (this.name === "piu") b.head.scale.setScalar(1.4); // a baby: big head
     this.extra?.(R, this, t);
   }
 }

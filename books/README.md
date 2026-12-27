@@ -23,6 +23,8 @@ Both come in two styles:
 | **Väikese Rexi päev** (dinosaurs, 3D) | `web/dino.html` | `web/dino-story.js`, pictures in `rex3d/src/day.js` |
 | **Rexi sünnipäev** (3D) | `web/party.html` | `web/party-story.js`, pictures in `rex3d/src/party.js` |
 | **Rexi uus hammas** (3D) | `web/newtooth.html` | `web/newtooth-story.js`, pictures in `rex3d/src/newtooth.js` |
+| **Rex ja suur muna** (3D) | `web/egg.html` | `web/egg-story.js`, pictures in `rex3d/src/egg.js` |
+| **Rex ja imelik hääl** (3D) | `web/camp.html` | `web/camp-story.js`, pictures in `rex3d/src/camp.js` |
 | **Printsess Frida loomaaias** (the zoo) | `web/zoo.html` (live 3D, source in `frida3d/`) | `web/zoo-story.js` |
 | **Printsess Frida rannas** (the beach) | `web/beach.html` (live 3D, source in `frida3d/`) | `web/beach-story.js` |
 | **Printsess Frida lõbustuspargis** (the funfair) | `web/funfair.html` (live 3D, source in `frida3d/`) | `web/funfair-story.js` |

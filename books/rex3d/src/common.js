@@ -121,3 +121,35 @@ export function lake(p, x, z, rx, rz) {
   const rings = [0, 1, 2].map((i) => { const g = new THREE.RingGeometry(0.94, 1, 48).rotateX(-PI / 2), m = new THREE.MeshBasicMaterial({ color: "#ffffff", transparent: true, opacity: 0.4, depthWrite: false }); p.trash.push(g, m); const o = p.add(new THREE.Mesh(g, m)); return { o, m, i }; });
   p.tick((t) => rings.forEach(({ o, m, i }) => { const k = (t * 0.16 + i / 3) % 1; o.position.set(x + (i - 1) * rx * 0.45, 0.06, z + (i % 2 ? 0.3 : -0.3) * rz); o.scale.setScalar(0.2 + k * rz * 0.45); m.opacity = 0.35 * (1 - k); }));
 }
+
+/** a soft white bubble with something in it, and little ones leading down to who is thinking */
+export function thought(p, x, y, z, from) {
+  const g = new THREE.Group(), geo = new THREE.SphereGeometry(1, 32, 20), mat = new THREE.MeshBasicMaterial({ color: "#ffffff", fog: false });
+  p.trash.push(geo, mat);
+  for (const [dx, dy, r] of [[0, 0, 1], [-0.95, -0.1, 0.72], [0.95, -0.05, 0.75], [-0.5, 0.5, 0.7], [0.55, 0.52, 0.72], [-0.45, -0.5, 0.65], [0.5, -0.5, 0.68]]) {
+    const m = new THREE.Mesh(geo, mat); m.position.set(dx, dy, 0); m.scale.set(r, r, 0.1); g.add(m);
+  }
+  p.add(g).position.set(x, y, z);
+  const dots = [0.12, 0.24, 0.38].map((k, i) => { const m = new THREE.Mesh(geo, mat); m.position.lerpVectors(from, g.position, k); m.scale.setScalar(0.07 + i * 0.05); return p.add(m); });
+  p.tick((t) => {
+    g.scale.setScalar(max(0.001, smooth(1.2, 1.9, t)) * (1 + sin(t * 1.4) * 0.015));
+    dots.forEach((d, i) => d.scale.setScalar(max(0.001, (0.07 + i * 0.05) * smooth(0.5 + i * 0.25, 0.8 + i * 0.25, t))));
+  });
+  return g;
+}
+
+/** sleepy letters rising from whoever sleeps */
+export const snore = (p, list, every = 1.5) => { let k = 0; p.tick((t) => { if (t > (k + 1) * every) { const d = list[k++ % list.length]; if (d.now.sleep > 0.6) p.hearts(d.headPos().add(V(0.2, 0.1, 0)), "z", 1); } }); };
+
+/** the home of one of the friends, with a little flag on top */
+export function home(p, x, z, s, flag, turn = 0) {
+  const g = p.prop("den", x, -0.03, z, s, turn);
+  if (flag) {
+    const geo = new THREE.CylinderGeometry(0.04, 0.05, 1.3, 10), mat = new THREE.MeshStandardMaterial({ color: "#fff3d6" });
+    p.trash.push(geo, mat);
+    const pole = p.add(new THREE.Mesh(geo, mat)); pole.position.set(x, 3.05 * s + 0.6, z - 0.5 * s); pole.castShadow = true;
+    const f = p.prop(flag, x + 0.04, 3.05 * s + 1.05, z - 0.5 * s, 1.7); f.rotation.z = PI / 2;
+    p.tick((t) => { f.rotation.y = sin(t * 2.4 + x) * 0.35; });
+  }
+  return g;
+}

@@ -28,17 +28,20 @@ See README.md for layout and commands.
   passing `?lang=`. It is hidden for `file://`, the bundle opened directly, and the games' standalone sites.
 - Two winter books in live 3D: Christmas `web/elves.html`, `elves-story.js`, assets `web/elves/`, out name `frida-ja-pakapikud`; sledding
   `web/winter.html`, `winter-story.js`, assets `web/winter/`, out name `frida-kelgutamas`. Pictures: see "Winter books" below (the old drawings are in git history).
-- 3D Rex books: "Väikese Rexi päev" (`web/dino.html`, out name `rexi-paev`), "Rexi sünnipäev" (`web/party.html`, `party-story.js`, out name `rexi-sunnipaev`) and "Rexi uus hammas"
-  (`web/newtooth.html`, `newtooth-story.js`, out name `rexi-uus-hammas`), style `stage3d.css`. The pictures are live three.js scenes.
-  All three share one cast, one set of props and one script, `web/rex3d/rex3d.js`: a BUILT file that is committed (so `file://` and CI
+- 3D Rex books: "Väikese Rexi päev" (`web/dino.html`, out name `rexi-paev`), "Rexi sünnipäev" (`web/party.html`, `party-story.js`, out name `rexi-sunnipaev`), "Rexi uus hammas"
+  (`web/newtooth.html`, `newtooth-story.js`, out name `rexi-uus-hammas`), "Rex ja suur muna" (`web/egg.html`, out name `rex-ja-suur-muna`: baby Piu hatches, the mum is found)
+  and "Rex ja imelik hääl" (`web/camp.html`, out name `rex-ja-imelik-haal`: a night in a tent, the scary noise is Bruuno snoring), style `stage3d.css`. The pictures are live three.js scenes.
+  All five share one cast, one set of props and one script, `web/rex3d/rex3d.js`: a BUILT file that is committed (so `file://` and CI
   need no build); `STORY.stage3d` says which pages it shows. Improving a model changes every Rex book, so check them all.
   Source in `books/rex3d/`: `blender/` (kit.py = soft shapes from distance functions, dinos.py = six dinosaurs and the mouse with bones,
   props.py), `models.glb` (packed), `src/` (stage.js = renderer, lights, taps, `Page` helpers; dino.js = animator, amounts like
   `sleep`/`dance`/`cheer`/`worry`/`wow` 0..1, Rex's front teeth `teeth`/`wobble` L and R; common.js = cave, walking; party.js and
-  newtooth.js and day.js = one function per page; `STORY.stage3d` is party, newtooth or day).
+  newtooth.js and day.js = one function per page; `STORY.stage3d` is party, newtooth, day, egg or camp).
+  Props of egg and camp: `blender/stories.py` (egg with cracks and halves, tent outside/collapsed/inside, campfire, torch, the three-eyed koll); Piu and Para (mum) in `friends.py`.
+  camp.js: `torch()` = light cone in Rex's hand that follows the reader's finger (`p.finger()`), `noise()` = the snore everything shakes by, `dimmer()` = darker page.
   common.js also has `feed()` (Rex eats what is tapped), `stick()` (fix a thing to a bone), `lake()`; day.js has the ride down Bruuno, `slide()`.
   After changing `src/`: `npm run build`; after changing models: `npm run models && npm run build` (needs Blender, ~30 s), in `books/rex3d/`.
-  All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth|dino|party node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
+  All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth|dino|party|egg|camp node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
   (`TIMES=`); dev: `STAGE3D.skip(t)`, `?fast=3`. Pages have `camera: false`; a sticker's 5th value = seconds when it pops.
   `blender -b -P blender/preview.py -- <out dir> rex tipi` renders the cast with Cycles (`LOOK=x,y,z,tx,ty,tz` close-up; CUDA works here, OptiX does not).
 - 3D Frida book: `web/frida3d/frida3d.js` is a BUILT, committed file (15 MB, mostly models). Source in `books/frida3d/`, same pipeline as rex3d
@@ -76,7 +79,7 @@ See README.md for layout and commands.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
   voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.
 - The user said videos are no longer needed: do not render videos unless asked.
-- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party|--newtooth]` (needs `npm i` + `npx playwright install chromium` in books/).
+- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party|--newtooth|--egg|--camp]` (needs `npm i` + `npx playwright install chromium` in books/).
 
 ## Games (`games/`)
 - Vite + three.js, `base: './'`, own offline service worker. Imported with history from the old

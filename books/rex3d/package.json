@@ -2,7 +2,7 @@
   "name": "rex3d",
   "private": true,
   "type": "module",
-  "description": "3D pictures for the Rex books (Rexi sünnipäev, Rexi uus hammas): Blender models + three.js stage",
+  "description": "3D pictures for the Rex books (Väikese Rexi päev, Rexi sünnipäev, Rexi uus hammas, Rex ja suur muna, Rex ja imelik hääl): Blender models + three.js stage",
   "scripts": {
     "models": "blender -b -P blender/build.py && node pack.mjs",
     "pack": "node pack.mjs",

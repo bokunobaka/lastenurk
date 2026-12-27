@@ -128,10 +128,10 @@ def raptor():
     return t.build(b)
 
 
-def para():
-    """gentle and musical: a long striped crest like a trombone, a soft duck's bill"""
+def para(name="para", crest=1.9):
+    """gentle and musical: a long striped crest like a trombone, a soft duck's bill. crest = how far it reaches (radians)"""
     main, deep, red, belly = "#ffd550", "#dd9f26", "#ec5c80", "#fff6d2"
-    t, s = Toy("para"), Skin(main, k=0.16, vox=0.023)
+    t, s = Toy(name), Skin(main, k=0.16, vox=0.023)
     b = {"root": (None, (0, 0, 0)), "hips": ("root", (0, 0.66, 0)), "spine": ("hips", (0, 0.96, 0.02)), "neck1": ("spine", (0, 1.24, 0.12)), "head": ("neck1", (0, 1.54, 0.22))}
     s.add(ell((0, 0.82, -0.02), (0.42, 0.46, 0.43)), "hips")
     s.add(ell((0, 1.12, 0.05), (0.33, 0.35, 0.32)), "spine")
@@ -153,7 +153,7 @@ def para():
     cheeks(s, 0.38, 1.72, 0.54, 0.12)
     t.skin(s)
     # the crest: one smooth curve with stripes, a little trumpet bell at the end
-    C = [V(0, 2.0 + 0.46 * math.sin(a * 1.15), 0.16 - 1.02 * a / 1.9) + V(0, 0, 0) for a in np.linspace(0, 1.9, 9)]
+    C = [V(0, 2.0 + 0.46 * math.sin(a * 1.15), 0.16 - 1.02 * a / 1.9) + V(0, 0, 0) for a in np.linspace(0, crest, 9)]
     cr = Skin(red, k=0.05, vox=0.022)
     for i in range(8):
         r = [0.17, 0.155, 0.14, 0.128, 0.118, 0.11, 0.108, 0.112, 0.125][i:i + 2]
@@ -165,6 +165,11 @@ def para():
     for q in S2:
         t.ball((q * 0.085, 1.775, 0.94), (0.026, 0.02, 0.018), red, "head", seg=8)
     return t.build(b)
+
+
+def piu():
+    """Para's baby in the book Rex ja suur muna: only the beginning of a crest (dino.js gives the baby its big head)"""
+    return para("piu", 0.55)
 
 
 def spino():

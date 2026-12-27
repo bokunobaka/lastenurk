@@ -21,15 +21,19 @@ export const LIGHT = {
   dusk: { sky: ["#171a4d", "#46388a", "#d9749a"], fog: "#5f4a92", ground: ["#4f7f68", "#3c6a5c"], sun: "#a9b4ff", sunK: 1.3, dir: [6, 8, 5], hemi: ["#8f8fe8", "#4a5a5a", 1.25], env: 0.22 },
   cave: { sky: ["#8ecbf5", "#c9ebff", "#fff0d6"], fog: "#e9c8a2", ground: ["#d9b48c", "#d9b48c"], sun: "#ffe2b0", sunK: 2.2, dir: [-3, 6, 8], hemi: ["#fff0dd", "#c79a72", 1.5], env: 0.35 },
   caveNight: { sky: ["#0e1240", "#232a6b", "#3b3f8a"], fog: "#33305f", ground: ["#6b6592", "#6b6592"], sun: "#a8b8ff", sunK: 1.25, dir: [4, 7, 7], hemi: ["#8f95e6", "#4a3f66", 1.0], env: 0.16 },
+  night: { sky: ["#070a2c", "#161c58", "#34408c"], fog: "#1b2159", ground: ["#33655f", "#295250"], sun: "#9fb0ff", sunK: 0.95, dir: [6, 8, 5], hemi: ["#7884e6", "#2d3d55", 0.85], env: 0.12 },
+  tent: { sky: ["#ffb98a", "#ffb98a", "#ffb98a"], fog: "#ffc79a", ground: ["#7fb7d9", "#7fb7d9"], sun: "#ffe0b0", sunK: 1.5, dir: [-2, 6, 9], hemi: ["#ffe9cf", "#c98f7a", 1.35], env: 0.28 },
 };
+const DARK = [LIGHT.dusk, LIGHT.night]; // no clouds
 
+const colour = (x, z) => clamp(0.5 + 0.35 * Math.sin(x * 0.55 + Math.sin(z * 0.4) * 1.5) + 0.3 * Math.sin(z * 0.7 + x * 0.13));
 export const hills = (x, z) => {
   const back = smooth(-7, -30, z), side = smooth(11, 30, Math.abs(x)) * smooth(6, -6, z);
   return Math.max(back, side) * (2.1 + 1.3 * Math.sin(x * 0.21 + 1) + 0.9 * Math.sin(x * 0.09 - z * 0.13));
 };
 
 let groundGeo;
-function groundMesh([c1, c2]) {
+function groundMesh([c1, c2], rise) {
   if (!groundGeo) {
     groundGeo = new THREE.PlaneGeometry(130, 90, 130, 90).rotateX(-Math.PI / 2).translate(0, 0, -28);
     const p = groundGeo.attributes.position;
@@ -39,11 +43,16 @@ function groundMesh([c1, c2]) {
   const p = groundGeo.attributes.position, col = new Float32Array(p.count * 3), a = new THREE.Color(c1), b = new THREE.Color(c2), c = new THREE.Color();
   for (let i = 0; i < p.count; i++) {
     const x = p.getX(i), z = p.getZ(i);
-    c.copy(a).lerp(b, clamp(0.5 + 0.35 * Math.sin(x * 0.55 + Math.sin(z * 0.4) * 1.5) + 0.3 * Math.sin(z * 0.7 + x * 0.13)));
+    c.copy(a).lerp(b, colour(x, z));
     c.toArray(col, i * 3);
   }
   const g = groundGeo.clone();
   g.setAttribute("color", new THREE.BufferAttribute(col, 3));
+  if (rise) { // a hill of the page's own
+    const q = g.attributes.position;
+    for (let i = 0; i < q.count; i++) q.setY(i, q.getY(i) + rise(q.getX(i), q.getZ(i)));
+    g.computeVertexNormals();
+  }
   const m = new THREE.Mesh(g, new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
   m.receiveShadow = true;
   return m;
@@ -142,9 +151,9 @@ export class Page {
   tap(object, f) { this.taps.push([object, f]); return this; }
   cam(from, to, dur = 9, fov = 32) { this.camera = { from, to, dur, fov }; return this; }
 
-  meadow({ seed = 1, volcano = [-13, -36, 12], trees = true, clear = 7.5, flowers = 60, front = true } = {}) {
+  meadow({ seed = 1, volcano = [-13, -36, 12], trees = true, clear = 7.5, flowers = 60, front = true, rise = null } = {}) {
     const r = rand(seed);
-    const g = groundMesh(this.L.ground);
+    const g = groundMesh(this.L.ground, rise);
     this.trash.push(g.geometry, g.material);
     this.add(g);
     if (volcano) {
@@ -164,7 +173,7 @@ export class Page {
       const out = [];
       for (let i = 0; i < n * 6 && out.length < n; i++) {
         const x = lerp(x0, x1, r()), z = lerp(z0, z1, r());
-        if (ok(x, z)) out.push([x, hills(x, z) - 0.05, z, lerp(s0, s1, r()), r() * 6.28]);
+        if (ok(x, z)) out.push([x, hills(x, z) + (rise?.(x, z) ?? 0) - 0.05, z, lerp(s0, s1, r()), r() * 6.28]);
       }
       return out;
     };
@@ -180,7 +189,7 @@ export class Page {
     this.add(many("grass", put(230, -15, 15, -14, 5, 0.8, 1.7, near), { shadow: false }));
     for (const f of ["flowerPink", "flowerWhite", "flowerBlue"]) this.add(many(f, put(flowers / 3, -13, 13, -12, 3.5, 0.8, 1.3, (x, z) => Math.hypot(x / 1.4, z - 0.5) > 3.4), { shadow: false }));
     this.clouds = [];
-    if (this.L !== LIGHT.dusk) for (let i = 0; i < 7; i++) {
+    if (!DARK.includes(this.L)) for (let i = 0; i < 7; i++) {
       const c = this.prop("cloud", -30 + i * 10 + r() * 5, 10 + r() * 7, -40 - r() * 6, 2.4 + r() * 2);
       c.traverse((o) => { o.castShadow = o.receiveShadow = false; if (o.isMesh) { o.material = o.material.clone(); o.material.fog = false; o.material.emissive = new THREE.Color("#ffffff"); o.material.emissiveIntensity = 0.28; this.trash.push(o.material); } });
       this.clouds.push(c);
@@ -358,7 +367,7 @@ function emoji(text) {
 // ------------------------------------------------------------------ the renderer
 export function createStage(PAGES) {
   let renderer, cam, page = null, last = 0, holder = null, wait = 0, wanted = null, slow = 0, ratio = 1, frames = 0;
-  const pointer = { x: 0, y: 0, sx: 0, sy: 0 };
+  const pointer = { x: 0, y: 0, sx: 0, sy: 0, t: -99 }; // t: when (in the page's seconds) it last moved
   const speed = Number(new URLSearchParams(location.search).get("fast")) || 1; // dev: ?fast=3
 
   function init() {
@@ -378,9 +387,11 @@ export function createStage(PAGES) {
       const r = stage.getBoundingClientRect();
       pointer.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       pointer.y = ((e.clientY - r.top) / r.height) * 2 - 1;
+      pointer.t = page?.t ?? -99;
     });
     let down = null;
-    stage.addEventListener("pointerdown", (e) => { down = e.clientX; });
+    stage.addEventListener("pointerdown", (e) => { down = e.clientX; const r = stage.getBoundingClientRect(); aim.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); pointer.t = page?.t ?? -99; });
+    stage.addEventListener("pointermove", (e) => { const r = stage.getBoundingClientRect(); aim.set(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2); });
     stage.addEventListener("pointerup", (e) => {
       if (e.target.closest("button, a") || Math.abs(e.clientX - (down ?? e.clientX)) > 60) return; // a swipe turns the page
       tap(e, stage.getBoundingClientRect());
@@ -388,7 +399,9 @@ export function createStage(PAGES) {
     requestAnimationFrame(loop);
   }
 
-  const ray = new THREE.Raycaster();
+  const ray = new THREE.Raycaster(), aim = new THREE.Vector2(), aimRay = new THREE.Raycaster();
+  /** the ray under the finger, if it moved less than `s` seconds ago (a torch follows it) */
+  function finger(s = 4) { if (!page || page.t - pointer.t > s) return null; aimRay.setFromCamera(aim, cam); return aimRay.ray; }
   function tap(e, r) {
     if (!page || page.t <= 0) return;
     ray.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, 1 - ((e.clientY - r.top) / r.height) * 2), cam);
@@ -472,7 +485,9 @@ export function createStage(PAGES) {
     holder = box;
     frames = 0;
     awake = performance.now();
+    pointer.t = -99;
     page = PAGES[box.dataset.scene]();
+    page.finger = finger;
     page.scene.environment = renderer.envTex;
     wait = delay;
     box.append(renderer.domElement);

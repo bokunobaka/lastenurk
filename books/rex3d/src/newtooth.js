@@ -4,7 +4,7 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 import { Page, rand } from "./stage.js";
 import { smooth, lerp, clamp } from "./dino.js";
 import { sound } from "./sound.js";
-import { V, walk, cheerAll, cave, brushing, shine, lamp } from "./common.js";
+import { V, walk, cheerAll, cave, brushing, shine, lamp, thought } from "./common.js";
 
 const { sin, cos, PI, max, floor } = Math;
 const UP = V(0, 1, 0);
@@ -34,22 +34,6 @@ function applesInHands(p, rex) {
     for (let i = 0; i < 12; i++) p.bits.push({ m: p.puff(at.x, at.y, at.z, 0.09 + Math.random() * 0.1, i % 3 ? "#fff3cf" : "#ff6a6a", 1), v: V((Math.random() - 0.5) * 3, 1.5 + Math.random() * 2, 1 + Math.random() * 1.5), spin: [0, 0], life: 1.1, air: 0.6 });
   };
   return st;
-}
-
-/** a soft white bubble with something in it, and little ones leading down to who is thinking */
-function thought(p, x, y, z, from) {
-  const g = new THREE.Group(), geo = new THREE.SphereGeometry(1, 32, 20), mat = new THREE.MeshBasicMaterial({ color: "#ffffff", fog: false });
-  p.trash.push(geo, mat);
-  for (const [dx, dy, r] of [[0, 0, 1], [-0.95, -0.1, 0.72], [0.95, -0.05, 0.75], [-0.5, 0.5, 0.7], [0.55, 0.52, 0.72], [-0.45, -0.5, 0.65], [0.5, -0.5, 0.68]]) {
-    const m = new THREE.Mesh(geo, mat); m.position.set(dx, dy, 0); m.scale.set(r, r, 0.1); g.add(m);
-  }
-  p.add(g).position.set(x, y, z);
-  const dots = [0.12, 0.24, 0.38].map((k, i) => { const m = new THREE.Mesh(geo, mat); m.position.lerpVectors(from, g.position, k); m.scale.setScalar(0.07 + i * 0.05); return p.add(m); });
-  p.tick((t) => {
-    g.scale.setScalar(max(0.001, smooth(1.2, 1.9, t)) * (1 + sin(t * 1.4) * 0.015));
-    dots.forEach((d, i) => d.scale.setScalar(max(0.001, (0.07 + i * 0.05) * smooth(0.5 + i * 0.25, 0.8 + i * 0.25, t))));
-  });
-  return g;
 }
 
 /** the reader's own face-to-face with Rex's mouth */
