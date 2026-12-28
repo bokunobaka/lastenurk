@@ -68,6 +68,12 @@ See README.md for layout and commands.
   `OUTING` in `cast.py` + `blender/outing.py`) and, for zoo, funfair and tooth, `models-friends.glb`. Zoo animals move with `src/animals.js`, the sea and sand are `src/seaside.js`.
   `npm run models:set <outing|friends|book>` then `npm run build:one <book>`; `npm run build` builds all seven bundles. `BOOK=<book> node shots.mjs`.
   `lo: true` gives the light Frida and is right for nearly every page.
+- Crossover "Rex ja Frida" (`web/meet.html`, `meet-story.js`, out name `rex-ja-frida`, `STORY.stage3d` = `meet`): Frida's stage with dinosaurs on it -> `web/frida3d/frida-meet.js`
+  (BUILT, committed, 6 MB). `src/meet.js` = pages, `src/meetsets.js` = `World` (a `Page` with `dino()`, `garden()`, `valley()`), `gate()` = the glowing door, `roarer()`, `muddy()`,
+  `fernTail()`, `tailBow()`. `build_meet.mjs` takes the animator `dino.js` + `common.js` from `../rex3d/src/` and gives them Frida's `models.js`; so a change to either pipeline's
+  `src/` can touch this book. Models: `models-meet-cast.glb` = copies picked by `pack_meet.mjs` out of the packed `models.glb`, `models-outing.glb` and `../rex3d/models.glb`
+  (run it again after those change; Rex's tree and bush are `dinoTree`, `dinoBush`), `models-meet.glb` = its own things (`blender/meet.py`).
+  `npm run models:meet && npm run build:meet`, `BOOK=meet node shots.mjs`. Rex is 0.74 of his size in the Rex books, half a head taller than Frida.
 - Drawing cost of the 3D books (they drained the iPad's battery, thinned Dec 2026): aim for ~400k triangles a page with shadows, 620k at most.
   `node tools/cost3d.mjs [book ...]` in `books/` lists triangles, draw calls and the heaviest models per page. Both `pack.mjs` thin with
   `tools/slim.mjs`: each model by how near it is ever seen (`seen.json`, pixels per metre), with stricter rules for faces and thin details, and add

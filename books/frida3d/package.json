@@ -7,10 +7,12 @@
     "models": "blender -b -P blender/build.py && node pack.mjs",
     "pack": "node pack.mjs",
     "models:winter": "SET=winter blender -b -P blender/build.py && node pack.mjs winter",
-    "build": "npm run bundle -- src/main.js --outfile=../web/frida3d/frida3d.js && npm run bundle -- src/main-winter.js --outfile=../web/frida3d/frida-winter.js && for b in zoo beach funfair doctor tooth; do npm run build:one $b || exit 1; done",
+    "build": "npm run bundle -- src/main.js --outfile=../web/frida3d/frida3d.js && npm run bundle -- src/main-winter.js --outfile=../web/frida3d/frida-winter.js && for b in zoo beach funfair doctor tooth; do npm run build:one $b || exit 1; done && npm run build:meet",
     "bundle": "NODE_PATH=./node_modules esbuild --bundle --minify --format=iife --target=es2020 --legal-comments=none --loader:.glb=binary --loader:.png=dataurl",
     "models:set": "sh -c 'SET=$0 blender -b -P blender/build.py && node pack.mjs $0'",
-    "build:one": "sh -c 'npm run bundle -- src/main-$0.js --outfile=../web/frida3d/frida-$0.js'"
+    "build:one": "sh -c 'npm run bundle -- src/main-$0.js --outfile=../web/frida3d/frida-$0.js'",
+    "models:meet": "npm run models:set meet && node pack_meet.mjs",
+    "build:meet": "node build_meet.mjs"
   },
   "devDependencies": {
     "@gltf-transform/core": "^4.5.1",

@@ -1,11 +1,11 @@
 // What the 3D pages cost to draw: triangles of the picture + of the shadow map, draw calls, and the heaviest models.
-//   node tools/cost3d.mjs [book ...]     (books: v2 dino party newtooth egg camp elves winter zoo beach funfair doctor tooth; default all)
+//   node tools/cost3d.mjs [book ...]     (books: v2 dino party newtooth egg camp meet elves winter zoo beach funfair doctor tooth; default all)
 //   SEEN=file.json = instead measure how big (px per metre) every model gets at its nearest; pack.mjs thins the models by that
 //   TOP=12 = how many models to list; PAGES=3,5 = only these; JSON=file writes the numbers down
 import { chromium } from "playwright";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";
-const ALL = ["v2", "elves", "winter", "zoo", "beach", "funfair", "doctor", "tooth", "dino", "party", "newtooth", "egg", "camp"];
+const ALL = ["v2", "elves", "winter", "zoo", "beach", "funfair", "doctor", "tooth", "dino", "party", "newtooth", "egg", "camp", "meet"];
 const books = process.argv.length > 2 ? process.argv.slice(2) : ALL, TOP = Number(process.env.TOP ?? 12), SEEN = process.env.SEEN, only = process.env.PAGES?.split(",").map(Number);
 const web = process.env.WEB ?? fileURLToPath(new URL("../web/", import.meta.url));
 const browser = await chromium.launch({ args: (process.env.CHROMIUM_GPU_ARGS || "").split(" ").filter(Boolean) });

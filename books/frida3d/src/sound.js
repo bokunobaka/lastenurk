@@ -49,5 +49,7 @@ export const sound = {
   toot: () => [0, 0.3].forEach((at) => { tone({ f: 660, d: 0.2, v: 0.08, type: "square", at }); tone({ f: 830, d: 0.2, v: 0.06, type: "square", at }); }),
   splash: () => { noise({ d: 0.35, v: 0.3, f: 1100, q: 0.4 }); noise({ d: 0.25, v: 0.16, f: 2600, q: 0.5, at: 0.08 }); tone({ f: 420, to: 900, d: 0.12, v: 0.05, at: 0.05 }); },
   gull: () => [0, 0.3].forEach((at) => { tone({ f: 900, to: 1250, d: 0.09, v: 0.06, type: "sawtooth", at }); tone({ f: 1250, to: 760, d: 0.17, v: 0.06, type: "sawtooth", at: at + 0.08 }); }),
+  roar: (at = 0) => { tone({ f: 150, to: 82, d: 1.0, v: 0.2, type: "sawtooth", at }); tone({ f: 97, to: 58, d: 1.05, v: 0.22, type: "sawtooth", at }); noise({ d: 1.0, v: 0.3, f: 420, q: 0.6, type: "lowpass", at }); },
+  roarSmall: (at = 0) => { tone({ f: 470, to: 330, d: 0.5, v: 0.07, type: "sawtooth", at }); tone({ f: 700, to: 500, d: 0.45, v: 0.05, type: "triangle", at }); },
   clink: () => { tone({ f: 2100, to: 2000, d: 0.25, v: 0.07 }); tone({ f: 2900, d: 0.18, v: 0.04, at: 0.01 }); },
 };
