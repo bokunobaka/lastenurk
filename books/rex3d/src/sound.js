@@ -38,5 +38,10 @@ export const sound = {
   peep: () => { tone({ f: 1100, to: 1900, d: 0.12, v: 0.1 }); tone({ f: 1500, to: 1000, d: 0.14, v: 0.08, at: 0.13 }); },
   toot: () => [0, 0.42].forEach((at) => { tone({ f: 175, to: 196, d: 0.38, v: 0.16, type: "triangle", at }); tone({ f: 262, to: 294, d: 0.38, v: 0.07, at }); }),
   crack: () => { noise({ d: 0.05, v: 0.45, f: 3200, q: 1.2 }); noise({ d: 0.07, v: 0.3, f: 2100, q: 1, at: 0.08 }); },
+  roar: (big = 1) => { tone({ f: 190, to: 95, d: 0.5 * big, v: 0.2, type: "sawtooth" }); noise({ d: 0.5 * big, v: 0.3 * big, f: 420, q: 0.8 }); },
+  note: (i = 0) => { const f = [523, 587, 659, 784, 880][((i % 5) + 5) % 5]; tone({ f, d: 0.45, v: 0.14, type: "triangle" }); tone({ f: f * 2, d: 0.3, v: 0.04 }); },
+  sniff: () => [0, 0.3].forEach((at) => { noise({ d: 0.16, v: 0.16, f: 2600, q: 1.4, at }); tone({ f: 620, to: 480, d: 0.16, v: 0.05, at: at + 0.1 }); }),
+  clack: () => { tone({ f: 640, to: 420, d: 0.07, v: 0.2, type: "triangle" }); noise({ d: 0.04, v: 0.2, f: 2200 }); },
+  crash: () => { noise({ d: 0.12, v: 0.4, f: 900 }); [0.05, 0.16, 0.24, 0.36, 0.5, 0.62].forEach((at, i) => { tone({ f: 620 - i * 60, to: 320, d: 0.07, v: 0.18, type: "triangle", at }); noise({ d: 0.05, v: 0.2, f: 1900 - i * 150, at }); }); },
   munch: () => [0, 0.14].forEach((at) => noise({ d: 0.08, v: 0.25, f: 2400, at })),
 };

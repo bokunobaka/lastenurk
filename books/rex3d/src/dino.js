@@ -1,4 +1,4 @@
-// One animator for the whole cast (eight dinosaurs and a mouse). Every joint starts unrotated (kit.py builds the bones that way), so a pose is
+// One animator for the whole cast (dinosaurs and a mouse). Every joint starts unrotated (kit.py builds the bones that way), so a pose is
 // just "add this much x / y / z turn to that joint": breathing + blinking always, then whatever the page asks for.
 import * as THREE from "three";
 import { rig, prop } from "./models.js";
@@ -9,9 +9,10 @@ export const lerp = (a, b, t) => a + (b - a) * t;
 export const smooth = (a, b, t) => { const k = clamp((t - a) / (b - a)); return k * k * (3 - 2 * k); };
 
 // top of the head seen from the head joint: where a party hat sits [x, y, z, lean, size]
-const HAT = { rex: [0.17, 0.73, 0.1, -0.3, 1], tipi: [0, 0.4, 0.2, 0, 0.85], stella: [0.1, 0.42, 0.14, -0.25, 0.9], anki: [0, 0.4, 0.2, 0, 0.9], pteri: [0.05, 0.45, 0.04, -0.15, 0.7], bruuno: [0.3, 0.66, 0.16, -0.35, 1.5], mouse: [0, 0.27, 0, 0, 0.4], para: [0.16, 0.62, 0.14, -0.35, 0.8], piu: [0.16, 0.5, 0.14, -0.3, 0.8] };
-const KIND = { rex: "two", mouse: "two", para: "two", piu: "two", pteri: "wing", bruuno: "long" };
-const HEAD_Y = { rex: 1.8, tipi: 1.1, stella: 1.1, anki: 0.85, pteri: 1.1, bruuno: 4.5, mouse: 0.55, para: 1.9, piu: 1.9 };
+const HAT = { rex: [0.17, 0.73, 0.1, -0.3, 1], tipi: [0, 0.4, 0.2, 0, 0.85], stella: [0.1, 0.42, 0.14, -0.25, 0.9], anki: [0, 0.4, 0.2, 0, 0.9], pteri: [0.05, 0.45, 0.04, -0.15, 0.7], bruuno: [0.3, 0.66, 0.16, -0.35, 1.5], mouse: [0, 0.27, 0, 0, 0.4], para: [0.16, 0.62, 0.14, -0.35, 0.8], piu: [0.16, 0.5, 0.14, -0.3, 0.8],
+  raptor: [0.15, 0.58, 0.1, -0.3, 0.7], spino: [0.17, 0.6, 0.1, -0.3, 0.8], pachy: [0, 0.98, -0.12, 0, 0.8], turtle: [0, 0.42, 0.04, 0, 0.75], luulu: [0.16, 0.62, 0.14, -0.35, 0.8], mama: [0.12, 0.76, 0.06, -0.2, 1] };
+const KIND = { rex: "two", mouse: "two", para: "two", piu: "two", pteri: "wing", bruuno: "long", raptor: "two", spino: "two", pachy: "two", luulu: "two", mama: "two", turtle: "crawl" };
+const HEAD_Y = { rex: 1.8, tipi: 1.1, stella: 1.1, anki: 0.85, pteri: 1.1, bruuno: 4.5, mouse: 0.55, para: 1.9, piu: 1.9, raptor: 1.65, spino: 1.75, pachy: 1.55, luulu: 1.9, mama: 2.6, turtle: 0.8 };
 const v = new THREE.Vector3(), w = new THREE.Vector3();
 
 export class Dino {
@@ -90,6 +91,11 @@ export class Dino {
       R("legFR", -sin(ph) * a * wk); R("legBL", -sin(ph) * a * wk);
       body.position.y += abs(cos(ph)) * 0.04 * wk;
       body.rotation.z += sin(ph) * 0.035 * wk;
+      if (this.kind === "crawl") for (const [n, q] of [["L", 1], ["R", -1]]) { // a turtle rows along the floor
+        const go = sin(ph * 0.6) * q, up = 0.5 + 0.5 * cos(ph * 0.6) * q, happy = max(now.cheer, now.dance);
+        R(`finF${n}`, 0, go * 0.4 * wk, q * (up * 0.3 * wk + (0.35 + 0.35 * sin(tt * 9)) * happy)); R(`finB${n}`, 0, -go * 0.3 * wk);
+        if (q < 0) R("finFR", 0, 0, -(0.75 + sin(t * 9) * 0.35) * now.wave);
+      }
     }
 
     // ---- dancing and cheering
@@ -208,6 +214,9 @@ export class Dino {
         this.necks.forEach((n, i) => R(n, [1.42, 0.26, 0.04, -0.28][i] * k));
         R("head", -1.42 * k + breath * 0.012 * k);
         this.tails.forEach((n, i) => R(n, [0.3, 0.02, -0.06, -0.12][i] * k, 0.16 * k));
+      } else if (this.kind === "crawl") { // the turtle just lays its head on the floor
+        R("neck", 0.2 * k); R("head", 0.5 * k, 0, 0.12 * k);
+        R("finFL", 0, -0.5 * k); R("finFR", 0, 0.5 * k);
       } else { // Pteri tucks her beak down
         body.position.y -= 0.14 * k;
         R("head", 0.5 * k, 0, 0.12 * k);
@@ -228,6 +237,7 @@ export class Dino {
     }
     body.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
     if (this.name === "piu") b.head.scale.setScalar(1.4); // a baby: big head
+    if (this.name === "luulu") b.head.scale.setScalar(1.2);
     this.extra?.(R, this, t);
   }
 }
