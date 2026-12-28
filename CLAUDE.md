@@ -126,6 +126,11 @@ See README.md for layout and commands.
 - Konn Krooks (`games/konn-krooks/`): adding and taking away, same build and style. Cards (+3, −2, with dots) make the
   frog jump along numbered lily pads to the fly; the sum builds up below. Levels in `src/levels.js`
   (`{ N, start, fly, cards, gaps }`; gaps = missing pads, splash). `npm run check` solves each level.
+- Krooksu pood (`games/krooksu-pood/`): paying in Krooks's shop, same build and style. Money (1 and 2 € coins, 5 € is a note as in real life) is
+  tapped or dragged from the purse to the counter and fills one ring per euro; too much must be taken back. Rounds are written out in
+  `src/levels.js` as `"price:money"` with a `kind` (pay, tight, share, exact, two, afford, more, less, change; key at the top of the file).
+  Things and customers in `src/goods.js` use pictures from Kobras Klots, Tähejaht and Leia paar (check this game after changing theirs); each
+  thing has a funny end in `gag()` in `src/main.js`. `npm run check` proves every round, `npm run gallery`. Dev: `?level=N&seed=S&round=R&auto` (`=wrong`, `=stop`, `&fast=4`).
 - Näljased kastid (`games/naljased-kastid/`): sorting, same build and style. Things ride a belt; drag each into the hungry
   box that eats it (wrong box spits it back, off the end it comes round again). Levels in `src/levels.js` as
   `{ rule, boxes, items }` with things like `"ball:red"`, `"cookie:tri:pink"`; facts per thing in `KINDS`, drawings in

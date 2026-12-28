@@ -27,6 +27,7 @@ Estonian picture books and games for ages 4–6, all in one place.
 | 🧩 | **Rong Tuut**: puzzle game, 22 levels: turn track pieces so the train reaches the station (Vite) | `games/rong-tuut/` | [/games/rong-tuut/](https://bokunobaka.github.io/lastenurk/games/rong-tuut/) |
 | 🧩 | **Kujundipusle**: shape puzzle, 19 pictures: drag shapes onto a shadow, turn them, and the picture comes alive (Vite) | `games/kujundipusle/` | [/games/kujundipusle/](https://bokunobaka.github.io/lastenurk/games/kujundipusle/) |
 | ➕ | **Konn Krooks**: adding and taking away, 25 levels: number cards make a frog hop along lily pads 0–20 to catch a fly (Vite) | `games/konn-krooks/` | [/games/konn-krooks/](https://bokunobaka.github.io/lastenurk/games/konn-krooks/) |
+| 🪙 | **Krooksu pood**: shop game about money, 25 levels: pay the price with 1 and 2 € coins and a 5 € note, count the rings; several ways to pay, two things at once, a small purse, giving change (Vite) | `games/krooksu-pood/` | [/games/krooksu-pood/](https://bokunobaka.github.io/lastenurk/games/krooksu-pood/) |
 | 🧩 | **Näljased kastid**: sorting game, 22 levels: drag things off a conveyor belt into hungry boxes by colour, kind, size, shape, spots; rubbish into bins (Vite) | `games/naljased-kastid/` | [/games/naljased-kastid/](https://bokunobaka.github.io/lastenurk/games/naljased-kastid/) |
 | 🐛 | **Mustriröövik**: pattern game, 25 levels: fill the gaps in a caterpillar's patterned body (colours, pictures, sizes, dots, arrows, growing patterns, a wrong segment) (Vite) | `games/mustriroovik/` | [/games/mustriroovik/](https://bokunobaka.github.io/lastenurk/games/mustriroovik/) |
 | 🚗 | **Põrr-auto**: driving game, 12 drives and an endless road: tilt the tablet (or drag a finger) to steer, collect stars, dodge cones, jump ramps, honk at slow cars (Vite) | `games/porr-auto/` | [/games/porr-auto/](https://bokunobaka.github.io/lastenurk/games/porr-auto/) |
@@ -50,6 +51,7 @@ Estonian picture books and games for ages 4–6, all in one place.
     games/rong-tuut/      Rong Tuut (2D SVG track puzzle, made here)
     games/kujundipusle/   Kujundipusle (2D SVG shape puzzle, made here)
     games/konn-krooks/    Konn Krooks (2D SVG adding and taking-away game, made here)
+    games/krooksu-pood/   Krooksu pood (2D SVG shop and money game, made here)
     games/naljased-kastid/ Näljased kastid (2D SVG sorting game, made here)
     games/mustriroovik/   Mustriröövik (2D SVG pattern game, made here)
     games/porr-auto/      Põrr-auto (2D canvas driving game steered by tilting, made here)
