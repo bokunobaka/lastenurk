@@ -29,6 +29,7 @@ Estonian picture books and games for ages 4–6, all in one place.
 | ➕ | **Konn Krooks**: adding and taking away, 25 levels: number cards make a frog hop along lily pads 0–20 to catch a fly (Vite) | `games/konn-krooks/` | [/games/konn-krooks/](https://bokunobaka.github.io/lastenurk/games/konn-krooks/) |
 | 🧩 | **Näljased kastid**: sorting game, 22 levels: drag things off a conveyor belt into hungry boxes by colour, kind, size, shape, spots; rubbish into bins (Vite) | `games/naljased-kastid/` | [/games/naljased-kastid/](https://bokunobaka.github.io/lastenurk/games/naljased-kastid/) |
 | 🐛 | **Mustriröövik**: pattern game, 25 levels: fill the gaps in a caterpillar's patterned body (colours, pictures, sizes, dots, arrows, growing patterns, a wrong segment) (Vite) | `games/mustriroovik/` | [/games/mustriroovik/](https://bokunobaka.github.io/lastenurk/games/mustriroovik/) |
+| 🎺 | **Dinoorkester**: music game, 25 levels and free play: the dinosaurs are the instruments; tap their tune back, drum patterns with Anki, old songs on Stella's xylophone plates; or play freely with many fingers, a backing beat and a recorder (Vite) | `games/dinoorkester/` | [/games/dinoorkester/](https://bokunobaka.github.io/lastenurk/games/dinoorkester/) |
 | 🚗 | **Põrr-auto**: driving game, 12 drives and an endless road: tilt the tablet (or drag a finger) to steer, collect stars, dodge cones, jump ramps, honk at slow cars (Vite) | `games/porr-auto/` | [/games/porr-auto/](https://bokunobaka.github.io/lastenurk/games/porr-auto/) |
 | 🐞 | **Lepatriinu labürint**: tilt maze, 20 levels: tilt the tablet (or drag a finger) to roll a ladybug through a garden, pick up her lost spots and take her home; holes, mushrooms, ice, honey, flower buttons and gates (Vite) | `games/lepatriinu/` | [/games/lepatriinu/](https://bokunobaka.github.io/lastenurk/games/lepatriinu/) |
 | 🔤 | **Tähejaht**: letter game, 25 levels: Tähti the owl holds up a letter, find the picture that starts with it; find them all, which letter, look-alike letters (o/õ/ö, b/d), catch letter bubbles (Vite) | `games/tahejaht/` | [/games/tahejaht/](https://bokunobaka.github.io/lastenurk/games/tahejaht/) |
@@ -52,6 +53,7 @@ Estonian picture books and games for ages 4–6, all in one place.
     games/konn-krooks/    Konn Krooks (2D SVG adding and taking-away game, made here)
     games/naljased-kastid/ Näljased kastid (2D SVG sorting game, made here)
     games/mustriroovik/   Mustriröövik (2D SVG pattern game, made here)
+    games/dinoorkester/   Dinoorkester (2D SVG music game, made here)
     games/porr-auto/      Põrr-auto (2D canvas driving game steered by tilting, made here)
     games/lepatriinu/     Lepatriinu labürint (2D canvas tilt maze, made here)
     games/tahejaht/       Tähejaht (2D SVG letter and first-sound game, made here)

@@ -134,6 +134,13 @@ See README.md for layout and commands.
   drag or tap pieces from the leaf. Levels in `src/levels.js` as `{ unit, len, gaps }` or `{ seq, grow, gaps }`, optional
   `wrong: [index, segment]` (tap it away first); segments are words ("red", "blue star", "small", "3", "up").
   Tapping the head sings the pattern (one note per kind). `npm run check`: answers on the leaf, gaps follow from what shows.
+- Dinoorkester (`games/dinoorkester/`): music, same build and style. Tokens in `src/band.js` say who plays what (b t r s p = one note each, a k c = Anki's
+  drums, 0-8 = plates on big Stella, b1-b3 … = free play, only notes of C D E G A). Levels in `src/levels.js`: `echo` (made up from a seed), `rhythm`
+  (`pool` of drum patterns; only order and count are judged), `tune` (old, free songs as `"3 2 1-"`; if in doubt about a song's rights leave it out).
+  All sound is `src/synth.js` (no page needed); `src/sound.js` = context, timing, backing beat. `npm run check` = levels, `npm run check:sound` = every
+  instrument through an OfflineAudioContext (pitch, loudness, clipping, clicks); after changing an instrument run it with `-- --gains` and paste its line
+  into `LEVEL`. `src/stage.js` moves the drawings of `src/art.js` (parts have a class and a pivot `data-p`; faces idle/sing/hmm are switched by class).
+  `npm run build && npm run playthrough` plays all levels, free play, recorder, offline. `npm run gallery`. Dev: `?level=N&seed=S&auto` (`=wrong`, `=stop`, `&fast=4`), `?free`.
 - Põrr-auto (`games/porr-auto/`): driving game, same build and style but drawn on a canvas every frame. Tilt steers
   (`src/tilt.js`: deviceorientation turned into screen-relative lean, zeroed at the start of each drive; iOS and newer
   Chrome need `requestPermission()` inside a tap, done on ▶/level buttons), a finger or the arrow keys also steer.
