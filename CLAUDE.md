@@ -169,6 +169,12 @@ See README.md for layout and commands.
   After a number: tap to count (1–9), empty plate (0), ten-frames (10–20), missing number in a row (`seq`), rocket countdown.
   Dot-to-dot pictures in `src/dots.js` (200-box design points, each line a stroke; `endR`/`endAt` in `src/trace.js` end a line
   at the next dot). Levels in `src/levels.js` (`items`, `count`, `seq`, `dots`, `guide`, `rocket`). `npm run check`. Dev: `?level=N&auto`.
+- Rexi kell (`games/rexi-kell/`): telling the time, same build and style. Turn the hands of a cuckoo clock (Pteri is the cuckoo) to the time on the card
+  and Rex does what he does then; the sky goes along. Levels in `src/levels.js`: `mode` set / later / find / pick / order, `cue` clock / kell / digital, `step`
+  60 / 30 / 15 minutes, rounds as `"wake 7:00"` on the 24-hour clock. Everything about time without drawing is in `src/time.js` (`timeWords`: 7:30 = "pool kaheksa",
+  7:15 "veerand kaheksa", 7:45 "kolmveerand kaheksa"). Pictures in `src/scenes.js` are functions of a moment `draw(k)`, 0 waiting … 1 done; Rex with moving parts is
+  `rex()` in `src/art.js`; Tipi and Pteri come from Leia paar (check this game after changing them there). The right time counts when the hand is let go; a wrong one only after
+  it has rested 2.6 s. `npm run check` (time words against tables, hands, levels over 400 seeds), `npm run gallery`. Dev: `?level=N&seed=S&auto` (`=wrong`, `=stop`, `&fast=4`).
 - Leia paar (`games/leia-paar/`): memory pairs, same build and style. Levels in `src/levels.js` (themes, pair count, more pairs
   than dealt; non-identical pairs: shadow, mother/baby, dots/numeral, colour/thing, animal/food, case); grid per screen in
   `src/grid.js`; stars by turns, never a fail. Dino and Frida card art copied from the books. `npm run check` deals and plays

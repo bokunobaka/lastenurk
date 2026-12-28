@@ -1,0 +1,17 @@
+{
+  "name": "Rexi kell",
+  "short_name": "Rexi kell",
+  "description": "Rexi kell: keera kella osuteid ja vaata, mida dinosaurus Rex sel ajal teeb. Kellaajad 4–6-aastastele.",
+  "lang": "et",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "any",
+  "background_color": "#cdeefc",
+  "theme_color": "#cdeefc",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
