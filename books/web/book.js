@@ -29,8 +29,9 @@
 
   let page = 0;
   let autoRead = false;
-  let audio = null;
   let advanceTimer = null;
+  let turn = 0; // counts narrations, so a late answer of an earlier one is ignored
+  let recorder = null; // record.js: the parent's own recordings and the grown-ups' recording mode
 
   if (VIDEO) document.body.classList.add("video");
 
@@ -38,13 +39,13 @@
   const ON_SITE = /^https?:$/.test(location.protocol) && /\/books\/[^/]+\/(index\.html)?$/.test(location.pathname);
   if (ON_SITE && !VIDEO) document.body.classList.add("has-home");
 
-  // Estonian is read aloud only from recorded audio (the device's Estonian voice is too poor);
-  // without recordings the read buttons are hidden in Estonian. English uses the device voice.
-  let hasRecording = false;
-  probeAudio(1).then((ok) => { hasRecording = ok; applyLang(); });
+  // Estonian is read aloud only from recordings (the device's Estonian voice is too poor): the parent's own (record.js, kept
+  // on this device) or audio files shipped with the book. Without any, the read buttons are hidden. English also has the device voice.
+  const shippedFiles = (i) => ["mp3", "wav"].map((ext) => asset(`${ASSETS}audio/p${pad(i)}.${ext}`)).filter(Boolean);
+  let hasShipped = false;
+  probeAudio(1).then((ok) => { hasShipped = ok; applyVoice(); });
   function probeAudio(i) {
-    const srcs = ["mp3", "wav"].map((ext) => asset(`${ASSETS}audio/p${pad(i)}.${ext}`)).filter(Boolean);
-    return srcs.reduce((prev, src) => prev.then((ok) => ok || new Promise((res) => {
+    return shippedFiles(i).reduce((prev, src) => prev.then((ok) => ok || new Promise((res) => {
       const a = new Audio();
       a.preload = "metadata";
       a.onloadedmetadata = () => res(true);
@@ -52,10 +53,18 @@
       a.src = src;
     })), Promise.resolve(false));
   }
+  // Which read buttons make sense: none, both, or only ▶ on a page without a recording in a partly recorded book
+  function applyVoice() {
+    const always = lang === "en" || hasShipped;
+    document.body.classList.toggle("no-voice", !always && !recorder?.any(lang));
+    const silent = !always && !recorder?.find(page, lang);
+    document.body.classList.toggle("silent-page", silent);
+    $("read").disabled = silent;
+  }
 
   function applyLang() {
     document.documentElement.lang = lang;
-    document.body.classList.toggle("no-voice", lang === "et" && !hasRecording);
+    applyVoice();
     document.title = lang === "en" ? TITLE_EN : TITLE;
     for (const id of ["prev", "read", "auto", "next", "lang", "home"]) $(id).setAttribute("aria-label", UI[lang][id]);
     $("lang").textContent = lang === "en" ? "ET" : "EN";
@@ -175,6 +184,7 @@
     }).catch(() => {}); // a book opened on its own, without the site: no stickers
   }
   function stickerCheck() {
+    if (recorder?.open) return; // a parent paging through to record is not a child reading
     if (!stickers || PAGES.length < 2) return;
     // the pop goes where the words are not: the top of the screen, or the bottom on the title pages
     const title = ["cover", "end"].includes(PAGES[page].scene);
@@ -184,52 +194,79 @@
   function go(i) {
     if (i < 0 || i >= PAGES.length) return;
     stopNarration();
+    recorder?.turning(); // a recording under way is saved to the page (and language) it was started on
     page = i;
+    applyVoice();
     stickerCheck();
     [...dotsEl.children].forEach((d, k) => d.classList.toggle("on", k === i));
     renderScene(i);
     renderText(i);
-    if (!VIDEO && autoRead) setTimeout(() => page === i && narrate(), 900 + (MOTION?.introSeconds(i) ?? 0) * 1000);
+    recorder?.changed();
+    if (!VIDEO && autoRead) advanceTimer = setTimeout(narrate, 900 + (MOTION?.introSeconds(i) ?? 0) * 1000);
   }
 
-  // ---------- narration: Estonian from web/audio/pNN.(mp3|wav), English from the browser's voice ----------
+  // ---------- narration: the parent's recording, else web/audio/pNN.(mp3|wav) (Estonian), else the browser's voice (English) ----------
+  // One audio element plays everything: iPad Safari lets an element that once started in a tap go on by itself, so ▶ can read
+  // page after page. UNLOCK is a moment of silence for a ▶ that starts on a page without a recording.
+  const voice = new Audio();
+  const UNLOCK = "data:audio/wav;base64,UklGRjQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YRAAAACAgICAgICAgICAgICAgICA";
   function stopNarration() {
+    turn++;
     clearTimeout(advanceTimer);
-    if (audio) { audio.pause(); audio = null; }
+    voice.onended = voice.onerror = null;
+    voice.pause();
     if ("speechSynthesis" in window) speechSynthesis.cancel();
     $("read").classList.remove("on");
   }
 
-  function finished(i) {
+  // The narration of a page is over; `wait` = seconds before ▶ turns the page
+  function finished(i, wait = 1.5) {
+    clearTimeout(advanceTimer);
     $("read").classList.remove("on");
     textEl.querySelectorAll(".w.on").forEach((w) => w.classList.remove("on"));
-    if (autoRead && i === page && page < PAGES.length - 1) advanceTimer = setTimeout(() => go(page + 1), 1500);
-    else if (page === PAGES.length - 1) setAuto(false);
+    if (!autoRead || i !== page) return;
+    advanceTimer = setTimeout(() => (page < PAGES.length - 1 ? go(page + 1) : setAuto(false)), page < PAGES.length - 1 ? wait * 1000 : 0);
   }
 
-  async function narrate() {
+  // Plays the first source that works. The first play() is called at once, still inside the tap that asked for it.
+  function narrate() {
     stopNarration();
-    const i = page;
+    const i = page, mine = turn;
+    const own = recorder?.find(i, lang);
+    const sources = own ? [{ src: own.src, seconds: own.ms / 1000 }] : [];
+    if (lang === "et" && hasShipped) sources.push(...shippedFiles(i).map((src) => ({ src })));
     $("read").classList.add("on");
-    for (const ext of lang === "et" ? ["mp3", "wav"] : []) { // recorded narration is Estonian
-      const src = asset(`${ASSETS}audio/p${pad(i)}.${ext}`);
-      if (!src) continue;
-      const a = new Audio(src);
-      const ok = await new Promise((res) => { a.oncanplaythrough = () => res(true); a.onerror = () => res(false); });
-      if (i !== page) return;
-      if (ok) {
-        audio = a;
-        a.onended = () => finished(i);
-        a.play().catch(() => finished(i));
-        return;
-      }
-    }
-    if (lang === "en") speakFallback(i);
-    else finished(i);
+    const next = () => {
+      if (mine !== turn) return;
+      const s = sources.shift();
+      if (!s) return lang === "en" ? speakFallback(i) : silentPage(i);
+      let over = false;
+      const once = (then) => () => { if (!over && mine === turn) { over = true; voice.onended = voice.onerror = null; then(); } };
+      const done = once(() => finished(i)), failed = once(next);
+      voice.onended = done;
+      voice.onerror = failed;
+      voice.src = s.src;
+      voice.play().then(() => {
+        // something outside (a call, Siri) can stop the sound without an "ended": ▶ must not wait for ever
+        if (s.seconds && !over && mine === turn) advanceTimer = setTimeout(done, (s.seconds + 6) * 1000);
+      }, (e) => {
+        if (e.name === "NotAllowedError") once(() => setAuto(false))(); // the browser wants a new tap
+        else failed();
+      });
+    };
+    next();
+  }
+
+  // ▶ in a partly recorded book: a page without a voice stays as long as it takes to read it
+  function silentPage(i) {
+    $("read").classList.remove("on");
+    finished(i, 3 + textOf(PAGES[i]).length * 0.075);
   }
 
   function speakFallback(i) {
-    if (!("speechSynthesis" in window)) return finished(i);
+    if (!("speechSynthesis" in window)) return silentPage(i);
+    const mine = turn;
+    const over = () => mine === turn && finished(i);
     const u = new SpeechSynthesisUtterance(textOf(PAGES[i]));
     u.lang = "en-GB";
     u.rate = 0.85;
@@ -239,8 +276,8 @@
     u.onboundary = (e) => {
       textEl.querySelectorAll(".w").forEach((w) => w.classList.toggle("on", +w.dataset.at <= e.charIndex && e.charIndex < +w.dataset.at + w.textContent.length));
     };
-    u.onend = () => finished(i);
-    u.onerror = () => finished(i);
+    u.onend = over;
+    u.onerror = over;
     speechSynthesis.speak(u);
   }
 
@@ -248,8 +285,12 @@
     autoRead = on;
     $("auto").classList.toggle("on", on);
     $("auto").textContent = on ? "⏸" : "▶";
-    if (on) narrate();
-    else stopNarration();
+    if (!on) return stopNarration();
+    if (!recorder?.find(page, lang)) { // the first page starts without a recording: unlock the sound for the later ones
+      voice.src = UNLOCK;
+      voice.play().catch(() => {});
+    } else if (lang === "en" && "speechSynthesis" in window) speechSynthesis.speak(new SpeechSynthesisUtterance(""));
+    narrate();
   }
 
   // ---------- video mode: the recorder steps time frame by frame ----------
@@ -295,6 +336,7 @@
   $("caps").onclick = () => { caps = !caps; store(CAPS_KEY, caps ? "1" : "0"); applyCaps(); };
 
   addEventListener("keydown", (e) => {
+    if (recorder?.open) return;
     if (e.key === "ArrowRight" || e.key === " ") go(page + 1);
     if (e.key === "ArrowLeft") go(page - 1);
   });
@@ -304,6 +346,7 @@
   $("stage").addEventListener("pointerup", (e) => {
     if (e.target.closest("button, a")) return;
     const dx = e.clientX - (touchX ?? e.clientX);
+    if (recorder?.recording) return; // a swipe or a poke must not cut a recording short
     if (Math.abs(dx) > 60) go(page + (dx < 0 ? 1 : -1));
     else burst(e);
   });
@@ -324,6 +367,27 @@
       fxEl.append(s);
       setTimeout(() => s.remove(), 950);
     }
+  }
+
+  // ---------- the parent's own voice: record.js + record.css, loaded here so that every book has them ----------
+  // (the single-file build has both inside already)
+  if (!VIDEO) {
+    const part = (tag, props) => new Promise((ok, fail) => {
+      document.head.append(Object.assign(document.createElement(tag), props, { onload: ok, onerror: fail }));
+    });
+    (globalThis.RECORDER ? Promise.resolve() : Promise.all([part("link", { rel: "stylesheet", href: "record.css" }), part("script", { src: "record.js" })]))
+      .then(() => {
+        recorder = globalThis.RECORDER.attach({
+          // the same wherever the book is opened from (site, books/web, single file): recordings and backups are filed under it
+          id: globalThis.STORY.sticker || BOOK_IDS[ASSETS] || ASSETS.replace(/\W/g, "") || "raamat",
+          pages: PAGES, textOf, go, voice,
+          get page() { return page; },
+          get lang() { return lang; },
+          toggleLang: () => setLang(lang === "en" ? "et" : "en"),
+          quiet: () => setAuto(false),
+          refresh: applyVoice,
+        });
+      }).catch(() => {}); // the book works without it
   }
 
   window.__book = { go, pages: PAGES.length };

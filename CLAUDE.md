@@ -77,7 +77,12 @@ See README.md for layout and commands.
   `stage.js` draws at most 60 pictures a second, 30 when nobody has touched the page for 6 s and the camera rests (`CALM`), shadows at most 30.
 - Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
-  voice was removed (user found it bad): Estonian reads aloud only from recordings, else 🔊/▶ are hidden; English keeps the device voice.
+  voice was removed (user found it bad): Estonian reads aloud only from recordings (next point), else 🔊/▶ are hidden; English keeps the device voice.
+- Parent's own voice: `web/record.js` + `record.css`, loaded by `book.js` in every book (no tags in the pages; `bundle.mjs` inlines them). 🎤 held for 3 s
+  opens the recording mode. Stored on the device only: IndexedDB `lastenurk.narration`, store `recordings`, key `<book id>|<et|en>|<scene name>`, with the text
+  as it was then (so do not rename scenes or `STORY.sticker`: the recording would be lost to the page). Order of voices: parent, `audio/pNN.*` (Estonian), device (English).
+  Backup = one JSON file (`format: "lastenurk-narration"`). `record.js` wraps `AudioContext` so that the books' sounds can be muted from outside while recording.
+  `book.js` plays all narration through one audio element (iPad needs that for ▶). Test: `npm run bundle && node tools/check-record.mjs` in `books/`.
 - The user said videos are no longer needed: do not render videos unless asked.
 - Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party|--newtooth|--egg|--camp]` (needs `npm i` + `npx playwright install chromium` in books/).
 

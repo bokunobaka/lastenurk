@@ -72,7 +72,20 @@ Open `web/index.html` in a browser (double-click works; no server needed).
 - 🔊 reads the page aloud; ▶ reads the whole book, turning pages automatically
 - Tap the picture to get sparkles
 
-Estonian narration uses `web/audio/pNN.*` only; the device's Estonian voice is not used (too poor). Without recordings the 🔊/▶ buttons are hidden in Estonian.
+Estonian narration uses recordings only: the parent's own (below) or `web/audio/pNN.*`; the device's Estonian voice is not used (too poor). Without recordings the 🔊/▶ buttons are hidden in Estonian.
+
+### Your own voice
+
+Every book has a small 🎤 on the left. A grown-up holds it for 3 seconds to open the recording mode:
+1. Press **Lindista**, read the page aloud, press **Lõpeta** (or go straight to the next page: that saves too).
+2. **Kuula** plays it, **Lindista uuesti** replaces it, **Kustuta** deletes it. The page numbers show what is done (✓) and where the text has changed since (!).
+3. **Varukoopia** saves the recordings of all books to one file, and loads such a file, also on another device.
+4. **Valmis** goes back to the book, where 🔊 and ▶ now use the recordings. ▶ waits on a page without one as long as it takes to read it.
+
+The recordings stay in the browser of that device (IndexedDB) and are never sent anywhere. They need the published site or `http://localhost`;
+Safari does not give a page opened as a file the microphone. The browser may clear them if the books are not opened for a long time, so keep a backup.
+A recording wins over a file in `web/audio/` and, in English, over the device's voice.
+The code is `web/record.js` and `web/record.css`, loaded by `book.js`. `node tools/check-record.mjs` tests it with a fake microphone (after `npm run bundle`).
 
 To share it, upload the `web/` folder to any static host (Netlify Drop, GitHub Pages, Cloudflare Pages).
 

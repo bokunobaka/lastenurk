@@ -63,8 +63,11 @@ for (const book of BOOKS) {
 
   const css = [...html.matchAll(/<link rel="stylesheet" href="([^"]+)" \/>/g)];
   for (const [tag] of css) html = html.replace(tag, () => "");
-  const styles = await Promise.all(css.map(([, href]) => readFile(join(WEB, href), "utf8")));
+  const styles = await Promise.all([...css.map(([, href]) => href), "record.css"].map((href) => readFile(join(WEB, href), "utf8")));
   html = html.replace("</head>", () => `<style>\n${styles.join("\n")}</style>\n</head>`);
+
+  // the parent's recordings: book.js loads record.js + record.css itself, here they go inside, before it
+  html = html.replace('<script src="book.js"></script>', '<script src="record.js"></script>\n  $&');
 
   const embed = await embedAssets(book.assets);
   const scripts = [...html.matchAll(/<script src="([^"]+)"><\/script>/g)];
