@@ -155,6 +155,12 @@ See README.md for layout and commands.
   languages over 400 seeds (right count, no sound-alike wrong answers, English c/k/ch). Optional recordings
   `public/audio/<letter|word>.mp3` (and `audio/en/`) are listed at build time, so missing ones are never requested; otherwise
   silent (English: device voice). Dev: `?level=N&seed=S&auto`.
+- Kobras Klots (`games/kobras-klots/`): word building, same build and style. Klots the beaver; letter blocks (vowels red) are tapped in order or
+  dragged into the places under a picture; a ready word makes the picture move (`MOVES` in `src/main.js`) and adds a log to his house. Words in
+  `src/words.js` as `id: [et, en, move]`; pictures in `src/pics.js` are imported from Tähejaht and Leia paar (so check this game after changing
+  theirs) plus its own. Levels in `src/levels.js` are plans (`gap`, `guide`, `extra`, `chains` where one letter changes, `case`); a word
+  used in a level must be in `words.js`. After 3 slips in a word the letters show faintly. `npm run check` (400 seeds, both languages), `npm run gallery`.
+  Voice as in Tähejaht (`public/audio/<word>.mp3`, else silent in Estonian). Dev: `?level=N&seed=S&auto` (`=wrong`, `=stop`, `&fast=4`).
 - Tähejälg (`games/tahejalg/`): letter tracing, same build and style, Tähti and pictures copied from Tähejaht. The finger
   pulls a dot along each stroke's dotted road; ink follows the road only (`src/trace.js`, no DOM, shared with the check).
   Strokes in `src/letters.js` (A–Z, ŠŽÕÄÖÜ, lowercase, 0–9, normalised box), levels in `src/levels.js` (`et`/`en` letters,

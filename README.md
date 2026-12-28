@@ -32,6 +32,7 @@ Estonian picture books and games for ages 4–6, all in one place.
 | 🚗 | **Põrr-auto**: driving game, 12 drives and an endless road: tilt the tablet (or drag a finger) to steer, collect stars, dodge cones, jump ramps, honk at slow cars (Vite) | `games/porr-auto/` | [/games/porr-auto/](https://bokunobaka.github.io/lastenurk/games/porr-auto/) |
 | 🐞 | **Lepatriinu labürint**: tilt maze, 20 levels: tilt the tablet (or drag a finger) to roll a ladybug through a garden, pick up her lost spots and take her home; holes, mushrooms, ice, honey, flower buttons and gates (Vite) | `games/lepatriinu/` | [/games/lepatriinu/](https://bokunobaka.github.io/lastenurk/games/lepatriinu/) |
 | 🔤 | **Tähejaht**: letter game, 25 levels: Tähti the owl holds up a letter, find the picture that starts with it; find them all, which letter, look-alike letters (o/õ/ö, b/d), catch letter bubbles (Vite) | `games/tahejaht/` | [/games/tahejaht/](https://bokunobaka.github.io/lastenurk/games/tahejaht/) |
+| 🦫 | **Kobras Klots**: word building, 25 levels: put letter blocks together to name the picture; missing letters, whole words, change one letter (kuu, puu, luu), double letters, blocks too many; every word adds a log to the beaver's house (Vite) | `games/kobras-klots/` | [/games/kobras-klots/](https://bokunobaka.github.io/lastenurk/games/kobras-klots/) |
 | ✏️ | **Tähejälg**: letter tracing, 25 levels: pull the dot along a dotted road, stroke by stroke; capitals, õ ä ö ü, small letters, words, digits, then without the road (Vite) | `games/tahejalg/` | [/games/tahejalg/](https://bokunobaka.github.io/lastenurk/games/tahejalg/) |
 | 🔢 | **Numbrirada**: number tracing, 24 levels with Krooks the frog: trace 0–20, tap to count, dot-to-dot pictures, missing numbers, ten-frames, a rocket countdown (Vite) | `games/numbrirada/` | [/games/numbrirada/](https://bokunobaka.github.io/lastenurk/games/numbrirada/) |
 | 🃏 | **Leia paar**: memory pairs, 20 levels from 2 to 10 pairs: dinosaurs, zoo, Frida's castle; later a picture and its shadow, mother and baby, dots and numeral, capital and small letter (Vite) | `games/leia-paar/` | [/games/leia-paar/](https://bokunobaka.github.io/lastenurk/games/leia-paar/) |
@@ -54,6 +55,7 @@ Estonian picture books and games for ages 4–6, all in one place.
     games/porr-auto/      Põrr-auto (2D canvas driving game steered by tilting, made here)
     games/lepatriinu/     Lepatriinu labürint (2D canvas tilt maze, made here)
     games/tahejaht/       Tähejaht (2D SVG letter and first-sound game, made here)
+    games/kobras-klots/   Kobras Klots (2D SVG word-building game, made here)
     games/tahejalg/       Tähejälg (2D SVG letter-tracing game, made here)
     games/numbrirada/     Numbrirada (2D SVG number-tracing and counting game, made here)
     games/leia-paar/      Leia paar (2D SVG memory pairs game, made here)
