@@ -88,8 +88,8 @@ const PAGES = [
   {
     scene: "through",
     chapter: { title: "Rexi juures", en: "At Rex’s Place", icon: "paw" },
-    text: "„Nüüd tule sina minu juurde!” ütles Rex. Nad võtsid teineteisel käest kinni. Üks, kaks, kolm … hopp! Läbi ukse!",
-    en: "“Now you come to my place!” said Rex. They took each other by the hand. One, two, three … hop! Through the door!",
+    text: "„Nüüd tule sina minu juurde!” ütles Rex. Nad astusid kõrvuti ukse ette. Üks, kaks, kolm … hopp! Läbi ukse!",
+    en: "“Now you come to my place!” said Rex. They stood side by side at the door. One, two, three … hop! Through the door!",
     particles: "firefly",
     stickers: [["ÜKS!", "#ff5c8a", 22, 20, 1.3], ["KAKS!", "#8e44ff", 78, 20, 2.1], ["KOLM!", "#ff8a00", 22, 32, 2.9]],
   },

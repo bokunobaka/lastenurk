@@ -26,6 +26,7 @@ Both come in two styles:
 | **Rex ja suur muna** (3D) | `web/egg.html` | `web/egg-story.js`, pictures in `rex3d/src/egg.js` |
 | **Rex ja imelik hääl** (3D) | `web/camp.html` | `web/camp-story.js`, pictures in `rex3d/src/camp.js` |
 | **Rex ja Frida** (3D, both casts) | `web/meet.html` | `web/meet-story.js`, pictures in `frida3d/src/meet.js` |
+| **Rex läheb lasteaeda** (3D) | `web/kinder.html` | `web/kinder-story.js`, pictures in `rex3d/src/kinder.js` |
 | **Printsess Frida loomaaias** (the zoo) | `web/zoo.html` (live 3D, source in `frida3d/`) | `web/zoo-story.js` |
 | **Printsess Frida rannas** (the beach) | `web/beach.html` (live 3D, source in `frida3d/`) | `web/beach-story.js` |
 | **Printsess Frida lõbustuspargis** (the funfair) | `web/funfair.html` (live 3D, source in `frida3d/`) | `web/funfair-story.js` |

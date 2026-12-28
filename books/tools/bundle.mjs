@@ -25,6 +25,7 @@ const BOOKS = [
   { html: "egg.html", out: "rex-ja-suur-muna.html", assets: "egg/" },
   { html: "camp.html", out: "rex-ja-imelik-haal.html", assets: "camp/" },
   { html: "meet.html", out: "rex-ja-frida.html", assets: "meet/" },
+  { html: "kinder.html", out: "rex-laheb-lasteaeda.html", assets: "kinder/" },
 ];
 
 const dataUrl = (buf, mime) => `data:${mime};base64,${Buffer.from(buf).toString("base64")}`;
