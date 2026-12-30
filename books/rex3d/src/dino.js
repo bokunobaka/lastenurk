@@ -33,7 +33,7 @@ export class Dino {
     this.tails = Object.keys(this.b).filter((n) => /^tail\d/.test(n)).sort();
     this.necks = Object.keys(this.b).filter((n) => /^neck\d/.test(n)).sort();
     // what the dinosaur is doing: 0..1 amounts, set by the pages; they ease towards `want`
-    this.want = { sleep: 0, walk: 0, dance: 0, talk: 0, sing: 0, blow: 0, puff: 0, fly: 0, cheer: 0, chew: 0, sad: 0, open: 0, wag: 0.4, down: 0, wave: 0, stir: 0, drum: 0, worry: 0, wow: 0, shut: 0 };
+    this.want = { sleep: 0, walk: 0, dance: 0, talk: 0, sing: 0, blow: 0, puff: 0, fly: 0, cheer: 0, chew: 0, sad: 0, open: 0, wag: 0.4, down: 0, wave: 0, stir: 0, drum: 0, worry: 0, wow: 0, shut: 0, peepL: 0, peepR: 0 }; // peepL / peepR: that eye is open although it lies asleep
     this.now = { ...this.want };
     this.pace = 1;
     this.look = null; // Vector3 or Object3D to look at
@@ -161,7 +161,8 @@ export class Dino {
     const [hy, hp] = this.turnHead;
     if (b.neck) R("neck", hp * 0.4 * awake, hy * 0.35 * awake);
     R("head", (hp * 0.8 + breath * 0.015) * awake, hy * 0.75 * awake, sin(tt * 0.8) * 0.04 * awake);
-    for (const n of ["eyeL", "eyeR"]) R(n, clamp(hp * 0.3, -0.18, 0.18) * awake, clamp(hy * 0.4, -0.28, 0.28) * awake);
+    const see = max(awake, now.peepL, now.peepR);
+    for (const n of ["eyeL", "eyeR"]) R(n, clamp(hp * 0.3, -0.18, 0.18) * see, clamp(hy * 0.4, -0.28, 0.28) * see);
 
     // ---- mouth
     const talk = (abs(sin(t * 9 + s)) * 0.6 + abs(sin(t * 5.3 + s)) * 0.4) * 0.32;
@@ -178,15 +179,17 @@ export class Dino {
     // ---- eyelids
     if (t > this.nextBlink + 0.16) this.nextBlink = t + 1.6 + ((s * 7.3 + t * 3.1) % 3.2);
     const blink = t > this.nextBlink ? sin(clamp((t - this.nextBlink) / 0.16) * PI) : 0;
-    const lid = max(blink, now.shut, now.sleep, now.sad * 0.3, now.chew * 0.12);
-    R("lidL", 2.45 * lid); R("lidR", 2.45 * lid);
-    const lash = lid > 0.85 ? 1 : 0.001;
-    for (const n of ["L", "R"]) { b[`lash${n}`].scale.setScalar(lash); b[`eye${n}`].scale.setScalar(1 - 0.08 * smooth(0.6, 0.9, lid)); }
+    const lids = {};
+    for (const n of ["L", "R"]) {
+      const lid = (lids[n] = max(blink, now.shut, now.sleep * (1 - now[`peep${n}`]), now.sad * 0.3, now.chew * 0.12));
+      R(`lid${n}`, 2.45 * lid);
+      b[`lash${n}`].scale.setScalar(lid > 0.85 ? 1 : 0.001); b[`eye${n}`].scale.setScalar(1 - 0.08 * smooth(0.6, 0.9, lid));
+    }
 
     // ---- eyebrows and front teeth
     const worry = max(now.worry, now.sad), er = this.eyeR;
     for (const [n, q] of [["L", 1], ["R", -1]]) {
-      b[`brow${n}`].position.y += er * (0.5 * now.wow + 0.28 * c + 0.12 * worry - 0.3 * lid + 0.05 * sin(tt * 0.9));
+      b[`brow${n}`].position.y += er * (0.5 * now.wow + 0.28 * c + 0.12 * worry - 0.3 * lids[n] + 0.05 * sin(tt * 0.9));
       R(`brow${n}`, 0, 0, -q * (0.5 * worry - 0.12 * c));
       if (now.wow > 0.01) b[`eye${n}`].scale.multiplyScalar(1 + 0.07 * now.wow);
       const tooth = b[`tooth${n}`], wo = this.wobble[n];

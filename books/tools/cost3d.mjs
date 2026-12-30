@@ -5,7 +5,7 @@
 import { chromium } from "playwright";
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { pathToFileURL, fileURLToPath } from "node:url";
-const ALL = ["v2", "elves", "winter", "zoo", "beach", "funfair", "doctor", "tooth", "dino", "party", "newtooth", "egg", "camp", "meet", "kinder"];
+const ALL = ["v2", "elves", "winter", "zoo", "beach", "funfair", "doctor", "tooth", "dino", "party", "newtooth", "egg", "camp", "meet", "kinder", "goodnight"];
 const books = process.argv.length > 2 ? process.argv.slice(2) : ALL, TOP = Number(process.env.TOP ?? 12), SEEN = process.env.SEEN, only = process.env.PAGES?.split(",").map(Number);
 const web = process.env.WEB ?? fileURLToPath(new URL("../web/", import.meta.url));
 const browser = await chromium.launch({ args: (process.env.CHROMIUM_GPU_ARGS || "").split(" ").filter(Boolean) });

@@ -31,21 +31,25 @@ See README.md for layout and commands.
 - 3D Rex books: "Väikese Rexi päev" (`web/dino.html`, out name `rexi-paev`), "Rexi sünnipäev" (`web/party.html`, `party-story.js`, out name `rexi-sunnipaev`), "Rexi uus hammas"
   (`web/newtooth.html`, `newtooth-story.js`, out name `rexi-uus-hammas`), "Rex ja suur muna" (`web/egg.html`, out name `rex-ja-suur-muna`: baby Piu hatches, the mum is found),
   "Rex läheb lasteaeda" (`web/kinder.html`, out name `rex-laheb-lasteaeda`: the first day at kindergarten, a box with a tail)
-  and "Rex ja imelik hääl" (`web/camp.html`, out name `rex-ja-imelik-haal`: a night in a tent, the scary noise is Bruuno snoring), style `stage3d.css`. The pictures are live three.js scenes.
-  All six share one cast, one set of props and one script, `web/rex3d/rex3d.js`: a BUILT file that is committed (so `file://` and CI
+  "Rex ja imelik hääl" (`web/camp.html`, out name `rex-ja-imelik-haal`: a night in a tent, the scary noise is Bruuno snoring)
+  and the bedtime book "Kus on Rexi uni?" (`web/goodnight.html`, out name `kus-on-rexi-uni`: Rex looks for his sleep), style `stage3d.css`. The pictures are live three.js scenes.
+  All seven share one cast, one set of props and one script, `web/rex3d/rex3d.js`: a BUILT file that is committed (so `file://` and CI
   need no build); `STORY.stage3d` says which pages it shows. Improving a model changes every Rex book, so check them all.
   Source in `books/rex3d/`: `blender/` (kit.py = soft shapes from distance functions, dinos.py = six dinosaurs and the mouse with bones,
   props.py), `models.glb` (packed), `src/` (stage.js = renderer, lights, taps, `Page` helpers; dino.js = animator, amounts like
   `sleep`/`dance`/`cheer`/`worry`/`wow` 0..1, Rex's front teeth `teeth`/`wobble` L and R; common.js = cave, walking; party.js and
-  newtooth.js and day.js = one function per page; `STORY.stage3d` is party, newtooth, day, egg, camp or kinder).
+  newtooth.js and day.js = one function per page; `STORY.stage3d` is party, newtooth, day, egg, camp, kinder or goodnight).
   Props of egg and camp: `blender/stories.py` (egg with cracks and halves, tent outside/collapsed/inside, campfire, torch, the three-eyed koll); Piu and Para (mum) in `friends.py`.
   Props and people of kinder: `blender/kinder.py` (Rex's mum `mama`, the child `luulu`, playroom, house, box, blocks, butterflies). Teacher Maie = spino with glasses,
   Vips = raptor, Tilda = turtle, Luulu = a blue para child, Nupsu = pachy, the new friend: until page "out" she sits in the box, `boxKid()` in kinder.js, in nearly every picture.
   kinder.js: `ritual()` = nose to nose, tail to tail, roar (goodbye and when Mum comes), `board()` = pictures of the day, the star moves on. `want.down` looks wrong on mama, spino, raptor, luulu: bend `spine` with `pose()`.
   camp.js: `torch()` = light cone in Rex's hand that follows the reader's finger (`p.finger()`), `noise()` = the snore everything shakes by, `dimmer()` = darker page.
+  goodnight.js: Uni ("sleep", a cloud in a nightcap, model `uni` in `blender/goodnight.py` with the tub, duck, quilt, hammock) is on EVERY page behind Rex's back until "still"; keep it
+  findable. `uni(p, { who })` = somebody's own sleep, recoloured by `dye()`; `peeking()` = looks out from hiding places; `ownSleep()` = comes and settles on a head (`PERCH`); `yawner()`.
+  The book must calm down: few stickers, soft sounds (`sound.lull`), pages get darker. `want.peepL/peepR` = an eye open while `sleep` is on (lying awake).
   common.js also has `feed()` (Rex eats what is tapped), `stick()` (fix a thing to a bone), `lake()`; day.js has the ride down Bruuno, `slide()`.
   After changing `src/`: `npm run build`; after changing models: `npm run models && npm run build` (needs Blender, ~30 s), in `books/rex3d/`.
-  All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth|dino|party|egg|camp|kinder node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
+  All bones stand upright, so joints start unrotated in three.js. `BOOK=newtooth|dino|party|egg|camp|kinder|goodnight node shots.mjs [out] [pages]` = contact sheets at 1, 4, 8, 14 s
   (`TIMES=`); dev: `STAGE3D.skip(t)`, `?fast=3`. Pages have `camera: false`; a sticker's 5th value = seconds when it pops.
   `blender -b -P blender/preview.py -- <out dir> rex tipi` renders the cast with Cycles (`LOOK=x,y,z,tx,ty,tz` close-up; CUDA works here, OptiX does not).
 - 3D Frida book: `web/frida3d/frida3d.js` is a BUILT, committed file (15 MB, mostly models). Source in `books/frida3d/`, same pipeline as rex3d
@@ -94,7 +98,7 @@ See README.md for layout and commands.
   Backup = one JSON file (`format: "lastenurk-narration"`). `record.js` wraps `AudioContext` so that the books' sounds can be muted from outside while recording.
   `book.js` plays all narration through one audio element (iPad needs that for ▶). Test: `npm run bundle && node tools/check-record.mjs` in `books/`.
 - The user said videos are no longer needed: do not render videos unless asked.
-- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party|--newtooth|--egg|--camp|--kinder]` (needs `npm i` + `npx playwright install chromium` in books/).
+- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party|--newtooth|--egg|--camp|--kinder|--goodnight]` (needs `npm i` + `npx playwright install chromium` in books/).
 
 ## Games (`games/`)
 - Vite + three.js, `base: './'`, own offline service worker. Imported with history from the old

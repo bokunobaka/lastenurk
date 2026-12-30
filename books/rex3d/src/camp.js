@@ -8,7 +8,7 @@ import { V, walk, cheerAll, cave, between, lamp, snore, thought } from "./common
 const { sin, cos, PI, max, min, abs, floor, tan } = Math;
 
 /** the light of the page goes down to k (0..1) */
-function dimmer(p) {
+export function dimmer(p) {
   const a = [p.sun.intensity, p.hemi.intensity, p.scene.environmentIntensity], sky = 1;
   return (k) => { p.sun.intensity = a[0] * k; p.hemi.intensity = a[1] * lerp(0.12, 1, k); p.scene.environmentIntensity = a[2] * lerp(0.15, 1, k); p.scene.backgroundIntensity = sky * lerp(0.3, 1, k); };
 }
@@ -66,9 +66,9 @@ function fire(p, x, z, s = 1) {
   return st;
 }
 
-const moonlight = (p, x = 12, y = 14) => { p.stars(220); p.puff(x, y, -42, 7, "#fff4cc", 1); p.puff(x, y, -43, 15, "#b4a8ff", 0.4, true); };
+export const moonlight = (p, x = 12, y = 14) => { p.stars(220); p.puff(x, y, -42, 7, "#fff4cc", 1); p.puff(x, y, -43, 15, "#b4a8ff", 0.4, true); };
 /** taps on these dinosaurs do this instead of a jump */
-const retap = (p, list, f) => { p.taps = p.taps.filter(([o]) => !list.some((d) => d.group === o)); list.forEach((d) => p.tap(d.group, () => f(d))); };
+export const retap = (p, list, f) => { p.taps = p.taps.filter(([o]) => !list.some((d) => d.group === o)); list.forEach((d) => p.tap(d.group, () => f(d))); };
 
 /** the noise: hrrr (u 0..1.5), psss (1.7..2.8), quiet. st.h / st.p = how strong right now; everything can shake by it */
 function noise(p, { period = 4.4, first = 1.2 } = {}) {

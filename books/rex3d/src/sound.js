@@ -43,5 +43,10 @@ export const sound = {
   sniff: () => [0, 0.3].forEach((at) => { noise({ d: 0.16, v: 0.16, f: 2600, q: 1.4, at }); tone({ f: 620, to: 480, d: 0.16, v: 0.05, at: at + 0.1 }); }),
   clack: () => { tone({ f: 640, to: 420, d: 0.07, v: 0.2, type: "triangle" }); noise({ d: 0.04, v: 0.2, f: 2200 }); },
   crash: () => { noise({ d: 0.12, v: 0.4, f: 900 }); [0.05, 0.16, 0.24, 0.36, 0.5, 0.62].forEach((at, i) => { tone({ f: 620 - i * 60, to: 320, d: 0.07, v: 0.18, type: "triangle", at }); noise({ d: 0.05, v: 0.2, f: 1900 - i * 150, at }); }); },
+  yawn: () => { tone({ f: 210, to: 330, d: 0.55, v: 0.1, type: "triangle" }); tone({ f: 330, to: 120, d: 1.1, v: 0.12, type: "triangle", at: 0.5 }); noise({ d: 1.3, v: 0.1, f: 700, q: 0.5, at: 0.3 }); },
+  giggle: () => [880, 1100, 990, 1240].forEach((f, i) => tone({ f, to: f * 1.12, d: 0.09, v: 0.045, at: i * 0.1 })),
+  cricket: () => [0, 0.09, 0.18, 0.5, 0.59, 0.68].forEach((at) => tone({ f: 3100, to: 3300, d: 0.06, v: 0.035, at })),
+  breeze: () => { noise({ d: 1.1, v: 0.16, f: 520, q: 0.5 }); noise({ d: 1.2, v: 0.12, f: 900, q: 0.5, at: 0.6 }); },
+  lull: (i = 0) => { const f = [523, 494, 440, 392, 330][((i % 5) + 5) % 5]; tone({ f, d: 0.9, v: 0.09 }); tone({ f: f / 2, d: 1.1, v: 0.05 }); },
   munch: () => [0, 0.14].forEach((at) => noise({ d: 0.08, v: 0.25, f: 2400, at })),
 };

@@ -69,7 +69,7 @@
     "LOGI-LOGI!": "WIBBLE-WOBBLE!", "PLÕKS!": "POP!", "FIU-FIUU!": "TWEET-TWEET!",
     "AATSIHH!": "ACHOO!", "TIPA-TAPA!": "PITTER-PATTER!",
     "KÕPS!": "BUMP!", "OI-OI!": "OH NO!", "STOPP!": "STOP!", "KRÕKS!": "CRACK!", "PIU!": "PEEP!", "AI!": "OUCH!",
-    "KLÕPS!": "CLICK!", "HRRR-PSSS!": "HONK-SHOO!",
+    "AAA-UUH!": "AAA-OOH!", "KLÕPS!": "CLICK!", "HRRR-PSSS!": "HONK-SHOO!",
     "MÖÖRRR!": "ROAAAR!", "MÖÖRR!": "ROAR!", "AAA!": "AAAH!",
     "PLUMPS!": "FLOP!", "RAAH!": "RAAH!", "RAAAH!": "RAAAH!", "OI!": "OH!", "NUUKS!": "SNIFF!", "KOLKS!": "CLONK!", "VEEL!": "AGAIN!",
   };
