@@ -80,7 +80,7 @@ function peeking(p, u, spots, { first = 1.5, out = 3.4, rest = 1.3 } = {}) {
 }
 
 /** a soft word in the air, at a place */
-function word(p, at, et, eng, color = "#ffffff", size = 1) {
+export function word(p, at, et, eng, color = "#ffffff", size = 1) {
   const c = document.createElement("canvas"); c.width = 384; c.height = 112;
   const g = c.getContext("2d"); g.font = "800 70px 'Baloo 2', sans-serif"; g.textAlign = "center"; g.textBaseline = "middle"; g.lineWidth = 12; g.lineJoin = "round";
   g.strokeStyle = "rgba(35,32,95,.75)"; g.strokeText(en() ? eng : et, 192, 58); g.fillStyle = color; g.fillText(en() ? eng : et, 192, 58);

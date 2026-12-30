@@ -22,6 +22,20 @@ function noise({ d = 0.2, v = 0.15, f = 1200, q = 0.7, type = "bandpass", at = 0
   s.buffer = buf; fl.type = type; fl.frequency.value = f; fl.Q.value = q; g.gain.value = v;
   s.connect(fl).connect(g).connect(a.destination); s.start(t);
 }
+/** one long breath of air, up or down; the next one (or hush) ends it */
+let wind = null;
+function breath(d, f0, f1, v) {
+  const a = ctx(); if (!a) return;
+  hush();
+  const t = a.currentTime, n = a.sampleRate, buf = a.createBuffer(1, n, n), ch = buf.getChannelData(0), s = a.createBufferSource(), fl = a.createBiquadFilter(), g = a.createGain();
+  for (let i = 0; i < n; i++) ch[i] = Math.random() * 2 - 1;
+  s.buffer = buf; s.loop = true; fl.type = "bandpass"; fl.Q.value = 0.8;
+  fl.frequency.setValueAtTime(f0, t); fl.frequency.linearRampToValueAtTime(f1, t + d);
+  g.gain.setValueAtTime(0.0001, t); g.gain.linearRampToValueAtTime(v, t + Math.min(0.5, d * 0.3)); g.gain.linearRampToValueAtTime(0.0001, t + d);
+  s.connect(fl).connect(g).connect(a.destination); s.start(t); s.stop(t + d + 0.05);
+  wind = { s, g };
+}
+function hush() { if (!wind || !ac) return; const { s, g } = wind, t = ac.currentTime; wind = null; try { g.gain.cancelScheduledValues(t); g.gain.setTargetAtTime(0.0001, t, 0.06); s.stop(t + 0.3); } catch { /* it is over already */ } }
 export const sound = {
   hop: () => tone({ f: 260, to: 620, d: 0.22, v: 0.12, type: "triangle" }),
   pop: () => { noise({ d: 0.09, v: 0.4, f: 1800 }); tone({ f: 500, to: 90, d: 0.1, v: 0.2 }); },
@@ -48,5 +62,9 @@ export const sound = {
   cricket: () => [0, 0.09, 0.18, 0.5, 0.59, 0.68].forEach((at) => tone({ f: 3100, to: 3300, d: 0.06, v: 0.035, at })),
   breeze: () => { noise({ d: 1.1, v: 0.16, f: 520, q: 0.5 }); noise({ d: 1.2, v: 0.12, f: 900, q: 0.5, at: 0.6 }); },
   lull: (i = 0) => { const f = [523, 494, 440, 392, 330][((i % 5) + 5) % 5]; tone({ f, d: 0.9, v: 0.09 }); tone({ f: f / 2, d: 1.1, v: 0.05 }); },
+  breatheIn: (d = 3) => breath(d, 420, 1300, 0.13), breatheOut: (d = 4.5) => breath(d, 1000, 300, 0.2), hush,
+  bubble: () => [0, 0.13, 0.24].forEach((at, i) => tone({ f: 130 + i * 55, to: 300 + i * 90, d: 0.1, v: 0.2, at })),
+  grumble: () => { tone({ f: 105, to: 72, d: 0.4, v: 0.16, type: "sawtooth" }); noise({ d: 0.4, v: 0.16, f: 260, q: 1.2 }); },
+  hiss: () => { noise({ d: 1.3, v: 0.3, f: 4200, q: 0.5 }); noise({ d: 0.8, v: 0.16, f: 2400, q: 0.6, at: 0.15 }); },
   munch: () => [0, 0.14].forEach((at) => noise({ d: 0.08, v: 0.25, f: 2400, at })),
 };

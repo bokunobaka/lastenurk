@@ -13,6 +13,9 @@ const HAT = { rex: [0.17, 0.73, 0.1, -0.3, 1], tipi: [0, 0.4, 0.2, 0, 0.85], ste
   raptor: [0.15, 0.58, 0.1, -0.3, 0.7], spino: [0.17, 0.6, 0.1, -0.3, 0.8], pachy: [0, 0.98, -0.12, 0, 0.8], turtle: [0, 0.42, 0.04, 0, 0.75], luulu: [0.16, 0.62, 0.14, -0.35, 0.8], mama: [0.12, 0.76, 0.06, -0.2, 1] };
 const KIND = { rex: "two", mouse: "two", para: "two", piu: "two", pteri: "wing", bruuno: "long", raptor: "two", spino: "two", pachy: "two", luulu: "two", mama: "two", turtle: "crawl" };
 const HEAD_Y = { rex: 1.8, tipi: 1.1, stella: 1.1, anki: 0.85, pteri: 1.1, bruuno: 4.5, mouse: 0.55, para: 1.9, piu: 1.9, raptor: 1.65, spino: 1.75, pachy: 1.55, luulu: 1.9, mama: 2.6, turtle: 0.8 };
+export const STOMP = 1.5;
+/** how high each foot is while stamping: [left, right], 0 = just came down */
+export const stomping = (t) => { const f = (o) => { const u = (t * STOMP * 0.5 + o) % 1; return u < 0.5 ? sin(min(1, u / 0.36) * PI * 0.5) * (u < 0.36 ? 1 : max(0, 1 - (u - 0.36) / 0.09)) : 0; }; return [f(0), f(0.5)]; };
 const v = new THREE.Vector3(), w = new THREE.Vector3();
 
 export class Dino {
@@ -33,7 +36,7 @@ export class Dino {
     this.tails = Object.keys(this.b).filter((n) => /^tail\d/.test(n)).sort();
     this.necks = Object.keys(this.b).filter((n) => /^neck\d/.test(n)).sort();
     // what the dinosaur is doing: 0..1 amounts, set by the pages; they ease towards `want`
-    this.want = { sleep: 0, walk: 0, dance: 0, talk: 0, sing: 0, blow: 0, puff: 0, fly: 0, cheer: 0, chew: 0, sad: 0, open: 0, wag: 0.4, down: 0, wave: 0, stir: 0, drum: 0, worry: 0, wow: 0, shut: 0, peepL: 0, peepR: 0 }; // peepL / peepR: that eye is open although it lies asleep
+    this.want = { sleep: 0, walk: 0, dance: 0, talk: 0, sing: 0, blow: 0, puff: 0, fly: 0, cheer: 0, chew: 0, sad: 0, open: 0, wag: 0.4, down: 0, wave: 0, stir: 0, drum: 0, worry: 0, wow: 0, shut: 0, peepL: 0, peepR: 0, angry: 0, stomp: 0, full: 0 }; // peepL / peepR: that eye is open although it lies asleep; angry: the face only; full: a deep breath in the tummy
     this.now = { ...this.want };
     this.pace = 1;
     this.look = null; // Vector3 or Object3D to look at
@@ -96,6 +99,14 @@ export class Dino {
         R(`finF${n}`, 0, go * 0.4 * wk, q * (up * 0.3 * wk + (0.35 + 0.35 * sin(tt * 9)) * happy)); R(`finB${n}`, 0, -go * 0.3 * wk);
         if (q < 0) R("finFR", 0, 0, -(0.75 + sin(t * 9) * 0.35) * now.wave);
       }
+    }
+
+    // ---- stamping with both feet in turn (two-legged ones; STOMP steps a second)
+    if (now.stomp > 0.01 && (this.kind === "two" || this.kind === "wing")) {
+      const [l, r] = stomping(t), k = now.stomp;
+      R("legL", -0.75 * l * k); R("legR", -0.75 * r * k); R("shinL", 0.5 * l * k); R("shinR", 0.5 * r * k);
+      body.rotation.z += (r - l) * 0.11 * k; body.position.y += max(l, r) * 0.1 * k;
+      sq += (max(l, r) - 0.6) * 0.07 * k;
     }
 
     // ---- dancing and cheering
@@ -176,12 +187,21 @@ export class Dino {
     if (now.blow > 0.01) { R("head", 0.12 * now.blow); R("spine", 0.16 * now.blow); }
     if (now.sad > 0.01) { R("head", 0.28 * now.sad); R("armL", 0.25 * now.sad); R("armR", 0.25 * now.sad); }
 
+    // ---- a deep breath: the tummy gets big and round, the chest a little; what hangs on it keeps its size
+    if (now.full > 0.01 && b.hips && b.spine) {
+      const f = now.full, h = [1 + 0.2 * f, 1 + 0.07 * f, 1 + 0.22 * f], c = [1 + 0.11 * f, 1 + 0.05 * f, 1 + 0.11 * f];
+      b.hips.scale.set(...h); b.spine.scale.set(...c.map((v, i) => v / h[i]));
+      for (const n of ["tail1"]) b[n]?.scale.set(...h.map((v) => 1 / v));
+      for (const n of ["head", "neck1", "armL", "armR"]) if (b[n]?.parent === b.spine) b[n].scale.set(...c.map((v) => 1 / v));
+      R("spine", -0.07 * f); R("head", -0.1 * f);
+    }
+
     // ---- eyelids
     if (t > this.nextBlink + 0.16) this.nextBlink = t + 1.6 + ((s * 7.3 + t * 3.1) % 3.2);
     const blink = t > this.nextBlink ? sin(clamp((t - this.nextBlink) / 0.16) * PI) : 0;
     const lids = {};
     for (const n of ["L", "R"]) {
-      const lid = (lids[n] = max(blink, now.shut, now.sleep * (1 - now[`peep${n}`]), now.sad * 0.3, now.chew * 0.12));
+      const lid = (lids[n] = max(blink, now.shut, now.sleep * (1 - now[`peep${n}`]), now.sad * 0.3, now.chew * 0.12, now.angry * 0.2));
       R(`lid${n}`, 2.45 * lid);
       b[`lash${n}`].scale.setScalar(lid > 0.85 ? 1 : 0.001); b[`eye${n}`].scale.setScalar(1 - 0.08 * smooth(0.6, 0.9, lid));
     }
@@ -189,8 +209,9 @@ export class Dino {
     // ---- eyebrows and front teeth
     const worry = max(now.worry, now.sad), er = this.eyeR;
     for (const [n, q] of [["L", 1], ["R", -1]]) {
-      b[`brow${n}`].position.y += er * (0.5 * now.wow + 0.28 * c + 0.12 * worry - 0.3 * lids[n] + 0.05 * sin(tt * 0.9));
-      R(`brow${n}`, 0, 0, -q * (0.5 * worry - 0.12 * c));
+      b[`brow${n}`].position.y += er * (0.5 * now.wow + 0.28 * c + 0.12 * worry - 0.42 * now.angry - 0.3 * lids[n] + 0.05 * sin(tt * 0.9));
+      R(`brow${n}`, 0, 0, -q * (0.5 * worry - 0.12 * c - 0.55 * now.angry));
+      if (now.angry > 0.01) { b[`brow${n}`].scale.set(1 + 0.3 * now.angry, 1 + 0.9 * now.angry, 1 + 0.5 * now.angry); b[`brow${n}`].position.z += er * 0.16 * now.angry; }
       if (now.wow > 0.01) b[`eye${n}`].scale.multiplyScalar(1 + 0.07 * now.wow);
       const tooth = b[`tooth${n}`], wo = this.wobble[n];
       if (tooth) { tooth.scale.setScalar(max(0.001, this.teeth[n])); R(`tooth${n}`, sin(t * 11) * 0.45 * wo, 0, sin(t * 8.3) * 0.4 * wo); }
