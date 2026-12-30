@@ -32,12 +32,12 @@ function maie(p, opts = {}) {
 /** sitting on the floor with the legs in front */
 const sit = (d, k = 1) => pose(d, (R, dd) => { dd.body.position.y -= 0.36 * k; R("legL", -1.32 * k); R("legR", -1.32 * k); R("tail1", 0.36 * k); R("spine", 0.04 * k); });
 /** tears that roll down from somewhere: st.on = 0..1 */
-function tears(p, at, every = 1.1, size = 0.13) {
+export function tears(p, at, every = 1.1, size = 0.13) {
   const st = { on: 1, next: 0.6 };
   p.tick((t) => { if (t > st.next) { st.next = t + every; if (st.on > 0.5) { const m = p.puff(...at().toArray(), size, "#59b8ff", 0.95); m.material.depthTest = false; p.bits.push({ m, v: V((Math.random() - 0.5) * 0.3, 0.15, 0.25), spin: [0, 0], life: 1.1, air: 0.4 }); } } });
   return st;
 }
-const eyeOf = (d, side = 1) => () => d.b[side > 0 ? "eyeL" : "eyeR"].localToWorld(V(side * 0.06, -0.14, 0.17));
+export const eyeOf = (d, side = 1) => () => d.b[side > 0 ? "eyeL" : "eyeR"].localToWorld(V(side * 0.06, -0.14, 0.17));
 /** the backpack on Rex's back */
 function wearBag(p, d, s = 0.82) { const o = p.prop("backpack", 0, 0, 0, s); d.b.spine.add(o); o.position.set(0, -0.32, -0.56); o.rotation.set(0.12, PI, 0); return o; }
 /** something held in both arms */

@@ -396,7 +396,19 @@ export function createStage(PAGES) {
       if (e.target.closest("button, a") || Math.abs(e.clientX - (down ?? e.clientX)) > 60) return; // a swipe turns the page
       tap(e, stage.getBoundingClientRect());
     });
+    holding();
     requestAnimationFrame(loop);
+  }
+
+  // Pages one presses and holds (page.hold(true / false), breathing in angry.js). A long press is no swipe and no tap, so its end is kept
+  // from everybody else; quick taps and swipes go on as always.
+  let press = null;
+  function holding() {
+    const over = (e) => { if (!press || e.pointerId !== press.id) return; const { on, t } = press; press = null; if (on === page) on.hold(false); if (e.type === "pointerup" && performance.now() - t > 500) e.stopPropagation(); };
+    const stage = document.getElementById("stage");
+    stage.addEventListener("pointerdown", (e) => { if (page?.hold && page.t > 0 && !press && !e.target.closest("button, a")) { press = { id: e.pointerId, on: page, t: performance.now() }; page.hold(true); } });
+    addEventListener("pointerup", over, true); addEventListener("pointercancel", over, true);
+    stage.addEventListener("contextmenu", (e) => { if (page?.hold) e.preventDefault(); });
   }
 
   const ray = new THREE.Raycaster(), aim = new THREE.Vector2(), aimRay = new THREE.Raycaster();

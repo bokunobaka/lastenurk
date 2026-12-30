@@ -72,13 +72,14 @@
     "AAA-UUH!": "AAA-OOH!", "KLÕPS!": "CLICK!", "HRRR-PSSS!": "HONK-SHOO!",
     "MÖÖRRR!": "ROAAAR!", "MÖÖRR!": "ROAR!", "AAA!": "AAAH!",
     "PLUMPS!": "FLOP!", "RAAH!": "RAAH!", "RAAAH!": "RAAAH!", "OI!": "OH!", "NUUKS!": "SNIFF!", "KOLKS!": "CLONK!", "VEEL!": "AGAIN!",
+    "MULKS!": "BLUB!", "TSSSS!": "HISSSS!",
   };
   const english = () => document.documentElement.lang === "en"; // set by book.js
   const bare = (w) => w.toLowerCase().replace(/[^\p{L}-]/gu, "");
 
   const TRANSITIONS = ["iris", "star", "wipe", "push"];
   const PALETTE = ["#ff5c8a", "#a66cff", "#ffb000", "#2f9bff", "#2fb37a"];
-  const CARD_COLORS = { sun: "#ffb54d", ball: "#ff6f9f", bowl: "#5fc3a0", dragon: "#8e6cff", longneck: "#f0a83c", paw: "#ff8a65", wave: "#3fa9e8", star: "#ff6fa8", snow: "#6fb6e8", heart: "#ff7a8a", gift: "#a66cff", balloon: "#2fb3a0", tooth: "#4fb0c6", egg: "#ff8f5c", tent: "#4fae8a", door: "#a35fd0", crown: "#ff7fb8", moon: "#3b3570", house: "#4ba9f0", note: "#a66cff" };
+  const CARD_COLORS = { sun: "#ffb54d", ball: "#ff6f9f", bowl: "#5fc3a0", dragon: "#8e6cff", longneck: "#f0a83c", paw: "#ff8a65", wave: "#3fa9e8", star: "#ff6fa8", snow: "#6fb6e8", heart: "#ff7a8a", gift: "#a66cff", balloon: "#2fb3a0", tooth: "#4fb0c6", egg: "#ff8f5c", tent: "#4fae8a", door: "#a35fd0", crown: "#ff7fb8", moon: "#3b3570", house: "#4ba9f0", note: "#a66cff", blocks: "#4ba9f0", volcano: "#f0603c", dandelion: "#4fae6a" };
 
   // Pages may carry their own camera / particles / stickers (other books); else the tables above
   const stickerList = (i) => (PAGES[i].stickers || STICKERS[PAGES[i].scene] || [])
@@ -190,6 +191,9 @@
     crown: `<svg viewBox="-60 -60 120 120"><path d="M-44 36 L-50 -22 L-22 4 L0 -40 L22 4 L50 -22 L44 36 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><circle cx="0" cy="14" r="8" fill="var(--bg)"/><circle cx="-26" cy="18" r="6" fill="var(--bg)"/><circle cx="26" cy="18" r="6" fill="var(--bg)"/><circle cx="0" cy="-44" r="6" fill="#fff"/></svg>`,
     house: `<svg viewBox="-60 -60 120 120"><path d="M0 -50 L54 -6 H42 V46 H-42 V-6 H-54 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M-13 46 V20 A13 13 0 0 1 13 20 V46 Z" fill="var(--bg)"/><circle cx="0" cy="-16" r="9" fill="var(--bg)"/></svg>`,
     note: `<svg viewBox="-60 -60 120 120"><g fill="#fff"><animateTransform attributeName="transform" type="rotate" values="-8;8;-8" dur="1.2s" repeatCount="indefinite"/><ellipse cx="-24" cy="32" rx="17" ry="13" transform="rotate(-20 -24 32)"/><ellipse cx="30" cy="22" rx="17" ry="13" transform="rotate(-20 30 22)"/><path d="M-16 30 V-36 L46 -48 V20 H37 V-24 L-7 -15 V30 Z"/></g></svg>`,
+    blocks: `<svg viewBox="-60 -60 120 120"><g fill="#fff"><rect x="-42" y="12" width="40" height="36" rx="6"/><rect x="2" y="12" width="40" height="36" rx="6"/><rect x="-20" y="-28" width="40" height="36" rx="6"/><path d="M-24 -32 L0 -58 L24 -32 Z" stroke="#fff" stroke-width="4" stroke-linejoin="round"/></g><circle cx="0" cy="-10" r="8" fill="var(--bg)"/><circle cx="-22" cy="30" r="8" fill="var(--bg)"/><path d="M22 21 l9 17 h-18 Z" fill="var(--bg)"/></svg>`,
+    volcano: `<svg viewBox="-60 -60 120 120"><path d="M-54 48 Q-24 34 -17 -10 H17 Q24 34 54 48 Z" fill="#fff" stroke="#fff" stroke-width="6" stroke-linejoin="round"/><path d="M-15 -10 H15 Q15 14 8 14 Q3 14 2 4 Q0 26 -6 26 Q-11 26 -11 8 Q-15 6 -15 -10 Z" fill="var(--bg)"/><g fill="#fff"><circle cx="0" cy="-26" r="9"><animate attributeName="cy" values="-20;-46;-20" dur="1.3s" repeatCount="indefinite"/></circle><circle cx="-18" cy="-32" r="6"><animate attributeName="cy" values="-22;-40;-22" dur="1.1s" repeatCount="indefinite"/></circle><circle cx="18" cy="-34" r="6"><animate attributeName="cy" values="-40;-22;-40" dur="1.2s" repeatCount="indefinite"/></circle></g></svg>`,
+    dandelion: `<svg viewBox="-60 -60 120 120"><path d="M0 -10 Q4 26 -4 58" stroke="#fff" stroke-width="6" fill="none" stroke-linecap="round"/><g transform="translate(0 -14)"><g class="spin"><g stroke="#fff" stroke-width="3.5" stroke-linecap="round">${Array.from({ length: 14 }, (_, k) => `<path d="M0 -8 V-32 M-6 -38 L0 -32 L6 -38" fill="none" transform="rotate(${(k * 360) / 14})"/>`).join("")}</g><circle r="8" fill="#fff"/></g></g></svg>`,
     moon: `<svg viewBox="-60 -60 120 120"><circle r="40" fill="#fff6c9"/><circle cx="18" cy="-12" r="36" fill="var(--bg)"/><g class="twinkle"><circle cx="34" cy="30" r="4" fill="#fff"/><circle cx="-40" cy="-36" r="3" fill="#fff"/></g></svg>`,
   };
 
