@@ -25,6 +25,7 @@ const BOOKS = [
   { html: "egg.html", out: "rex-ja-suur-muna.html", assets: "egg/" },
   { html: "camp.html", out: "rex-ja-imelik-haal.html", assets: "camp/" },
   { html: "meet.html", out: "rex-ja-frida.html", assets: "meet/" },
+  { html: "sleepover.html", out: "frida-mia-juures.html", assets: "sleepover/" },
   { html: "kinder.html", out: "rex-laheb-lasteaeda.html", assets: "kinder/" },
   { html: "goodnight.html", out: "kus-on-rexi-uni.html", assets: "goodnight/" },
   { html: "angry.html", out: "rex-on-vihane.html", assets: "angry/" },

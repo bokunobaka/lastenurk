@@ -11,7 +11,7 @@ fence lamp spoon""".split()
 OUTING = """frida fridaPj ema isa uku ukuPj roomBed roomLiving roomDining curtains curtainsClosed bed blanket nightstand lampBed rug stool armchair bookcase
 plant tableDining chairRoyal glassMilk glassJuice picture teddy bookOpen toybox castle flag houseMia houseLenna houseEliise houseKertu cloud
 tree treePink bush hedge grass flowerPink flowerWhite flowerBlue flowerYellow tulips fence lamp butterfly butterflyWing""".split()
-BOOKS = ("zoo", "beach", "funfair", "doctor", "tooth", "meet")
+BOOKS = ("zoo", "beach", "funfair", "doctor", "tooth", "meet", "sleepover")
 SETS = {"outing": set(OUTING), "friends": {"mia", "lenna", "eliise", "kertu"}, **{b: set() for b in BOOKS}}
 for name in ("frida", "mia_lenna", "eliise_kertu", "pyjamas", "family", "xmas", "dragon", "outdoors", "rooms", "outing", *BOOKS):
     try:

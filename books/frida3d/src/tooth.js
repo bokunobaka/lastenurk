@@ -281,6 +281,8 @@ function kitchen(light, curtain) {
 }
 const spin = (o, p, k = 0.6) => p.tick((t) => { o.rotation.y = sin(t * k) * 0.35; });
 
+export { bubble, touch, talk, toy, glowing, giggle, person, crowd, foamBubbles, mouthAt }; // also for other books: sleepover.js
+
 export const PAGES = {
   // ------------------------------------------------------------------ 0
   cover() {

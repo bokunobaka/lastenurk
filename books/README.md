@@ -26,6 +26,7 @@ Both come in two styles:
 | **Rex ja suur muna** (3D) | `web/egg.html` | `web/egg-story.js`, pictures in `rex3d/src/egg.js` |
 | **Rex ja imelik hääl** (3D) | `web/camp.html` | `web/camp-story.js`, pictures in `rex3d/src/camp.js` |
 | **Rex ja Frida** (3D, both casts) | `web/meet.html` | `web/meet-story.js`, pictures in `frida3d/src/meet.js` |
+| **Printsess Frida ööbib Mia juures** (3D) | `web/sleepover.html` | `web/sleepover-story.js`, pictures in `frida3d/src/sleepover.js` |
 | **Rex läheb lasteaeda** (3D) | `web/kinder.html` | `web/kinder-story.js`, pictures in `rex3d/src/kinder.js` |
 | **Rex on vihane** (3D) | `web/angry.html` | `web/angry-story.js`, pictures in `rex3d/src/angry.js` |
 | **Kus on Rexi uni?** (3D, bedtime) | `web/goodnight.html` | `web/goodnight-story.js`, pictures in `rex3d/src/goodnight.js` |
@@ -49,7 +50,7 @@ The dinosaur book keeps its media and narration in `web/dino/media/` and `web/di
 | Path | What |
 |---|---|
 | `web/story.js` | The Estonian story text (one entry per page). **Edit text here.** |
-| `frida3d/` | The 3D pictures of all the Frida books: Blender scripts, `src/` (three.js), built into `web/frida3d/`: `frida3d.js` (v2), `frida-winter.js` (elves, winter), `frida-<book>.js` (zoo, beach, funfair, doctor, tooth), `frida-meet.js` (Rex ja Frida) |
+| `frida3d/` | The 3D pictures of all the Frida books: Blender scripts, `src/` (three.js), built into `web/frida3d/`: `frida3d.js` (v2), `frida-winter.js` (elves, winter), `frida-<book>.js` (zoo, beach, funfair, doctor, tooth), `frida-meet.js` (Rex ja Frida), `frida-sleepover.js` (Mia juures) |
 | `web/scenes.js` | Animated SVG drawings for every page of v1, and the character colours |
 | `web/motion.js`, `web/motion.css`, `web/v2.html` | v2 motion-graphics layer |
 | `web/media/` | Put AI art here as `pNN.png` / `pNN.jpg` / `pNN.mp4`. It replaces that page's drawing |

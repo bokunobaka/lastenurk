@@ -52,4 +52,8 @@ export const sound = {
   roar: (at = 0) => { tone({ f: 150, to: 82, d: 1.0, v: 0.2, type: "sawtooth", at }); tone({ f: 97, to: 58, d: 1.05, v: 0.22, type: "sawtooth", at }); noise({ d: 1.0, v: 0.3, f: 420, q: 0.6, type: "lowpass", at }); },
   roarSmall: (at = 0) => { tone({ f: 470, to: 330, d: 0.5, v: 0.07, type: "sawtooth", at }); tone({ f: 700, to: 500, d: 0.45, v: 0.05, type: "triangle", at }); },
   clink: () => { tone({ f: 2100, to: 2000, d: 0.25, v: 0.07 }); tone({ f: 2900, d: 0.18, v: 0.04, at: 0.01 }); },
+  meow: () => { tone({ f: 620, to: 980, d: 0.16, v: 0.08, type: "triangle" }); tone({ f: 980, to: 520, d: 0.34, v: 0.09, type: "triangle", at: 0.13 }); },
+  slurp: () => { tone({ f: 260, to: 1050, d: 0.5, v: 0.07, type: "triangle" }); noise({ d: 0.5, v: 0.12, f: 2300, q: 2 }); },
+  thump: () => { noise({ d: 0.16, v: 0.35, f: 520, q: 0.5 }); tone({ f: 140, to: 70, d: 0.12, v: 0.16 }); },
+  rumble: () => [0, 0.08, 0.16, 0.24, 0.32, 0.4, 0.48].forEach((at) => { tone({ f: 105, to: 80, d: 0.07, v: 0.2, type: "triangle", at }); noise({ d: 0.05, v: 0.1, f: 420, at }); }),
 };

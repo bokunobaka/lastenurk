@@ -42,10 +42,10 @@ const POSE = {
   wandUp: (t, s) => [0.37, 1.2 + sin(t * 3 + s) * 0.02, 0.17],
   side: () => [0.17, 0.72, 0.1],
 };
-const VOICE = { frida: 1, mia: 1.12, lenna: 0.94, eliise: 1.2, kertu: 1.05, ema: 0.82, isa: 0.55, uku: 1.35, santa: 0.42, elfOld: 1.3, elfYoung: 1.45, elfGirl: 1.7, hambahaldjas: 1.6, liis: 0.9 };
+const VOICE = { frida: 1, mia: 1.12, lenna: 0.94, eliise: 1.2, kertu: 1.05, ema: 0.82, isa: 0.55, uku: 1.35, santa: 0.42, elfOld: 1.3, elfYoung: 1.45, elfGirl: 1.7, hambahaldjas: 1.6, liis: 0.9, miaEma: 0.86 };
 // everybody is built as tall as Frida; heads as in blender/family.py and xmas.py
-const SIZE = { liis: 1.26, ema: 1.28, isa: 1.37, uku: 0.78, santa: 1.38, elfOld: 0.44, elfYoung: 0.44, elfGirl: 0.4, hambahaldjas: 0.36 };
-const HEAD = { liis: 0.87, ema: 0.86, isa: 0.84, uku: 1.12 };
+const SIZE = { liis: 1.26, ema: 1.28, isa: 1.37, uku: 0.78, santa: 1.38, elfOld: 0.44, elfYoung: 0.44, elfGirl: 0.4, hambahaldjas: 0.36, miaEma: 1.26 };
+const HEAD = { miaEma: 0.87, liis: 0.87, ema: 0.86, isa: 0.84, uku: 1.12 };
 const SKIRT = Array.from({ length: 8 }, (_, i) => { const a = (i / 8) * PI * 2; return { d: new V3(sin(a), 0, cos(a)), axis: new V3(-cos(a), 0, sin(a)) }; });
 const v = new V3(), w = new V3(), u = new V3(), f = new V3(), q1 = new Q(), q2 = new Q(), m4 = new THREE.Matrix4();
 

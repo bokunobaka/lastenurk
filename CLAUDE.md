@@ -87,6 +87,12 @@ See README.md for layout and commands.
   `src/` can touch this book. Models: `models-meet-cast.glb` = copies picked by `pack_meet.mjs` out of the packed `models.glb`, `models-outing.glb` and `../rex3d/models.glb`
   (run it again after those change; Rex's tree and bush are `dinoTree`, `dinoBush`), `models-meet.glb` = its own things (`blender/meet.py`).
   `npm run models:meet && npm run build:meet`, `BOOK=meet node shots.mjs`. Rex is 0.74 of his size in the Rex books, half a head taller than Frida.
+- "Printsess Frida ööbib Mia juures" (`web/sleepover.html`, `sleepover-story.js`, out name `frida-mia-juures`, `STORY.stage3d` = `sleepover`): Frida's first night away. She misses Mum; what helps is
+  a friend and the light signal with the castle window (three blinks, agreed on page "signal"). `src/sleepover.js` -> `web/frida3d/frida-sleepover.js` (BUILT, committed, 11 MB); it borrows small helpers from
+  `tooth.js` (`talk`, `toy`, `bubble` ..), so that file touches this book too. Models: `blender/sleepover.py` (cat Nurru `nurruRig`/`nurruCurl`, Mia's mum `miaEma`, Mia's room = Frida's furniture recoloured by
+  `blue()`, suitcase, den, torch, supper) -> `models-sleepover.glb`; `models-sleepover-cast.glb` = copies picked by `node pack_meet.mjs sleepover` out of the other packs (run it again after those change).
+  `npm run models:sleepover && npm run build:one sleepover`, `BOOK=sleepover node shots.mjs`. `beacon()` = a light that blinks, `dimmer(p, true)` = the page gets darker and blue,
+  `shadows()` = shadow pictures on the back of the den, `pout()` = the smile turns over when `sad`. A sad page must have comfort on the next.
 - Drawing cost of the 3D books (they drained the iPad's battery, thinned Dec 2026): aim for ~400k triangles a page with shadows, 620k at most.
   `node tools/cost3d.mjs [book ...]` in `books/` lists triangles, draw calls and the heaviest models per page. Both `pack.mjs` thin with
   `tools/slim.mjs`: each model by how near it is ever seen (`seen.json`, pixels per metre), with stricter rules for faces and thin details, and add
@@ -103,7 +109,7 @@ See README.md for layout and commands.
   Backup = one JSON file (`format: "lastenurk-narration"`). `record.js` wraps `AudioContext` so that the books' sounds can be muted from outside while recording.
   `book.js` plays all narration through one audio element (iPad needs that for ▶). Test: `npm run bundle && node tools/check-record.mjs` in `books/`.
 - The user said videos are no longer needed: do not render videos unless asked.
-- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party|--newtooth|--egg|--camp|--kinder|--goodnight|--angry]` (needs `npm i` + `npx playwright install chromium` in books/).
+- Check pages: `node tools/screenshots.mjs [--v2|--dino|--zoo|--beach|--funfair|--winter|--doctor|--elves|--tooth|--party|--newtooth|--egg|--camp|--sleepover|--kinder|--goodnight|--angry]` (needs `npm i` + `npx playwright install chromium` in books/).
 
 ## Games (`games/`)
 - Vite + three.js, `base: './'`, own offline service worker. Imported with history from the old
