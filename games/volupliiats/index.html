@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="et">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#e6def8" />
+    <link rel="manifest" href="manifest.webmanifest" />
+    <link rel="apple-touch-icon" href="icons/icon-192.png" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Võlupliiats" />
+    <title>Võlupliiats</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet" />
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%27http://www.w3.org/2000/svg%27 viewBox=%270 0 100 100%27%3E%3Ctext y=%27.9em%27 font-size=%2790%27%3E🖍️%3C/text%3E%3C/svg%3E" />
+  </head>
+  <body>
+    <div id="title" class="screen">
+      <a id="cornerBtn" class="round" href="../../" data-i18n-aria="aria.corner" aria-label="Tagasi lastenurka" hidden>🏠</a>
+      <div class="langs" role="group" aria-label="Keel / Language">
+        <button type="button" data-lang="et">Eesti</button><button type="button" data-lang="en">English</button>
+      </div>
+      <div id="hero" class="hero"></div>
+      <h1 data-i18n="ui.title">Võlupliiats</h1>
+      <p class="sub" data-i18n="ui.tagline">Joonista, ja pilt ärkab ellu!</p>
+      <div class="starts">
+        <button id="drawBtn" class="go"><i data-ui="pencil"></i><span data-i18n="ui.draw">Joonista</span></button>
+        <button id="albumBtn0" class="go alt"><i data-ui="album"></i><span data-i18n="ui.album">Minu pildid</span></button>
+      </div>
+    </div>
+
+    <div id="play" hidden>
+      <div id="nav" class="rail">
+        <button id="homeBtn" class="round" data-i18n-aria="aria.home" aria-label="Algusesse">🏠</button>
+        <button id="albumBtn" class="round" data-ui="album" data-i18n-aria="aria.album" aria-label="Minu pildid"></button>
+        <button id="newBtn" class="round" data-ui="sheet" data-i18n-aria="aria.new" aria-label="Uus leht"></button>
+        <button id="paperBtn" class="round" data-ui="paper" data-i18n-aria="aria.paper" aria-label="Vaheta paberit"></button>
+        <button id="muteBtn" class="round" data-i18n-aria="aria.sound" aria-label="Heli">🔊</button>
+        <button id="undoBtn" class="round" data-ui="undo" data-i18n-aria="aria.undo" aria-label="Võta tagasi"></button>
+        <button id="redoBtn" class="round" data-ui="redo" data-i18n-aria="aria.redo" aria-label="Tee uuesti"></button>
+      </div>
+      <div id="tools"></div>
+      <div id="board">
+        <div id="world">
+          <div id="sheet" role="img" data-i18n-aria="aria.canvas" aria-label="Joonistuspaber">
+            <canvas id="paper"></canvas>
+            <canvas id="ink"></canvas>
+            <div id="over"></div>
+          </div>
+          <div id="stage" hidden>
+            <canvas class="scene"></canvas>
+            <canvas class="scene"></canvas>
+            <canvas id="still"></canvas>
+            <canvas id="live"></canvas>
+          </div>
+        </div>
+      </div>
+      <div id="palette">
+        <div id="sizes"></div>
+        <div id="colours"></div>
+        <div id="stamps" hidden></div>
+      </div>
+      <button id="magicBtn" class="magic" data-ui="wand" data-i18n-aria="aria.magic" aria-label="Võlu pilt ellu"></button>
+      <div id="modes"></div>
+      <button id="backBtn" class="magic back" data-ui="pencil" data-i18n-aria="aria.back" aria-label="Tagasi joonistama"></button>
+    </div>
+
+    <div id="panel" class="overlay" hidden><div class="card"><div id="choices"></div></div></div>
+
+    <div id="album" class="screen overlay" hidden>
+      <div class="albumTop">
+        <button id="closeAlbum" class="round" data-i18n-aria="aria.close" aria-label="Sulge">✕</button>
+        <h2 data-i18n="ui.album">Minu pildid</h2>
+      </div>
+      <p id="albumNote" class="note" hidden></p>
+      <div id="photos"></div>
+    </div>
+
+    <div id="viewer" class="overlay" hidden>
+      <div class="card view">
+        <button id="closeView" class="round" data-i18n-aria="aria.close" aria-label="Sulge">✕</button>
+        <img id="viewPic" alt="" draggable="false" />
+        <div class="viewBtns">
+          <button id="editBtn" class="pill" data-ui="pencil" data-i18n-aria="ui.continue" aria-label="Joonista edasi"></button>
+          <button id="liveBtn" class="pill wand" data-ui="wand" data-i18n-aria="ui.alive" aria-label="Võlu!"></button>
+          <span class="grownup">
+            <button id="saveBtn" class="round" data-ui="share" data-i18n-aria="ui.save" aria-label="Salvesta pilt"></button>
+            <button id="binBtn" class="round bin" data-ui="bin" data-i18n-aria="aria.delete" aria-label="Kustuta (hoia all)"></button>
+          </span>
+        </div>
+        <p id="viewNote" class="note"></p>
+      </div>
+    </div>
+
+    <script type="module" src="/src/main.js"></script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "name": "volupliiats",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host",
+    "build": "vite build",
+    "preview": "vite preview --host",
+    "check": "node tools/check.mjs",
+    "playthrough": "node tools/playthrough.mjs",
+    "shots": "node tools/shots.mjs"
+  },
+  "devDependencies": {
+    "vite": "^8.3.5"
+  }
+}

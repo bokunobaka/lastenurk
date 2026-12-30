@@ -198,6 +198,13 @@ See README.md for layout and commands.
   memory, pair, rule, order); `PLACES` lists what is good and what is clearly wrong somewhere, `FIRST` what goes on before what. Rex never gets green clothes in a level.
   Free dress-up is saved in `frida-riidekapp.free`, its photos in `frida-riidekapp.album` (looks, not images: do not rename things). `npm run check`, `npm run gallery`
   (look at it after touching a drawing). Dev: `?level=N&seed=S&round=R&auto` (`=wrong`, `=stop`, `&fast=4`), `?free`.
+- Võlupliiats (`games/volupliiats/`): free drawing, no levels. Pictures are 2048×1536 points (or upright). `src/studio.js` = ink canvas, fingers (palm, pencil), bucket, stamps;
+  `src/brushes.js` = strokes (tell `before()` the box first, undo copies those tiles: `src/history.js`). The magic: `src/shapes.js` finds the things on a 512-cell copy (what
+  belongs together, painted background, drawn eyes, feet), `src/life.js` = how they move (`warp()` bends the ink, springs, always on the paper), `src/stage.js` cuts them out and
+  gives them eyes, feet, wings, `src/painter.js` = WebGL or plain canvas (`?flat`). Album in IndexedDB `volupliiats` (`src/store.js`); stamps come from Kobras Klots' pictures
+  (check this game after changing them). Sticker counts in `volupliiats.done` = ids of pictures, so nothing counts twice. `npm run check` (no page), `npm run build &&
+  npm run playthrough` (every tool, hard case, album, failing storage, offline), `npm run shots`. Dev: `?auto=friends|scene|full|dot|…` (`&mode=swim`, `&stop`, `&fast=4`),
+  `?start=egg`, `?paper=sea`, `?nostore`, `?fullstore`.
 - Leia paar (`games/leia-paar/`): memory pairs, same build and style. Levels in `src/levels.js` (themes, pair count, more pairs
   than dealt; non-identical pairs: shadow, mother/baby, dots/numeral, colour/thing, animal/food, case); grid per screen in
   `src/grid.js`; stars by turns, never a fail. Dino and Frida card art copied from the books. `npm run check` deals and plays
