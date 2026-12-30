@@ -38,6 +38,7 @@ Estonian picture books and games for ages 4–6, all in one place.
 | ✏️ | **Tähejälg**: letter tracing, 25 levels: pull the dot along a dotted road, stroke by stroke; capitals, õ ä ö ü, small letters, words, digits, then without the road (Vite) | `games/tahejalg/` | [/games/tahejalg/](https://bokunobaka.github.io/lastenurk/games/tahejalg/) |
 | 🔢 | **Numbrirada**: number tracing, 24 levels with Krooks the frog: trace 0–20, tap to count, dot-to-dot pictures, missing numbers, ten-frames, a rocket countdown (Vite) | `games/numbrirada/` | [/games/numbrirada/](https://bokunobaka.github.io/lastenurk/games/numbrirada/) |
 | 🕖 | **Rexi kell**: telling the time, 25 levels in Rex's day: turn the hands of a cuckoo clock, morning or night, put the day in order, one hour later, half hours and quarters (Vite) | `games/rexi-kell/` | [/games/rexi-kell/](https://bokunobaka.github.io/lastenurk/games/rexi-kell/) |
+| 👗 | **Frida riidekapp**: dressing Frida and Rex, 24 levels: clothes for rain, snow, a ball or bed, copy a photo, find the other sock, colours and patterns, what goes on first, from memory; plus free dress-up with colours, patterns, dancing and a photo album (Vite) | `games/frida-riidekapp/` | [/games/frida-riidekapp/](https://bokunobaka.github.io/lastenurk/games/frida-riidekapp/) |
 | 🃏 | **Leia paar**: memory pairs, 20 levels from 2 to 10 pairs: dinosaurs, zoo, Frida's castle; later a picture and its shadow, mother and baby, dots and numeral, capital and small letter (Vite) | `games/leia-paar/` | [/games/leia-paar/](https://bokunobaka.github.io/lastenurk/games/leia-paar/) |
 
 🌟 **Kleebisealbum**: every book and game gives out stickers, collected in the 🌟 tab on the landing page.
@@ -64,6 +65,7 @@ Estonian picture books and games for ages 4–6, all in one place.
     games/tahejalg/       Tähejälg (2D SVG letter-tracing game, made here)
     games/numbrirada/     Numbrirada (2D SVG number-tracing and counting game, made here)
     games/rexi-kell/      Rexi kell (2D SVG clock game, made here)
+    games/frida-riidekapp/ Frida riidekapp (2D SVG dress-up game, made here)
     games/leia-paar/      Leia paar (2D SVG memory pairs game, made here)
     scripts/build-site.sh builds everything into _site/
     .github/workflows/pages.yml  runs the build and publishes _site/ on every push to main

@@ -187,6 +187,13 @@ See README.md for layout and commands.
   7:15 "veerand kaheksa", 7:45 "kolmveerand kaheksa"). Pictures in `src/scenes.js` are functions of a moment `draw(k)`, 0 waiting … 1 done; Rex with moving parts is
   `rex()` in `src/art.js`; Tipi and Pteri come from Leia paar (check this game after changing them there). The right time counts when the hand is let go; a wrong one only after
   it has rested 2.6 s. `npm run check` (time words against tables, hands, levels over 400 seeds), `npm run gallery`. Dev: `?level=N&seed=S&auto` (`=wrong`, `=stop`, `&fast=4`).
+- Frida riidekapp (`games/frida-riidekapp/`): dress-up, same build and style. Frida and Rex are dressed by drag or tap; a wrong thing is tried on for a second (hot, cold,
+  wet, silly) and goes back. `src/wear.js` = every thing (`ITEMS`: slot, colour, names, who) and `put()`; a worn thing is `{ id, c, p }` (colour, pattern).
+  `src/clothes.js` = drawings by layer (parts with `r…` are Rex's own; hats, scarves and held things are shared and moved by `REX` in `src/dolls.js`), patterns are
+  `<pattern>`s in one hidden svg on the page. `src/places.js` = backgrounds. Levels in `src/levels.js` as words (`"f place rain raincoat,rainboots +2"`; kinds place, copy,
+  memory, pair, rule, order); `PLACES` lists what is good and what is clearly wrong somewhere, `FIRST` what goes on before what. Rex never gets green clothes in a level.
+  Free dress-up is saved in `frida-riidekapp.free`, its photos in `frida-riidekapp.album` (looks, not images: do not rename things). `npm run check`, `npm run gallery`
+  (look at it after touching a drawing). Dev: `?level=N&seed=S&round=R&auto` (`=wrong`, `=stop`, `&fast=4`), `?free`.
 - Leia paar (`games/leia-paar/`): memory pairs, same build and style. Levels in `src/levels.js` (themes, pair count, more pairs
   than dealt; non-identical pairs: shadow, mother/baby, dots/numeral, colour/thing, animal/food, case); grid per screen in
   `src/grid.js`; stars by turns, never a fail. Dino and Frida card art copied from the books. `npm run check` deals and plays
