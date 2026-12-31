@@ -128,4 +128,4 @@ const PAGES = [
   },
 ].map((p) => ({ camera: false, ...p }));
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "party/", stage3d: "party", sticker: "rexi-sunnipaev" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "party/", stage3d: "party", sticker: "rexi-sunnipaev", voices: { female: "evelin", male: "joonas" } };

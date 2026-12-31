@@ -1,6 +1,6 @@
 // Puts the clips of one narrator (Jutusta text_to_speech, WAV) into a book: web/<book>/audio/<voice>/pNN.mp3
 //
-//   node tools/voice.mjs winter evelin p00.wav p01.wav …     one clip per page, in page order
+//   node tools/voice.mjs winter evelin p00.wav p01.wav …     one clip per page, in page order ("story" = the first Frida book, web/story.js)
 //
 // Silence at both ends is cut and every page is brought to the same loudness (the clips differ by 5 dB and more). The book offers the voices named in STORY.voices ({ female: "evelin", male: "joonas" }).
 import { execFileSync, spawnSync } from "node:child_process";
@@ -16,8 +16,8 @@ const root = path.resolve(import.meta.dirname, "..");
 const [book, voice, ...clips] = process.argv.slice(2);
 if (!/^[\w-]+$/.test(book ?? "") || !/^[\w-]+$/.test(voice ?? "")) throw new Error("usage: node tools/voice.mjs <book> <voice> <clip per page …>");
 const ctx = {};
-vm.runInNewContext(readFileSync(path.join(root, `web/${book}-story.js`), "utf8"), { globalThis: ctx });
-const { PAGES, assets } = ctx.STORY;
+vm.runInNewContext(readFileSync(path.join(root, book === "story" ? "web/story.js" : `web/${book}-story.js`), "utf8"), { globalThis: ctx });
+const { PAGES, assets = "" } = ctx.STORY;
 if (clips.length !== PAGES.length) throw new Error(`${PAGES.length} pages, but ${clips.length} clips`);
 
 const tmp = mkdtempSync(path.join(os.tmpdir(), "voice-"));

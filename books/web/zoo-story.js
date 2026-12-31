@@ -2,7 +2,7 @@
 // The pictures are live 3D scenes: frida3d/frida-zoo.js, source in books/frida3d/ (src/zoo.js, src/animals.js, blender/zoo.py).
 // The 3D camera moves by itself (camera: false); stickers [[text, colour, x%, y%, seconds when it pops]].
 // `text` is Estonian, `en` the English shown when the reader picks EN.
-// Media and narration live in web/zoo/media/pNN.* and web/zoo/audio/pNN.*
+// Media and narration live in web/zoo/media/pNN.* and web/zoo/audio/<voice>/pNN.mp3
 
 const TITLE = "Printsess Frida loomaaias";
 const TITLE_EN = "Princess Frida at the Zoo";
@@ -152,4 +152,4 @@ const PAGES = [
   },
 ];
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "zoo/", stage3d: "zoo" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "zoo/", stage3d: "zoo", voices: { female: "evelin", male: "joonas" } };

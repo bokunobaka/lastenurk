@@ -1,7 +1,7 @@
 // "Printsess Frida lõbustuspargis" — Frida's family day at the funfair. The pictures are live 3D scenes:
 // frida3d/frida-funfair.js, source in books/frida3d/ (funfair.js).
 // The 3D camera moves by itself (camera: false); stickers [[text, colour, x%, y%, seconds when it pops]].
-// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/funfair/media|audio/pNN.*
+// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/funfair/media/pNN.*, audio/<voice>/pNN.mp3
 
 const TITLE = "Printsess Frida lõbustuspargis";
 const TITLE_EN = "Princess Frida at the Funfair";
@@ -110,4 +110,4 @@ const PAGES = [
   },
 ];
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "funfair/", stage3d: "funfair" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "funfair/", stage3d: "funfair", voices: { female: "evelin", male: "joonas" } };

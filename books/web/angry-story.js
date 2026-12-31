@@ -135,4 +135,4 @@ const PAGES = [
   { scene: "end", text: "Lõpp", en: "The End" },
 ].map((p) => ({ camera: false, ...p }));
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "angry/", stage3d: "angry", sticker: "rex-on-vihane" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "angry/", stage3d: "angry", sticker: "rex-on-vihane", voices: { female: "evelin", male: "joonas" } };

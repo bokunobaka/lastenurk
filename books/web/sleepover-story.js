@@ -168,4 +168,4 @@ const PAGES = [
   { scene: "end", text: "Lõpp", en: "The End", particles: "confetti" },
 ].map((p) => ({ camera: false, ...p }));
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "sleepover/", stage3d: "sleepover", sticker: "frida-mia-juures" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "sleepover/", stage3d: "sleepover", sticker: "frida-mia-juures", voices: { female: "evelin", male: "joonas" } };

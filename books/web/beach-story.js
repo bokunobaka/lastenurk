@@ -1,7 +1,7 @@
 // "Printsess Frida rannas" — Frida's family day at the seaside. The pictures are live 3D scenes:
 // frida3d/frida-beach.js, source in books/frida3d/ (beach.js, the beach itself in seaside.js).
 // The 3D camera moves by itself (camera: false); stickers [[text, colour, x%, y%, seconds when it pops]].
-// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/beach/media|audio/pNN.*
+// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/beach/media/pNN.*, audio/<voice>/pNN.mp3
 
 const TITLE = "Printsess Frida rannas";
 const TITLE_EN = "Princess Frida at the Beach";
@@ -116,4 +116,4 @@ const PAGES = [
   },
 ];
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "beach/", stage3d: "beach" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "beach/", stage3d: "beach", voices: { female: "evelin", male: "joonas" } };

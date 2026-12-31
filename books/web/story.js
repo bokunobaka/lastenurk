@@ -101,7 +101,7 @@ const PAGES = [
   {
     scene: "nap",
     camera: false,
-    text: "Frida pugis teki alla ja sulges silmad. Ka Mia, Lenna, Eliise ja Kertu magasid oma kodudes. Magusat und, printsessid!",
+    text: "Frida puges teki alla ja sulges silmad. Ka Mia, Lenna, Eliise ja Kertu magasid oma kodudes. Magusat und, printsessid!",
     en: "Frida snuggled under the blanket and closed her eyes. Mia, Lenna, Eliise and Kertu slept in their homes too. Sweet dreams, princesses!",
   },
   {
@@ -172,4 +172,4 @@ const PAGES = [
   },
 ];
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, voices: { female: "evelin", male: "joonas" } };

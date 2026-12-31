@@ -133,4 +133,4 @@ const PAGES = [
   { scene: "end", text: "Lõpp", en: "The End", particles: "petal" },
 ].map((p) => ({ camera: false, ...p }));
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "egg/", stage3d: "egg", sticker: "rex-ja-suur-muna" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "egg/", stage3d: "egg", sticker: "rex-ja-suur-muna", voices: { female: "evelin", male: "joonas" } };

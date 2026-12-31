@@ -127,4 +127,4 @@ const PAGES = [
   { scene: "end", text: "Lõpp", en: "The End", particles: "firefly" },
 ].map((p) => ({ camera: false, ...p }));
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "camp/", stage3d: "camp", sticker: "rex-ja-imelik-haal" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "camp/", stage3d: "camp", sticker: "rex-ja-imelik-haal", voices: { female: "evelin", male: "joonas" } };

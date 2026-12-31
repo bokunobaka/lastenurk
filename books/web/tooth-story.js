@@ -3,7 +3,7 @@
 // the hambahaldjas (tooth fairy) leaves a coin. Brushing teeth is the calm thread. The pictures are live 3D scenes:
 // frida3d/frida-tooth.js, source in books/frida3d/ (tooth.js).
 // The 3D camera moves by itself (camera: false); stickers [[text, colour, x%, y%, seconds when it pops]].
-// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/tooth/media|audio/pNN.*
+// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/tooth/media/pNN.*, audio/<voice>/pNN.mp3
 
 const TITLE = "Printsess Frida ja logisev hammas";
 const TITLE_EN = "Princess Frida and the Wobbly Tooth";
@@ -130,4 +130,4 @@ const PAGES = [
   },
 ];
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "tooth/", stage3d: "tooth" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "tooth/", stage3d: "tooth", voices: { female: "evelin", male: "joonas" } };

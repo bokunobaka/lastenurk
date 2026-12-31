@@ -2,7 +2,7 @@
 // grumpy Uku, gingerbread, the tree, Christmas Eve and jõuluvana. A bedtime book. The pictures are live 3D scenes:
 // frida3d/frida-winter.js, source in books/frida3d/ (elves.js).
 // The 3D camera moves by itself (camera: false); stickers [[text, colour, x%, y%, seconds when it pops]].
-// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/elves/media|audio/pNN.*
+// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/elves/media/pNN.*, audio/<voice>/pNN.mp3
 
 const TITLE = "Printsess Frida ja päkapikud";
 const TITLE_EN = "Princess Frida and the Christmas Elves";
@@ -136,4 +136,4 @@ const PAGES = [
   },
 ];
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "elves/", stage3d: "elves" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "elves/", stage3d: "elves", voices: { female: "evelin", male: "joonas" } };

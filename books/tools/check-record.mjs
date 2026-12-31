@@ -48,6 +48,8 @@ const SPY = () => {
   globalThis.__said = [];
   if (globalThis.speechSynthesis) speechSynthesis.speak = (u) => { if (u.text) { __said.push(u.text); setTimeout(() => u.onend?.(), 400); } };
 };
+// index.html as a book without the two narrators (STORY.voices): no sound files, or only plain audio/pNN.mp3
+const voiceless = (ctx) => ctx.route(/\/web\/story\.js$/, async (route) => route.fulfill({ contentType: "text/javascript", body: (await readFile(path.join(root, "books/web/story.js"), "utf8")).replace(/, voices: \{[^}]*\}/, "") }));
 async function open(ctx, url) {
   const page = await ctx.newPage();
   page.on("pageerror", (e) => errors.push(`${url}: ${e.message}`));
@@ -86,6 +88,7 @@ const V = { viewport: { width: 1180, height: 820 } };
 
 // ---------- classic index.html ----------
 let ctx = await browser.newContext(V);
+await voiceless(ctx);
 let page = await open(ctx, "/books/web/index.html?lang=et");
 check("no recordings: read buttons hidden in Estonian", (await cls(page)).includes("no-voice") && !(await page.isVisible("#auto")));
 await page.click(".rec-gate");
@@ -254,6 +257,7 @@ await ctx.close();
 // ---------- a book that has sound files of its own ----------
 ctx = await browser.newContext(V);
 const wav = Buffer.from(json.recordings[0].data, "base64");
+await voiceless(ctx);
 await ctx.route(/\/audio\/p\d\d\.mp3$/, (route) => (/p0[013]/.test(route.request().url()) ? route.fulfill({ body: wav, contentType: "audio/webm" }) : route.fulfill({ status: 404 })));
 page = await open(ctx, "/books/web/index.html?lang=et");
 await page.waitForFunction(() => !document.body.classList.contains("no-voice"));

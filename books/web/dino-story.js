@@ -1,7 +1,7 @@
 // "Väikese Rexi päev" — the dinosaur book. Same engine as the Frida book (book.js + motion.js).
 // The pictures are live three.js scenes from rex3d/rex3d.js, shared with the other Rex books (source: books/rex3d/src/day.js).
 // The 3D camera moves by itself, so pages have camera: false. stickers: [[text, colour, x%, y%, seconds]].
-// Narration can live in web/dino/audio/pNN.*
+// Narration: web/dino/audio/<voice>/pNN.mp3
 
 const TITLE = "Väikese Rexi päev";
 const TITLE_EN = "Little Rex’s Day";
@@ -172,4 +172,4 @@ const PAGES = [
   },
 ].map((p) => ({ camera: false, ...p }));
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "dino/", stage3d: "day" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "dino/", stage3d: "day", voices: { female: "evelin", male: "joonas" } };

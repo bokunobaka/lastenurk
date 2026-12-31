@@ -1,7 +1,7 @@
 // "Printsess Frida arsti juures" — a gentle check-up at the doctor's, to make a first visit less scary.
 // The pictures are live 3D scenes: frida3d/frida-doctor.js, source in books/frida3d/ (doctor.js).
 // The 3D camera moves by itself (camera: false); stickers [[text, colour, x%, y%, seconds when it pops]].
-// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/doctor/media|audio/pNN.*
+// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/doctor/media/pNN.*, audio/<voice>/pNN.mp3
 
 const TITLE = "Printsess Frida arsti juures";
 const TITLE_EN = "Princess Frida Visits the Doctor";
@@ -108,4 +108,4 @@ const PAGES = [
   },
 ];
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "doctor/", stage3d: "doctor" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "doctor/", stage3d: "doctor", voices: { female: "evelin", male: "joonas" } };

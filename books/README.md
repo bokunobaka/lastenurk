@@ -54,7 +54,7 @@ The dinosaur book keeps its media and narration in `web/dino/media/` and `web/di
 | `web/scenes.js` | Animated SVG drawings for every page of v1, and the character colours |
 | `web/motion.js`, `web/motion.css`, `web/v2.html` | v2 motion-graphics layer |
 | `web/media/` | Put AI art here as `pNN.png` / `pNN.jpg` / `pNN.mp4`. It replaces that page's drawing |
-| `web/audio/` | Narration as `pNN.wav` / `pNN.mp3` (Neurokõne or your own voice) |
+| `web/audio/<voice>/` | Narration as `pNN.mp3`, one folder for each narrator |
 | `story/lugu.md` | Story with English translation |
 | `art/characters.md` | Character bible plus character-sheet prompts |
 | `art/scenes.md` | Image and motion prompts for every page |
@@ -77,12 +77,13 @@ Open `web/index.html` in a browser (double-click works; no server needed).
 - 🔊 reads the page aloud; ▶ reads the whole book, turning pages automatically
 - Tap the picture to get sparkles
 
-Estonian narration uses recordings only: the parent's own (below) or `web/audio/pNN.*`; the device's Estonian voice is not used (too poor). Without recordings the 🔊/▶ buttons are hidden in Estonian.
+Estonian narration uses recordings only: the parent's own (below) or the two narrators'; the device's Estonian voice is not used (too poor). Without recordings the 🔊/▶ buttons are hidden in Estonian.
 
 ### Two narrators
 
-"Printsess Frida kelgutamas" is read by a woman (Evelin) or a man (Joonas), made with Jutusta. The 👩/👨 button changes the voice and the choice is
-remembered. The files are in `web/winter/audio/<voice>/pNN.mp3`; `tools/voice.mjs` puts new clips into a book and `STORY.voices` turns the button on.
+Every book is read in Estonian by a woman (Evelin) or a man (Joonas), made with Jutusta. The 👩/👨 button changes the voice and the choice is remembered
+for all books. The files are in `web/<book>/audio/<voice>/pNN.mp3` (first Frida book: `web/audio/<voice>/`); `tools/voice.mjs` puts new clips into a
+book and `STORY.voices` turns the button on.
 
 ### Your own voice
 
@@ -113,7 +114,7 @@ npm run narrate                                   # voice "mari"
 node tools/narrate.mjs --speaker liivika --force  # try another voice; --force overwrites
 ```
 Voices: albert, indrek, kalev, kylli, lee, liivika, luukas, mari, meelis, peeter, tambet, vesta.
-Or record your own voice: `web/audio/p01.mp3`, etc.
+These files (`web/audio/pNN.*`) are used only by a book without `STORY.voices`; now every book has its two narrators.
 
 ## Video
 

@@ -1,7 +1,9 @@
-// Tests the two narrators (STORY.voices) of a book, on the page in web/ and in its bundle.   npm run bundle && node tools/check-voices.mjs
+// Tests the two narrators (STORY.voices): the button and ▶ in two books, and in every bundle that each page has a clip of both voices
+// which is about as long as its text.   npm run bundle && node tools/check-voices.mjs
 import { chromium } from "playwright";
 import path from "node:path";
-import { mkdirSync } from "node:fs";
+import vm from "node:vm";
+import { mkdirSync, readFileSync, readdirSync } from "node:fs";
 const root = path.resolve(import.meta.dirname, "..");
 const out = path.join(root, "out/voices");
 mkdirSync(out, { recursive: true });
@@ -49,10 +51,27 @@ async function book(file) {
   check(`${file}: no errors`, !errors.length, errors.join("; "));
   await ctx.close();
 }
-await Promise.all(["web/winter.html", "dist/frida-kelgutamas.html"].map(book)); // side by side
-const page = await browser.newPage();
-await page.goto(`file://${root}/web/zoo.html?lang=et`);
-await page.waitForTimeout(1500);
-check("a book without voices has no button", (await page.locator("#voice").count()) === 0 && !(await page.isVisible("#read")));
+function clips(file) { // no browser: the clips are 64 kbit/s all through, so their size tells how long they are
+  const embed = JSON.parse(readFileSync(path.join(root, "dist", file), "utf8").match(/globalThis\.EMBED = (\{.*\});\n/)[1]);
+  const folder = Object.keys(embed).find((k) => /audio\/\w+\/p00\.mp3$/.test(k))?.split("audio/")[0];
+  const ctx = {};
+  if (folder !== undefined) vm.runInNewContext(readFileSync(path.join(root, "web", folder ? `${folder.slice(0, -1)}-story.js` : "story.js"), "utf8"), { globalThis: ctx });
+  const { PAGES = [], voices = {} } = ctx.STORY ?? {}, bad = [];
+  for (const voice of [voices.female, voices.male]) for (const [i, { text }] of PAGES.entries()) {
+    const name = `${folder}audio/${voice}/p${String(i).padStart(2, "0")}.mp3`;
+    const s = (((embed[name] ?? "").length * 3) / 4) / 8000;
+    if (s < text.length / 20 || s > text.length / 7 + 1.5) bad.push(`${name} ${s.toFixed(1)} s for ${text.length} letters`);
+  }
+  check(`${file}: a clip of both voices for every page`, PAGES.length && voices.female && voices.male && !bad.length, bad.join("; ") || `${PAGES.length} pages`);
+}
+async function voiceless() {
+  const page = await browser.newPage();
+  await page.route(/zoo-story\.js$/, (route) => route.fulfill({ contentType: "text/javascript", body: readFileSync(path.join(root, "web/zoo-story.js"), "utf8").replace(/, voices: \{[^}]*\}/, "") }));
+  await page.goto(`file://${root}/web/zoo.html?lang=et`);
+  await page.waitForTimeout(1500);
+  check("a book without voices has no button", (await page.evaluate(() => !STORY.voices)) && (await page.locator("#voice").count()) === 0 && !(await page.isVisible("#read")));
+}
+for (const f of readdirSync(path.join(root, "dist")).filter((f) => f.endsWith(".html"))) clips(f);
+await Promise.all([...["web/winter.html", "dist/frida-kelgutamas.html", "web/index.html"].map(book), voiceless()]); // side by side
 await browser.close();
 process.exit(failed ? 1 : 0);
