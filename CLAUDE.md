@@ -103,6 +103,10 @@ See README.md for layout and commands.
 - Optional art/narration: drop `media/pNN.(png|jpg|webp|mp4)` and `audio/pNN.(mp3|wav)`; the bundle inlines them.
 - Narration (`tools/narrate.mjs`, TartuNLP Neurokõne) returned HTTP 500 on every try (Nov 2026). The device's Estonian
   voice was removed (user found it bad): Estonian reads aloud only from recordings (next point), else 🔊/▶ are hidden; English keeps the device voice.
+- Two narrators, a woman and a man (Jutusta MCP `text_to_speech`, voices `evelin` and `joonas`): so far only the sledding book. `STORY.voices = { female, male }`
+  names the folders `web/<book>/audio/<voice>/pNN.mp3`; the 👩/👨 button (made by `book.js`, Estonian only) changes them, saved in `localStorage["lastenurk.voice"]`.
+  Another book: one clip per page with `instructions` (warm, unhurried storyteller; soft and slow for evening pages), then `node tools/voice.mjs <book> <voice> <clips in page order>`
+  (cuts silence, same loudness), add `voices` to the story. After changing a page's text make its clip again. Test: `npm run bundle && node tools/check-voices.mjs`.
 - Parent's own voice: `web/record.js` + `record.css`, loaded by `book.js` in every book (no tags in the pages; `bundle.mjs` inlines them). 🎤 held for 3 s
   opens the recording mode. Stored on the device only: IndexedDB `lastenurk.narration`, store `recordings`, key `<book id>|<et|en>|<scene name>`, with the text
   as it was then (so do not rename scenes or `STORY.sticker`: the recording would be lost to the page). Order of voices: parent, `audio/pNN.*` (Estonian), device (English).

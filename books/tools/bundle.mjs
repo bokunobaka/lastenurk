@@ -49,7 +49,7 @@ async function fontCss() {
 async function embedAssets(prefix) {
   const map = {};
   for (const dir of ["media", "audio"]) {
-    const files = await readdir(join(WEB, prefix, dir)).catch(() => []);
+    const files = await readdir(join(WEB, prefix, dir), { recursive: true }).catch(() => []);
     for (const f of files) {
       const mime = MIME[extname(f)];
       if (mime) map[`${prefix}${dir}/${f}`] = dataUrl(await readFile(join(WEB, prefix, dir, f)), mime);

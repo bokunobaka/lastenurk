@@ -1,7 +1,7 @@
 // "Printsess Frida kelgutamas" — a snowy winter day of sledding with the family. The pictures are live 3D scenes:
 // frida3d/frida-winter.js, source in books/frida3d/ (sledding.js).
 // The 3D camera moves by itself (camera: false); stickers [[text, colour, x%, y%, seconds when it pops]].
-// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/winter/media|audio/pNN.*
+// `text` is Estonian, `en` the English shown when the reader picks EN. Media/narration: web/winter/media/pNN.*, audio/<voice>/pNN.mp3
 
 const TITLE = "Printsess Frida kelgutamas";
 const TITLE_EN = "Princess Frida Goes Sledding";
@@ -92,7 +92,7 @@ const PAGES = [
   },
   {
     scene: "bedtime",
-    text: "Frida pugis sooja teki alla. Unes sõitis ta kelguga mööda kõige pikemat mäge. Head ööd!",
+    text: "Frida puges sooja teki alla. Unes sõitis ta kelguga mööda kõige pikemat mäge. Head ööd!",
     en: "Frida snuggled under the warm blanket. In her dreams she sledded down the longest hill of all. Good night!",
     camera: false,
   },
@@ -104,4 +104,4 @@ const PAGES = [
   },
 ];
 
-globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "winter/", stage3d: "sledding" };
+globalThis.STORY = { TITLE, TITLE_EN, PAGES, CHAPTER_CARD, assets: "winter/", stage3d: "sledding", voices: { female: "evelin", male: "joonas" } };

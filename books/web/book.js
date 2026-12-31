@@ -16,7 +16,7 @@
   // Estonian is the default; pages carry `en` text, motion.js translates chapter cards and stickers.
   const LANG_KEY = "lastenurk.lang";
   const UI = {
-    et: { prev: "Eelmine lehekülg", read: "Loe ette", auto: "Loe terve raamat ette", next: "Järgmine lehekülg", lang: "In English", caps: "Suured trükitähed", small: "Tavalised tähed", home: "Tagasi lastenurka" },
+    et: { prev: "Eelmine lehekülg", read: "Loe ette", auto: "Loe terve raamat ette", next: "Järgmine lehekülg", lang: "In English", caps: "Suured trükitähed", small: "Tavalised tähed", home: "Tagasi lastenurka", female: "Loeb naishääl. Vaheta meeshääle vastu", male: "Loeb meeshääl. Vaheta naishääle vastu" },
     en: { prev: "Previous page", read: "Read aloud", auto: "Read the whole book", next: "Next page", lang: "Eesti keeles", caps: "ALL CAPITALS", small: "Normal letters", home: "Back to the kids’ corner" },
   };
   const store = (k, v) => { try { return v === undefined ? localStorage.getItem(k) : localStorage.setItem(k, v); } catch { return null; } };
@@ -41,7 +41,12 @@
 
   // Estonian is read aloud only from recordings (the device's Estonian voice is too poor): the parent's own (record.js, kept
   // on this device) or audio files shipped with the book. Without any, the read buttons are hidden. English also has the device voice.
-  const shippedFiles = (i) => ["mp3", "wav"].map((ext) => asset(`${ASSETS}audio/p${pad(i)}.${ext}`)).filter(Boolean);
+  // A book with STORY.voices has two narrators, a woman and a man, in audio/<voice>/: the 👩/👨 button changes them, for every book.
+  const VOICES = globalThis.STORY.voices; // { female: "evelin", male: "joonas" }
+  const VOICE_KEY = "lastenurk.voice";
+  let narrator = store(VOICE_KEY) === "male" ? "male" : "female";
+  const shippedFiles = (i) => ["mp3", "wav"].map((ext) => asset(`${ASSETS}audio/${VOICES ? `${VOICES[narrator]}/` : ""}p${pad(i)}.${ext}`)).filter(Boolean);
+  if (VOICES) $("read").before(Object.assign(document.createElement("button"), { id: "voice" }));
   let hasShipped = false;
   probeAudio(1).then((ok) => { hasShipped = ok; applyVoice(); });
   function probeAudio(i) {
@@ -60,6 +65,10 @@
     const silent = !always && !recorder?.find(page, lang);
     document.body.classList.toggle("silent-page", silent);
     $("read").disabled = silent;
+    if (!VOICES) return;
+    $("voice").hidden = lang !== "et" || !hasShipped || !!recorder?.find(page, lang); // the parent's own recording comes first
+    $("voice").textContent = narrator === "male" ? "👨" : "👩";
+    $("voice").setAttribute("aria-label", UI.et[narrator]);
   }
 
   function applyLang() {
@@ -331,6 +340,13 @@
   $("next").onclick = () => go(page + 1);
   $("read").onclick = () => narrate();
   $("auto").onclick = () => setAuto(!autoRead);
+  // The new voice reads the page at once, so that the child hears who it is; ▶ goes on with it
+  if (VOICES) $("voice").onclick = () => {
+    narrator = narrator === "male" ? "female" : "male";
+    store(VOICE_KEY, narrator);
+    applyVoice();
+    narrate();
+  };
   $("lang").onclick = () => setLang(lang === "en" ? "et" : "en");
 
   $("caps").onclick = () => { caps = !caps; store(CAPS_KEY, caps ? "1" : "0"); applyCaps(); };

@@ -79,6 +79,11 @@ Open `web/index.html` in a browser (double-click works; no server needed).
 
 Estonian narration uses recordings only: the parent's own (below) or `web/audio/pNN.*`; the device's Estonian voice is not used (too poor). Without recordings the 🔊/▶ buttons are hidden in Estonian.
 
+### Two narrators
+
+"Printsess Frida kelgutamas" is read by a woman (Evelin) or a man (Joonas), made with Jutusta. The 👩/👨 button changes the voice and the choice is
+remembered. The files are in `web/winter/audio/<voice>/pNN.mp3`; `tools/voice.mjs` puts new clips into a book and `STORY.voices` turns the button on.
+
 ### Your own voice
 
 Every book has a small 🎤 on the left. A grown-up holds it for 3 seconds to open the recording mode:
