@@ -25,39 +25,42 @@ Two ways, and they work together (change it in the parent corner: *Both / Tap / 
 ## Language
 
 Estonian by default. Add `?lang=en` for English (the choice is remembered; `?lang=et` switches back).
-All words live in `src/i18n.js` as `[estonian, english]` pairs. Spoken lines use a device voice for the language, and if the
-device has none (many have no Estonian voice) the game shows the subtitle only.
+All words live in `src/i18n.js` as `[estonian, english]` pairs. Estonian lines are recorded; English ones use
+the device's voice, and if it has none the game shows the subtitle only.
 
 ## Voice (recorded Estonian)
 
-All 226 Estonian lines are recorded (voice Triin from jutusta.ee) in `public/voice/et/`, found by a hash of the exact line
-text. If a clip is missing the game falls back to a device voice and finally to the subtitle alone. To re-record:
+Every Estonian line is recorded by two storytellers from jutusta.ee, **Evelin** and **Joonas**. The 👩/👨 button on the title
+screen (and the parent corner) changes them; the choice (`localStorage["lastenurk.voice"]`) is shared with the picture books.
+Clips are in `public/voice/et/<evelin|joonas>/<id>.mp3`, found by a hash of the exact line text, with their lengths in
+`manifest.json`. A line without a clip is a subtitle only. So editing a line in `src/i18n.js` means recording it again, in both voices:
 
     node tools/voice-lines.mjs > lines.json      # every spoken line with its id
-    # POST {text, language:"Estonian", presetId:"triin", speed:1} to https://jutusta.ee/api/tts while logged in
-    # (anonymous use stops after ~6 clips/day); save each WAV as <id>.wav in one folder, then:
-    node tools/wav-to-mp3.mjs <folder-with-wavs>  # writes public/voice/et/*.mp3 + manifest.json
+    node tools/voice-lines.mjs --check           # lines without a clip, and clips no line uses
+    # record each line as <id>.wav in one folder per voice (silence at the ends does not matter), then:
+    node tools/wav-to-mp3.mjs <folder> evelin    # writes the MP3s, equally loud, and manifest.json
+    node tools/wav-to-mp3.mjs <folder> joonas
 
-Editing a line in `src/i18n.js` means re-recording that line.
+`say(text)` in `src/speech.js` speaks at once; `sayNext(text, valid)` waits until the line being spoken is over (the next hint, a new prize).
 
 ## The sixteen days
 
 | Day | Place | What happens |
 | --- | --- | --- |
-| 1 Egg Day | fern meadow | find 3 lost eggs, take them to Mama Bronto's nest, tap them so they hatch |
+| 1 Egg Day | fern meadow | find 3 lost eggs, take them to the nest of Bruuno's mum, tap them so they hatch |
 | 2 Wake-up Day | home cave | pick a colour and hat at the puddle, wake 3 sleepy friends, parade into the sunshine |
 | 3 Stew Day | stone kitchen | find a fern, a berry and a mushroom, stir the pot, cook it on the fire, fill 6 bowls |
 | 4 Picnic Day | meadow | invite 3 friends, seat them on the blanket, serve each the food they like |
 | 5 Volcano Party | night under the volcano | light 3 torches, invite 4 friends, stomp the glowing footprints, the volcano erupts fireworks |
 | 6 Fossil Day | badlands dig site | dig up 3 bones, brush them clean, put the skeleton together |
-| 7 Birthday | party clearing | gather balloons, find presents, light the candles, sing happy birthday to Bronto |
+| 7 Birthday | party clearing | gather balloons, find presents, light the candles, sing happy birthday to Bruuno |
 | 8 Jungle Run | thick jungle | find 3 amber stones, roll the boulder gate away, run to the sunny nest; friendly raptors only want hugs |
 | 9 Snow Day | snowy valley | roll up a snow dino, dress it, give presents to the shivering friends |
 | 10 Waterhole Day | the waterhole | find floaty toys, jump in (friends too), serve everyone a drink |
 | 11 Sea Floor | prehistoric sea | open clams for pearls, befriend 3 sea reptiles, open the treasure chest |
 | 12 Farm Day | the dino farm | pick leaves, feed the hungry long-neck, lead 3 babies to their pen |
 | 13 Band Day | open-air stage | find 3 instruments, stomp the glowing drums, play on stage |
-| 14 Circus Day | the dino circus | gather balls, walk the log over the lava stream, send Trixie through the fiery hoop |
+| 14 Circus Day | the dino circus | gather balls, walk the log over the lava stream, send Tipi through the fiery hoop |
 | 15 Camping Day | campsite at dusk | find firewood, light the campfire, toast marshmallows for friends |
 | 16 Ice Day | frozen lake | glide on slippery ice, gather snowflakes, spin on the star, skate with friends |
 

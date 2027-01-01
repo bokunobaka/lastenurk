@@ -253,7 +253,8 @@ button {
   pointer-events: auto;
 }
 /* back to the lastenurk landing page (shown only when the game is served from there) */
-#cornerBtn {
+#cornerBtn,
+#voiceBtn {
   position: fixed;
   top: max(12px, env(safe-area-inset-top));
   left: max(12px, env(safe-area-inset-left));
@@ -268,10 +269,26 @@ button {
   background: rgba(255, 255, 255, 0.92);
   box-shadow: 0 5px 0 color-mix(in srgb, var(--pink) 35%, transparent), 0 8px 18px rgba(0, 0, 0, 0.15);
 }
+/* the storyteller, a woman or a man: under the house */
+#voiceBtn {
+  top: calc(max(12px, env(safe-area-inset-top)) + 68px);
+}
+#cornerBtn[hidden] ~ #voiceBtn {
+  top: max(12px, env(safe-area-inset-top));
+}
+@media (max-width: 560px) {
+  #cornerBtn:not([hidden]) ~ #voiceBtn {
+    top: max(12px, env(safe-area-inset-top));
+    left: calc(max(12px, env(safe-area-inset-left)) + 66px);
+  }
+}
+#voiceBtn[hidden],
+#voiceRow[hidden],
 #cornerBtn[hidden] {
   display: none;
 }
-#cornerBtn:active {
+#cornerBtn:active,
+#voiceBtn:active {
   transform: translateY(3px);
 }
 #end {

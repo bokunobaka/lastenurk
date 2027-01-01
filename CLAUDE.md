@@ -123,12 +123,16 @@ See README.md for layout and commands.
 - Dinopäev (`games/dino-day/`) was redone in Dec 2026 with Blender models shared with the 3D Rex books: `src/assets/cast.glb`
   (book cast + raptor, para, spino, pachy, plesio, ichthyo, turtle from `books/rex3d/blender/friends.py`) and `world.glb` (props,
   `gameprops.py`); rebuild with `npm run game:cast` / `game:world` in `books/rex3d/` after changing the book models too. Jump, roar,
-  toys and the hidden mouse are in `src/play.js`; light and sky in `src/world.js`. Spoken lines are recorded clips found by a hash
-  of the text: do not change them; new fun is wordless. `npm run playthrough` plays all 16 days by itself (run it after any change),
+  toys and the hidden mouse are in `src/play.js`; light and sky in `src/world.js`. Spoken lines are recorded (next point);
+  new fun is wordless. `npm run playthrough` plays all 16 days by itself (run it after any change),
   `npm run shots` = pictures and drawing cost (budget 350k triangles, 220 calls), `/gallery.html` = every dinosaur, skin and hat.
 - Printsessi päev: nearly everything is the shared `SPHERE` (`src/models.js`), which has three finenesses picked by size on the screen.
   Both 3D games draw at most 60 pictures a second.
-- Known nit: Printsessi päev title says "Kümme kuninglikku päeva" but the game has 16 days.
+- Voices of the two 3D games: every Estonian line is recorded by Evelin and Joonas (Jutusta, as in the books; 👩/👨 on the title screen and in the parent corner, the same
+  `localStorage["lastenurk.voice"]`). A clip is found by a hash of the exact text, so a changed line in `src/i18n.js` needs a new clip in both voices: see the game's README,
+  `node tools/voice-lines.mjs --check` in the game finds what is missing. Lines were recorded many at a time and cut apart with a forced aligner (torchaudio `MMS_FA`, knows Estonian);
+  a transcript alone is too coarse to cut by. No Estonian device voice. `src/speech.js` and `tools/wav-to-mp3.mjs` are the same file in both games.
+  The dinosaurs have their names from the Rex books (Tipi, Stella, Anki, Bruuno, Vips, Nupsu); the hero is Rex. The princess is just "printsess", not Frida.
 - Robot Piiks (`games/robot-piiks/`): 2D puzzle game (plain Vite, no three.js). Arrow cards -> robot drives to the battery.
   Art is hand-drawn SVG in `src/art.js`; levels in `src/levels.js` (map letters, slots = solver's minimum + `slack`).
   `npm run check` verifies every level is solvable with all stars. No voice: text is for the grown-up; sounds are Web Audio beeps.

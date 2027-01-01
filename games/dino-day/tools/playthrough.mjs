@@ -180,7 +180,7 @@ try {
     const missing = await page.evaluate(async (lines) => {
       const { lineId } = await import(new URL('src/hash.js', location.href).pathname);
       const m = await (await fetch('voice/et/manifest.json')).json();
-      return lines.filter((l) => !m[lineId(l)]);
+      return lines.filter((l) => !m.evelin?.[lineId(l)] || !m.joonas?.[lineId(l)]);
     }, [...spoken]).catch(() => []);
     missing.forEach((l) => notes.push(`warn  voice: no recording of "${l}"`));
   }

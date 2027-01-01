@@ -25,7 +25,7 @@ import { Particles, textures } from './fx.js';
 import { DAYS, MINIGAMES } from './days/index.js';
 import HUB from './days/hub.js';
 import * as audio from './audio.js';
-import { say } from './speech.js';
+import { say, sayNext, dropNext } from './speech.js';
 const $ = (id) => document.getElementById(id);
 import { t, setLang, lang } from './i18n.js';
 import { ui } from './ui.js';
@@ -451,7 +451,7 @@ export class Game {
     this.tutorialOn = true;
     this.after(3.5, () => {
       if (!this.tutorialOn) return;
-      say(t('tutorial.tap'));
+      sayNext(t('tutorial.tap'), () => this.tutorialOn);
       const p = this.player.position;
       const ahead = new THREE.Vector3(p.x, 0, p.z - 4).project(this.camera);
       ui.showHand(((ahead.x + 1) / 2) * innerWidth, ((1 - ahead.y) / 2) * innerHeight);
@@ -558,7 +558,7 @@ export class Game {
       this.day.onDone && this.day.onDone(this);
       return;
     }
-    this.after(1.2, () => say(next.hint));
+    this.after(1.2, () => sayNext(next.hint, () => this.step === next && !['done', 'loading'].includes(this.state)));
     // anything already done ahead of time counts now
     const early = this.pending[next.id] || 0;
     if (early) {
@@ -587,7 +587,7 @@ export class Game {
       this.petCheer();
       ui.setScore(null);
       ui.showEnd(this.day, this.score, false, null, () => this.goHub(), got);
-      if (got.length) this.after(1.5, () => say(t(got[0].type === 'dress' ? 'ui.newDress' : 'ui.newCrown')));
+      if (got.length) this.after(1.5, () => sayNext(t(got[0].type === 'dress' ? 'ui.newDress' : 'ui.newCrown'), () => this.state === 'done'));
       return;
     }
     if (!this.saved.stickers.includes(this.day.id)) this.saved.stickers.push(this.day.id);
@@ -600,8 +600,9 @@ export class Game {
     albumStickers(this.saved.stickers.length);
     const next = DAYS.find((d) => d.id === this.day.id + 1);
     ui.showEnd(this.day, this.saved.stickers.length, !!next, () => (next ? this.startDay(next.id) : this.goHub()), () => this.goHub(), fresh);
+    dropNext();
     if (message) say(message);
-    if (fresh.length) this.after(3.6, () => say(t(fresh[0].type === 'dress' ? 'ui.newDress' : 'ui.newCrown')));
+    if (fresh.length) this.after(1.5, () => sayNext(t(fresh[0].type === 'dress' ? 'ui.newDress' : 'ui.newCrown'), () => this.state === 'done'));
   }
 
   // ------------------------------------------------------------ parent corner, sticker book, day map

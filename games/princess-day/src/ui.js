@@ -2,6 +2,7 @@ import * as audio from './audio.js';
 import { save, load } from './save.js';
 import { DRESSES, CROWN_ICONS } from './models.js';
 import { t, applyStatic, lang } from './i18n.js';
+import { say, hasVoices, getNarrator, setNarrator } from './speech.js';
 
 const $ = (id) => document.getElementById(id);
 const css = (n) => '#' + n.toString(16).padStart(6, '0');
@@ -46,6 +47,30 @@ export const ui = {
     if (saved.muted) audio.setMuted(true);
     audio.setVolume(saved.volume);
     $('muteBtn').textContent = audio.isMuted() ? '🔇' : '🔊';
+    this.initVoice();
+  },
+
+  // the storyteller: a woman or a man (Estonian only; the same choice as in the books)
+  initVoice() {
+    this.showVoice();
+    const choose = (who) => {
+      audio.unlock();
+      setNarrator(who);
+      this.showVoice();
+      say(t('voice.hello'));
+    };
+    $('voiceBtn').onclick = () => choose(getNarrator() === 'male' ? 'female' : 'male');
+    $('voiceF').onclick = () => choose('female');
+    $('voiceM').onclick = () => choose('male');
+  },
+
+  showVoice() {
+    const who = getNarrator();
+    $('voiceBtn').hidden = $('voiceRow').hidden = !hasVoices;
+    $('voiceBtn').textContent = who === 'male' ? '👨' : '👩';
+    $('voiceBtn').setAttribute('aria-label', `${t('parent.voice')}: ${t('aria.' + who)}`);
+    $('voiceF').classList.toggle('on', who === 'female');
+    $('voiceM').classList.toggle('on', who === 'male');
   },
 
   // ------------------------------------------------------------ loading / fade

@@ -21,20 +21,25 @@ Progress (finished days, outfit, sound setting) is kept in localStorage.
 ## Language
 
 Estonian by default. Add `?lang=en` for English (the choice is remembered; `?lang=et` switches back).
-All words live in `src/i18n.js`. Spoken lines use a device voice for the language, and if the device has
-none (many have no Estonian voice) the game shows the subtitle only. Edge and Android ship Estonian voices.
+All words live in `src/i18n.js`. Estonian lines are recorded; English ones use
+the device's voice, and if it has none the game shows the subtitle only.
 
 ## Voice (recorded Estonian)
 
-Lines are spoken from recorded clips in `public/voice/et/` (voice "Triin" from jutusta.ee), falling back to a
-device voice and finally to the subtitle alone. A clip is found by a hash of its exact text, so editing a line
-in `src/i18n.js` means re-recording that line.
+Every Estonian line is recorded by two storytellers from jutusta.ee, **Evelin** and **Joonas**. The 👩/👨 button on the title
+screen (and the parent corner) changes them; the choice (`localStorage["lastenurk.voice"]`) is shared with the picture books.
+Clips are in `public/voice/et/<evelin|joonas>/<id>.mp3`, found by a hash of the exact line text, with their lengths in
+`manifest.json`. A line without a clip is a subtitle only. So editing a line in `src/i18n.js` means recording it again, in both voices:
 
-    node tools/voice-lines.mjs > lines.json      # every spoken line with its id (228 lines)
-    # generate each line as <id>.wav with voice Triin, put them in one folder, then:
-    node tools/wav-to-mp3.mjs <folder-with-wavs>  # writes public/voice/et/*.mp3 + manifest.json
+    node tools/voice-lines.mjs > lines.json      # every spoken line with its id
+    node tools/voice-lines.mjs --check           # lines without a clip, and clips no line uses
+    # record each line as <id>.wav in one folder per voice (silence at the ends does not matter), then:
+    node tools/wav-to-mp3.mjs <folder> evelin    # writes the MP3s, equally loud, and manifest.json
+    node tools/wav-to-mp3.mjs <folder> joonas
 
-## The five days
+`say(text)` in `src/speech.js` speaks at once; `sayNext(text, valid)` waits until the line being spoken is over (the next hint, a new prize).
+
+## The sixteen days
 
 | Day | Place | What happens |
 | --- | --- | --- |
@@ -75,7 +80,7 @@ Dev shortcuts: `?day=3` starts a day directly, `?unlock` unlocks all days, `?are
 - `src/areas/` the places: garden, palace, rooms, sea, farm, rink...
 - `src/models.js` procedural princess (dress/crown outfits), Teddy, flowers, tea set
 - `src/assets.js` glTF loading + animated animal friends; `src/ui.js` HUD, title, wardrobe, tray
-- Spoken lines use the browser's speech synthesis (`src/speech.js`); swap for recorded clips later.
+- `src/speech.js` spoken lines: recorded clips (Estonian), the device's voice (English), the subtitle
 
 ## Credits
 

@@ -347,8 +347,15 @@ h2 { color: var(--ink); font-size: clamp(27px, 5vmin + 8px, 42px); line-height: 
 #playBtn .ico { animation: beat 1.7s ease-in-out infinite; }
 @keyframes beat { 50% { transform: scale(1.16); } }
 #mapBtn { --btn: clamp(74px, 17vmin, 104px); padding: 17%; padding: calc(var(--btn) * 0.17); }
-#cornerBtn { position: fixed; top: var(--t); left: var(--l); pointer-events: auto; }
-@media (max-width: 640px) { .titleBox { top: calc(var(--t) + 62px); } }
+#cornerBtn, #voiceBtn { position: fixed; top: var(--t); left: var(--l); pointer-events: auto; }
+/* the storyteller, a woman or a man: under the house */
+#voiceBtn { padding: calc(var(--btn) * 0.1); --c: #fff3d6; --d: #d9bd88; }
+#cornerBtn:not([hidden]) ~ #voiceBtn { top: calc(var(--t) + var(--btn) + 16px); }
+#voiceBtn[hidden], #voiceRow[hidden] { display: none; }
+@media (max-width: 640px) {
+  .titleBox { top: calc(var(--t) + 62px); }
+  #cornerBtn:not([hidden]) ~ #voiceBtn { top: var(--t); left: calc(var(--l) + var(--btn) + 12px); }
+}
 /* lying screens: the dino stands on the left, the name and the buttons on the right */
 @media (min-aspect-ratio: 13/10) {
   .titleBox { left: 44%; justify-content: center; gap: min(7vh, 60px); }
